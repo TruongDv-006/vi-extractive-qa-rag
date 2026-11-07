@@ -1,1 +1,78 @@
-# vi-extractive-qa-rag
+# ViQA-RAG: hỏi đáp tiếng Việt bằng Extractive QA và RAG
+
+Bài tập lớn môn **Học sâu**, **Đề tài 10**, Nhóm **XX**.
+
+Repo xây dựng hai hệ thống hỏi đáp tiếng Việt:
+
+1. **Extractive QA**: fine-tune XLM-R và PhoBERT trên UIT-ViQuAD 2.0 để trích câu trả lời từ đoạn văn cho sẵn. Đánh giá bằng EM và F1, tách riêng câu có đáp án (HasAns) và câu không có đáp án (NoAns).
+2. **RAG (Retrieval-Augmented Generation)**: truy hồi bằng BM25 (nhóm tự cài), dense embedding hoặc hybrid trên kho tài liệu (các đoạn văn ViQuAD 2.0 và quy chế đào tạo), sau đó một LLM mã nguồn mở sinh câu trả lời **kèm nguồn**. Đánh giá bằng Recall@k, MRR, EM/F1 và tỉ lệ ảo giác.
+
+Phần mở rộng: so sánh BM25, dense và hybrid · đánh giá ảo giác · QLoRA cho LLM nhỏ · chatbot demo.
+
+## Thành viên
+
+| | Họ tên | MSSV | GitHub | Vai trò chính |
+|---|---|---|---|---|
+| TV1 | | | | Extractive QA và fine-tuning (QA, LoRA) |
+| TV2 | | | | Retrieval và hạ tầng (BM25, dense, hybrid, kho tài liệu) |
+| TV3 | | | | LLM, RAG và demo (prompt, pipeline, ảo giác, Gradio) |
+
+Phân công chi tiết theo tuần xem ở [docs/01-ke-hoach-4-tuan.md](docs/01-ke-hoach-4-tuan.md).
+
+## Trạng thái
+
+- [x] **Tuần 0**: khung thư mục và tài liệu (`CLAUDE.md`, `docs/`)
+- [ ] **Tuần 1**: môi trường, dữ liệu và split, baseline đầu tiên (XLM-R smoke, BM25, LLM closed-book), nộp **proposal**
+- [ ] **Tuần 2**: QA với XLM-R và PhoBERT; retrieval BM25, dense, hybrid; RAG end-to-end; demo v0
+- [ ] **Tuần 3**: LoRA, đánh giá ảo giác, ablation, nộp **milestone**
+- [ ] **Tuần 4**: báo cáo cuối, slide, demo bản cuối, kiểm tra tái lập
+- [ ] Tuần 5–6 (dự phòng): chỉnh bản nháp, nộp bản cuối, thuyết trình, vấn đáp
+
+## Cấu trúc repo
+
+```
+configs/     YAML cho từng thí nghiệm (mỗi file có exp_id)
+data/        raw/ interim/ processed/ (không commit) · samples/ manual/ (file nhỏ, có commit)
+src/viqa/    package Python: common, text, data, qa, retrieval, generation, rag, lora, evaluation
+scripts/     CLI mỏng gọi src/viqa
+notebooks/   EDA, phân tích, runner Kaggle/Colab
+tests/       pytest (chạy được trên CPU với dữ liệu mẫu)
+app/         chatbot demo Gradio
+results/     kết quả nhỏ (metric, bảng, hình, nhãn tay) và sổ đăng ký thí nghiệm
+reports/     báo cáo LaTeX theo template ACL: proposal, milestone, final
+slides/      slide thuyết trình và video demo
+docs/        kế hoạch, cấu trúc, schema, đặc tả module, hướng dẫn báo cáo và vấn đáp
+```
+
+Mô tả chi tiết từng thư mục và file: [docs/02-cau-truc-thu-muc.md](docs/02-cau-truc-thu-muc.md).
+
+## Tài liệu
+
+Bắt đầu từ [docs/README.md](docs/README.md). Một số file quan trọng:
+
+- [docs/00-tong-quan-de-tai.md](docs/00-tong-quan-de-tai.md): đề bài, checklist yêu cầu, tiêu chí chấm
+- [docs/01-ke-hoach-4-tuan.md](docs/01-ke-hoach-4-tuan.md): kế hoạch và phân công theo ngày
+- [docs/03-luong-du-lieu-va-giao-dien.md](docs/03-luong-du-lieu-va-giao-dien.md): schema dữ liệu và giao diện giữa các module
+- [docs/04-thi-nghiem-va-danh-gia.md](docs/04-thi-nghiem-va-danh-gia.md): ma trận thí nghiệm và metric
+- [CLAUDE.md](CLAUDE.md): quy ước chung (dành cho cả nhóm và Claude Code)
+
+## Bắt đầu nhanh
+
+> Phần này sẽ được hoàn thiện ở task T1-TV2-01 (môi trường) và T4-TV2-01 (hướng dẫn tái lập).
+
+1. **Cài đặt**: `pip install -r requirements.txt && pip install -e .` (Python ≥ 3.10)
+2. **Tải và chuẩn bị dữ liệu**: xem [data/README.md](data/README.md)
+3. **Huấn luyện và đánh giá**: `python scripts/<nhóm>/<script>.py --config configs/<nhóm>/<file>.yaml`
+4. **Tái tạo bảng kết quả**: `python scripts/report/make_tables.py`
+5. **Chạy demo**: `python app/app.py --config configs/demo/demo.yaml`
+
+## Dữ liệu, mô hình và giấy phép
+
+- **UIT-ViQuAD 2.0** (UIT NLP Group): dùng theo giấy phép của nhóm tác giả, **không đưa vào repo**. Xem [data/README.md](data/README.md).
+- **Quy chế đào tạo**: văn bản công khai của trường, nguồn được ghi trong [data/README.md](data/README.md).
+- Dữ liệu lớn, checkpoint và index không đưa vào repo. Link tải ngoài được ghi trong [results/README.md](results/README.md).
+- Mô hình pretrained và thư viện bên ngoài đều được trích dẫn trong báo cáo, kèm ghi rõ phần nào nhóm tự cài đặt. Xem [docs/08-tai-lieu-tham-khao.md](docs/08-tai-lieu-tham-khao.md).
+
+## Khai báo sử dụng AI
+
+Mọi lần sử dụng công cụ AI đều được ghi tại [docs/09-nhat-ky-su-dung-ai.md](docs/09-nhat-ky-su-dung-ai.md) để khai báo trong báo cáo, theo quy định của môn học.

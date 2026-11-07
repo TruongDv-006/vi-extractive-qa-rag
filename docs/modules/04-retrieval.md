@@ -1,0 +1,163 @@
+# Module 04: Retrieval (BM25, dense, hybrid)
+
+## 1. Mục tiêu
+
+- **Yêu cầu tối thiểu:** retriever **BM25** và **dense embedding** cho hệ thống RAG, có đánh giá truy hồi (Recall@k).
+- **Mở rộng:** **so sánh BM25, dense và hybrid**, có ablation và phân tích lỗi; reranker là tùy chọn.
+- Cung cấp **một điểm vào duy nhất** `build_retriever(cfg)` cho `rag/` và `app/`.
+
+## 2. Phụ trách
+
+- **Chủ module:** TV2 · **Reviewer:** TV3 (cũng là người dự phòng)
+- **Tuần:** T1 (BM25, metric) → T2 (dense, hybrid, factory, kho quy chế) → T3 (ablation, phân tích lỗi, reranker tùy chọn)
+- **Task:** T1-TV2-06…08, T2-TV2-01…05, T3-TV2-01…03
+
+## 3. Cây file
+
+```
+src/viqa/retrieval/
+├── __init__.py
+├── base.py              T1   Hit, Retriever (giao diện chung)
+├── bm25.py              T1   BM25 nhóm tự cài (inverted index)
+├── dense.py             T2   bi-encoder + FAISS
+├── hybrid.py            T2   RRF, weighted fusion
+├── rerank.py            T3   cross-encoder (tùy chọn)
+└── factory.py           T2   build_retriever(cfg)
+configs/retrieval/
+├── bm25_syllable.yaml       T1 (E2.1, E2.3, E2.9)
+├── bm25_word.yaml           T1 (E2.2)
+├── dense_me5_base.yaml      T2 (E2.4)
+├── dense_bge_m3.yaml        T2 (E2.5)
+├── dense_vi_biencoder.yaml  T2 (E2.6)
+├── hybrid_rrf.yaml          T2 (E2.7, E2.10)
+├── hybrid_weighted.yaml     T2 (E2.8)
+└── rerank_bge.yaml          T3 (E2.11, tùy chọn)
+scripts/retrieval/
+├── build_index.py       T1–T2
+├── search.py            T1   thử truy vấn tương tác
+└── eval_retrieval.py    T1
+notebooks/colab/run_retrieval.ipynb                 T2
+notebooks/analysis/20_tv2_retrieval-analysis.ipynb  T3
+```
+
+Metric nằm ở `src/viqa/evaluation/retrieval_metrics.py` (TV2), đặc tả ở [modules/07](07-danh-gia-va-ket-qua.md).
+
+## 4. Đặc tả từng file
+
+### 4.1 `base.py`
+
+| Thành phần | Mô tả |
+|---|---|
+| `Hit` | `(pid: str, score: float, rank: int)` |
+| `Retriever` (lớp trừu tượng) | `build(passages)`, `search(query, k) -> list[Hit]`, `batch_search(queries, k)`, `save(dir)`, `load(dir)`, thuộc tính `name`. Kết quả sắp giảm dần theo điểm; hai đoạn bằng điểm thì xếp theo `pid` để luôn ổn định |
+
+### 4.2 `bm25.py` (nhóm tự cài)
+
+1. **Build:** tokenize mọi đoạn bằng `tokenize_for_bm25` (âm tiết hoặc từ). Xây **inverted index** `term → [(doc_idx, tf)]`, `doc_len`, `avgdl`, `df`, `N`.
+2. **IDF kiểu Lucene:** `idf(t) = ln(1 + (N − df + 0,5) / (df + 0,5))`, luôn dương.
+3. **Điểm:** `score(D, Q) = Σ_{t ∈ Q} idf(t) · tf·(k1+1) / (tf + k1·(1 − b + b·|D|/avgdl))`, chỉ tính trên các đoạn có xuất hiện từ của câu hỏi (duyệt postings). Từ lặp lại trong câu hỏi: mặc định chỉ tính một lần, ghi rõ lựa chọn này trong docstring.
+4. **Top-k:** cộng dồn điểm vào mảng numpy rồi dùng `argpartition`, sau đó sắp xếp phần top-k.
+5. **Lưu/nạp:** postings và thống kê ghi ra `outputs/retrieval/bm25_<mode>/` (npz hoặc pickle) kèm `meta.json` (k1, b, mode, số đoạn).
+6. **Đối chiếu (E2.3):** so với `bm25s` (method `lucene`, cùng k1, b và cùng token). Top-10 phải trùng ≥ 99% và điểm lệch dưới 1e-4. Nếu khác thì giải thích được do công thức IDF hay do tokenizer.
+- **Độ phức tạp:** build O(tổng số token); truy vấn O(tổng độ dài postings của các từ trong câu hỏi).
+
+### 4.3 `dense.py`
+
+| Thành phần | Mô tả |
+|---|---|
+| `Encoder` | Bao sentence-transformers (hoặc `AutoModel` với pooling theo model card). Tự thêm tiền tố `query:` / `passage:` nếu model cần (e5). Tự tách từ nếu `segment_input` bật (vietnamese-bi-encoder). Có `max_length`, chuẩn hóa L2, fp16 trên GPU |
+| `DenseRetriever.build` | Encode kho theo lô trên GPU (Kaggle/Colab) → ma trận float32 → FAISS `IndexFlatIP` → lưu `index.faiss`, `pids.json`, `meta.json` (model, số chiều, tiền tố, ngày tạo) vào `outputs/retrieval/<tên>/` |
+| `DenseRetriever.search` | Encode câu hỏi (CPU là đủ cho e5-base), gọi `index.search`, ánh xạ chỉ số sang `pid` |
+
+| Model | Tiền tố | Tách từ | `max_length` | Ghi chú |
+|---|---|---|---|---|
+| `intfloat/multilingual-e5-base` | `query: ` / `passage: ` | Không | 512 | Mean pooling, chuẩn hóa |
+| `BAAI/bge-m3` | Không | Không | 512 (cho đoạn) | Chỉ dùng phần dense; khoảng 568M tham số nên encode kho trên GPU |
+| `bkai-foundation-models/vietnamese-bi-encoder` | Không | **Có** (RDRSegmenter) | 256 | Dựa trên PhoBERT |
+
+### 4.4 `hybrid.py`
+
+1. Lấy **N ứng viên** (mặc định 100) từ mỗi retriever thành phần.
+2. **RRF:** `s(d) = Σ_i 1/(k + rank_i(d))`, k = 60. Đoạn không có mặt trong danh sách của một retriever thì không được cộng phần của retriever đó.
+3. **Weighted:** chuẩn hóa min-max điểm của từng retriever **theo từng câu hỏi** trên hợp các ứng viên (thiếu thì gán 0; nếu max = min thì gán 1 cho mọi đoạn), rồi `s = α·dense + (1 − α)·bm25`.
+4. Trả top-k. `HybridRetriever` cũng là một `Retriever` nên `rag/` không cần biết bên trong.
+- Chọn phương pháp và tham số **trên val** (E2.7, E2.8, E2.10).
+
+### 4.5 `rerank.py` (tùy chọn, E2.11)
+
+- Cross-encoder `BAAI/bge-reranker-v2-m3` chấm lại cặp (câu hỏi, đoạn) cho top-`n` (20) của hybrid, rồi sắp xếp lại. Bọc dưới dạng `Retriever` (bao retriever gốc). Đo thêm độ trễ trên GPU.
+
+### 4.6 `factory.py`
+
+- `build_retriever(cfg)`: đọc `retriever.type` (`bm25` / `dense` / `hybrid` / `rerank`), **nạp index đã lưu** (nếu chưa có thì báo lỗi, chỉ dẫn chạy `build_index`), và trả về `Retriever`. Với hybrid thì đệ quy theo `hybrid.components` (đường dẫn tới các config con).
+
+### 4.7 Scripts
+
+| Script | Việc làm |
+|---|---|
+| `build_index.py --config ...` | Đọc kho (`corpus`) → `build` → `save` → in thống kê (số đoạn, kích thước index, thời gian) |
+| `search.py --config ... --query "..."` | In top-k kèm điểm và đoạn trích, dùng để debug và chuẩn bị demo |
+| `eval_retrieval.py --config ... --split val\|test` | `batch_search` → ghi run (3.5) → `retrieval_metrics.evaluate` → `results/retrieval/<exp_id>.json` (có CI) |
+
+## 5. Cấu hình (`configs/retrieval/*.yaml`)
+
+| Khóa | Mặc định | Ý nghĩa |
+|---|---|---|
+| `exp_id` | `E2.x` | |
+| `corpus` | `data/processed/corpus/viquad_corpus.jsonl` | Đổi sang `quyche_corpus.jsonl` cho E6.1 |
+| `qrels` | `data/processed/qrels/viquad_{split}.jsonl` | |
+| `retriever.type` | `bm25` / `dense` / `hybrid` / `rerank` | |
+| `bm25.k1` / `b` / `tokenizer` / `stopwords` | 1.5 / 0.75 / `syllable` / false | `tokenizer`: `syllable` hoặc `word` |
+| `dense.model_name` / `query_prefix` / `passage_prefix` | theo bảng ở 4.3 | |
+| `dense.max_length` / `batch_size` / `segment_input` / `fp16` | 512 / 64 / false / true | |
+| `hybrid.components` | `[configs/retrieval/bm25_syllable.yaml, configs/retrieval/dense_me5_base.yaml]` | |
+| `hybrid.method` / `rrf_k` / `alpha` / `candidates` | `rrf` / 60 / 0.5 / 100 | |
+| `rerank.model_name` / `top_n` | `BAAI/bge-reranker-v2-m3` / 20 | |
+| `eval.ks` | `[1, 5, 10, 20, 100]` | |
+| `index_dir` | `outputs/retrieval/<tên>` | |
+
+## 6. Lệnh chạy dự kiến
+
+```bash
+python scripts/retrieval/build_index.py    --config configs/retrieval/bm25_syllable.yaml
+python scripts/retrieval/eval_retrieval.py --config configs/retrieval/bm25_syllable.yaml --split test
+python scripts/retrieval/build_index.py    --config configs/retrieval/dense_me5_base.yaml     # trên GPU
+python scripts/retrieval/eval_retrieval.py --config configs/retrieval/hybrid_rrf.yaml --split val
+python scripts/retrieval/search.py         --config configs/retrieval/hybrid_rrf.yaml --query "Thủ đô của Việt Nam là gì?"
+python scripts/retrieval/eval_retrieval.py --config configs/retrieval/bm25_syllable.yaml --set exp_id=E2.9 --set bm25.k1=1.2 --split val
+```
+
+## 7. Kiểm thử
+
+| Test | Nội dung |
+|---|---|
+| `test_bm25.py` | Kho đồ chơi 3–5 đoạn, điểm tính tay khớp đến 1e-6; thứ hạng đúng; câu hỏi rỗng; từ chưa từng gặp; save/load cho cùng kết quả |
+| `test_hybrid.py` | RRF trên hai danh sách đồ chơi cho thứ tự mong đợi; weighted xử lý được max = min; đoạn chỉ xuất hiện ở một retriever |
+| `test_dense.py` | Dùng encoder giả (vector cố định) để kiểm tra build, search và ánh xạ `pid`; `k` lớn hơn số đoạn thì không trả chỉ số -1. Test với model thật đánh dấu `slow` |
+| `test_retrieval_metrics.py` | Xem [modules/07](07-danh-gia-va-ket-qua.md) |
+
+## 8. Lưu ý kỹ thuật
+
+- Câu hỏi và đoạn văn phải dùng **cùng chuẩn hóa và cùng tokenizer**. Đây là lỗi hay gặp nhất khi viết BM25.
+- **e5 bắt buộc có tiền tố.** vietnamese-bi-encoder bắt buộc tách từ. Ghi cả hai vào `meta.json` của index.
+- Luôn chuẩn hóa L2 trước khi dùng `IndexFlatIP`. Với kho vài nghìn đến vài chục nghìn đoạn, tìm kiếm chính xác vẫn nhanh nên không cần IVF hay HNSW.
+- Đo độ trễ **sau** bước warm-up và không tính thời gian nạp model. Ghi rõ phần cứng (CPU hay GPU).
+- Kho quy chế: tiêu đề Điều đã có trong `text` nên BM25 và dense đều được lợi. E6.1 đánh giá ở mức Điều (đoạn đúng là bất kỳ chunk nào thuộc Điều đó).
+- Câu hỏi ViQuAD được viết khi nhìn đoạn văn nên **trùng từ nhiều**, và BM25 dự kiến là baseline mạnh. Cần giải thích điều này trong báo cáo, và kiểm chứng trên bộ câu hỏi quy chế (diễn đạt tự do hơn).
+
+## 9. Phân tích (T3)
+
+- **E2.9 / E2.10:** ablation BM25 và fusion, chọn trên val.
+- **Đường cong Recall@k** (k từ 1 đến 100) cho BM25, dense tốt nhất và hybrid, lưu vào `results/figures/recall_at_k.pdf`.
+- **50 lỗi truy hồi** của hybrid ở top-10, phân loại: diễn đạt lại hoặc lệch từ vựng / thực thể và số liệu / đoạn gần trùng có chứa đáp án / câu hỏi mơ hồ / lỗi tách từ. Có bảng tỉ lệ và ví dụ.
+
+## 10. Definition of Done
+
+- [ ] E2.1–E2.3 có kết quả; BM25 tự cài khớp với thư viện (T1).
+- [ ] E2.4–E2.8 có kết quả; `build_retriever` được RAG và demo dùng (T2).
+- [ ] Index kho quy chế đã dựng (T2); E6.1, ablation và phân tích lỗi xong (T3).
+- [ ] Test xanh; `meta.json` của mọi index ghi đủ thông tin để tái lập.
+
+## 11. Câu hỏi vấn đáp liên quan
+
+Xem [07 §5](../07-on-tap-van-dap.md#5-tv2-retrieval-và-hạ-tầng): công thức BM25, k1/b, IDF, inverted index, bi-encoder và cross-encoder, tiền tố e5, RRF, weighted fusion, Recall/MRR/nDCG.
