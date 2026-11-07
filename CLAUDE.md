@@ -72,7 +72,7 @@ python app/app.py --config configs/demo/demo.yaml
 - Đọc và ghi dữ liệu đúng **schema trong [docs/03](docs/03-luong-du-lieu-va-giao-dien.md)** (JSONL UTF-8, `ensure_ascii=False`). Muốn đổi schema hoặc giao diện thì mở PR riêng, cập nhật docs/03 và báo cả nhóm.
 - Kết quả nhỏ ghi vào `results/<module>/<exp_id>.json` và thêm một dòng vào [results/README.md](results/README.md). File lớn để ở `outputs/` hoặc HF Hub/Drive, kèm link.
 - Dùng `ruff` để lint và format (dòng tối đa 100 ký tự). Mọi hàm xử lý dữ liệu và mọi metric phải có test pytest.
-- Git: nhánh đặt tên `tvX/<module>-<mo-ta>`; commit theo Conventional Commits (`feat`, `fix`, `docs`, `exp`, `test`, `refactor`, `chore`); PR phải có reviewer theo vòng **và được trưởng nhóm (TV1) duyệt**, chỉ TV1 merge. Commit nhỏ và đều đặn vì điểm Quá trình chấm lịch sử commit. Chi tiết: [docs/05](docs/05-quy-trinh-lam-viec-nhom.md).
+- Git: nhánh đặt tên `tvX/<module>-<mo-ta>`; commit theo Conventional Commits (`feat`, `fix`, `docs`, `exp`, `test`, `refactor`, `chore`); PR phải có reviewer theo vòng **và được trưởng nhóm (TV1) duyệt**, chỉ TV1 merge. Commit nhỏ và đều đặn vì điểm Quá trình chấm lịch sử commit. **Mỗi commit chỉ làm một việc** và vẫn qua test, để dễ debug bằng `git bisect`/`git revert`; khi gợi ý commit, Claude chia thay đổi thành nhiều commit nhỏ theo từng việc. Chi tiết: [docs/05](docs/05-quy-trinh-lam-viec-nhom.md).
 
 ## 6. Các lỗi kỹ thuật dễ mắc
 

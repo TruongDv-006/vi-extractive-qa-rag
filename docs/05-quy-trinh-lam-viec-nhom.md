@@ -17,6 +17,12 @@
 ## 2. Commit
 
 - **Nhỏ và thường xuyên.** Mỗi người nên có commit ít nhất 3–4 ngày mỗi tuần, kể cả trong T5–T6 (sửa báo cáo, test, docstring).
+- **Mỗi commit chỉ làm một việc (atomic commit)** để sau này dễ debug:
+  - Không gộp nhiều thay đổi không liên quan vào một commit (vd. vừa sửa BM25 vừa đổi prompt vừa sửa docs). Tách bằng `git add <file>` hoặc `git add -p` để chọn từng phần.
+  - Mỗi commit nên ở trạng thái chạy được: `pytest -q` và `ruff check .` vẫn qua. Như vậy `git bisect` mới tìm đúng commit gây lỗi, và `git revert <hash>` gỡ được đúng một thay đổi mà không kéo theo thứ khác.
+  - Tách code, test và kết quả thí nghiệm khi hợp lý: `feat(...)` cho logic, `test(...)` cho test, `exp(...)` cho config và metric. Riêng thay đổi đổi hành vi thì nên commit kèm test của nó.
+  - Không trộn refactor, đổi tên hay format lại (`ruff format`) với thay đổi logic, nếu không diff sẽ khó review và khó tìm lỗi.
+  - Nếu message cần chữ "và" để mô tả hai việc khác nhau thì nên tách thành hai commit.
 - Theo **Conventional Commits**: `<loại>(<phạm vi>): <mô tả ngắn>`. Mô tả viết tiếng Việt hoặc tiếng Anh, nhưng thống nhất trong một PR.
 
 | Loại | Dùng khi | Ví dụ |
