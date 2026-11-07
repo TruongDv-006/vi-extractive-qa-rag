@@ -1,0 +1,8 @@
+# Cấu hình latexmk cho proposal: biên dịch bằng XeLaTeX.
+# Chạy trong thư mục reports/proposal:  latexmk main.tex
+# acl.sty, acl_natbib.bst và references.bib nằm ở ../shared.
+$pdf_mode = 5;          # 5 = xelatex
+$bibtex_use = 2;        # chạy bibtex và dọn file .bbl khi latexmk -c
+ensure_path('TEXINPUTS', '../shared//');
+ensure_path('BSTINPUTS', '../shared//');
+ensure_path('BIBINPUTS', '../shared//');

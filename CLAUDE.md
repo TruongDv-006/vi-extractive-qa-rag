@@ -25,7 +25,7 @@ File này là hướng dẫn chung cho **Claude Code và cả nhóm** khi làm v
 | TV2 | Hưng _(MSSV)_ | Retrieval và hạ tầng | `common/`, `text/`, `data/{corpus,quyche,chunking}`, `retrieval/`, `evaluation/retrieval_metrics`, `scripts/report/` | TV1 |
 | TV3 | Hoan _(MSSV)_ | LLM, RAG và demo | `generation/`, `rag/pipeline`, `evaluation/{rag_metrics,hallucination}`, `app/`, `reports/` (thiết lập) | TV2 |
 
-Biên tập báo cáo: proposal do TV3, milestone do TV2, bản cuối do TV1. Slide do TV3 điều phối.
+Báo cáo (proposal, milestone, bản cuối) do **TV1 viết và biên tập toàn bộ**; TV2, TV3 cung cấp nội dung kỹ thuật và số liệu phần mình. Slide do TV3 điều phối.
 
 **Trưởng nhóm: TV1.** Mọi thay đổi vào `main` (code, config, docs, báo cáo, kết quả) đều phải được **TV1 duyệt**. Chỉ TV1 bấm merge. PR của TV2 và TV3 cần hai lượt duyệt: reviewer theo vòng và TV1 (khi reviewer theo vòng đã là TV1 thì chỉ cần một). PR của chính TV1 do TV2 review; TV1 chỉ merge sau khi TV2 approve. Quy định này được thực thi bằng `.github/CODEOWNERS` cùng branch protection. Chi tiết: [docs/05 §3](docs/05-quy-trinh-lam-viec-nhom.md#3-pull-request-và-review).
 
@@ -90,7 +90,7 @@ python app/app.py --config configs/demo/demo.yaml
 - Code tham khảo phải ghi nguồn ngay tại chỗ (`# Adapted from <url>`) và liệt kê lại trong báo cáo.
 - Báo cáo phải ghi rõ **phần nhóm tự cài**: BM25, span head và loss, tiền/hậu xử lý QA, căn chỉnh span cho PhoBERT, fusion hybrid, pipeline RAG, các metric, đánh giá ảo giác. Đồng thời ghi rõ **phần dùng thư viện**: transformers, sentence-transformers, FAISS, peft/trl, bitsandbytes, Gradio...
 - Code được kiểm tra bằng MOSS/JPlag, so với các nhóm khác và với các repo phổ biến. **Không chép repo có sẵn.**
-- Mọi lần dùng AI (kể cả Claude) phải ghi vào [docs/09-nhat-ky-su-dung-ai.md](docs/09-nhat-ky-su-dung-ai.md) để khai báo trong báo cáo.
+- Việc dùng AI (kể cả Claude) được khai báo trong mục "Khai báo sử dụng công cụ AI" của báo cáo (TV1 phụ trách).
 
 ## 8. Claude nên làm việc thế nào trong repo này
 
@@ -102,7 +102,6 @@ python app/app.py --config configs/demo/demo.yaml
 - Không chạy huấn luyện hay suy luận nặng trong container. Thay vào đó viết script và notebook runner để chạy trên Kaggle/Colab. Test phải chạy được trên CPU với dữ liệu mẫu.
 - **Không commit hộ.** Claude không được chạy `git commit`, `git push`, `git merge` hay tạo/merge PR (`gh pr create`, `gh pr merge`), kể cả khi được nhờ. Chỉ sửa file trong working tree, sau đó tóm tắt thay đổi và gợi ý commit message (Conventional Commits) để thành viên **tự đọc diff và tự commit** bằng tài khoản của mình. Lý do: lịch sử commit là bằng chứng đóng góp cá nhân cho điểm Quá trình, và người commit phải hiểu, chịu trách nhiệm về code đó. Lệnh git chỉ đọc (`status`, `diff`, `log`) thì được dùng. Xem [docs/05 §7](docs/05-quy-trinh-lam-viec-nhom.md#7-liêm-chính-học-thuật).
 - Không đưa secrets (`HF_TOKEN`, `WANDB_API_KEY`, `kaggle.json`) vào repo. Dùng `.env` (đã ignore) hoặc Secrets của Kaggle/Colab.
-- Sau mỗi lần hỗ trợ một việc đáng kể, nhắc người dùng thêm một dòng vào nhật ký AI.
 
 ## 9. Tài liệu chi tiết
 
@@ -117,5 +116,4 @@ python app/app.py --config configs/demo/demo.yaml
 | [docs/06-bao-cao-acl-va-thuyet-trinh.md](docs/06-bao-cao-acl-va-thuyet-trinh.md) | Báo cáo ACL, slide, demo |
 | [docs/07-on-tap-van-dap.md](docs/07-on-tap-van-dap.md) | Ngân hàng câu hỏi vấn đáp |
 | [docs/08-tai-lieu-tham-khao.md](docs/08-tai-lieu-tham-khao.md) | Bài báo cần đọc, BibTeX |
-| [docs/09-nhat-ky-su-dung-ai.md](docs/09-nhat-ky-su-dung-ai.md) | Nhật ký khai báo AI |
 | [docs/modules/](docs/modules/README.md) | Đặc tả chi tiết từng module và file |

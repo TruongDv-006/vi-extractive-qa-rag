@@ -75,4 +75,4 @@ Bắt đầu từ [docs/README.md](docs/README.md). Một số file quan trọng
 
 ## Khai báo sử dụng AI
 
-Mọi lần sử dụng công cụ AI đều được ghi tại [docs/09-nhat-ky-su-dung-ai.md](docs/09-nhat-ky-su-dung-ai.md) để khai báo trong báo cáo, theo quy định của môn học.
+Việc sử dụng công cụ AI được khai báo trong báo cáo cuối (mục "Khai báo sử dụng công cụ AI"), theo quy định của môn học.

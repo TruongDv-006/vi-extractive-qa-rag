@@ -17,7 +17,7 @@ Mỗi sinh viên được hỏi khoảng 5–7 phút, gồm câu hỏi về ph�
 ## 2. Cách chuẩn bị
 
 1. **Code của mình:** với mỗi hàm public, nói được đầu vào, đầu ra, các trường hợp biên và vì sao viết như vậy. Mở bất kỳ file nào của mình cũng phải giải thích được trong 1 phút.
-2. **Code do AI viết** cũng bị hỏi như code tự viết. Hiểu hết trước khi merge (xem [09](09-nhat-ky-su-dung-ai.md)).
+2. **Code do AI viết** cũng bị hỏi như code tự viết. Hiểu hết trước khi merge.
 3. **Phần của người khác:** nắm ý chính và các con số chính. Đây là lý do có reviewer luân phiên và buổi review chéo.
 4. **Kết quả:** thuộc các con số chính (EM/F1, Recall@10, F1 của RAG, tỉ lệ ảo giác) và **lý do** đằng sau.
 5. **Tình huống:** tập sửa nhanh tại chỗ, như đổi `top_k`, đổi ngưỡng τ, thêm một cụm từ chối, đổi `k1`, sửa chuẩn hóa. Biết chạy lại test.

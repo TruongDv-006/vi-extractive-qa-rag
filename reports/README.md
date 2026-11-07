@@ -4,8 +4,8 @@ Hướng dẫn đầy đủ: [docs/06-bao-cao-acl-va-thuyet-trinh.md](../docs/06
 
 | Thư mục | Nội dung | Giới hạn nội dung | Hạn | Biên tập |
 |---|---|---|---|---|
-| `proposal/` | `main.tex` và PDF đã nộp | ≤ 2 trang | Cuối T1 | TV3 |
-| `milestone/` | `main.tex` và PDF đã nộp | ≤ 4 trang | Cuối T3 | TV2 |
+| `proposal/` | `main.tex` và PDF đã nộp | ≤ 2 trang | Cuối T1 | TV1 |
+| `milestone/` | `main.tex` và PDF đã nộp | ≤ 4 trang | Cuối T3 | TV1 |
 | `final/` | `main.tex`, `sections/*.tex` và PDF | ≤ 8 trang (không tính References, Limitations, Đóng góp thành viên, Phụ lục) | Xong cuối T4, nộp T6 | TV1 |
 | `shared/` | `acl.sty`, `acl_natbib.bst`, `references.bib`, `figures/`, `tables/` dùng chung | | Thiết lập ở T1 | TV3 |
 

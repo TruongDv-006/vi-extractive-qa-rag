@@ -93,7 +93,7 @@ Ký hiệu loại: **BB** = bắt buộc (yêu cầu tối thiểu) · **MR** = 
 | Tạo repo GitHub và mời giảng viên ngay từ tuần 1 | Owner repo mời giảng viên ngày đầu tiên | T1-ALL-02 |
 | Log huấn luyện (W&B hoặc TensorBoard) phải chia sẻ với giảng viên | W&B project `viqa-rag` (team academic hoặc public), link ghi trong README và proposal | T1-ALL-02 |
 | Code bị kiểm tra trùng lặp bằng MOSS hoặc JPlag | Tự viết code; đoạn tham khảo ghi `# Adapted from <url>`; không chép repo phổ biến | Mọi task |
-| Được dùng công cụ AI nhưng phải khai báo đã dùng vào việc gì | Ghi nhật ký ở [09](09-nhat-ky-su-dung-ai.md), tổng hợp vào báo cáo | Mọi task |
+| Được dùng công cụ AI nhưng phải khai báo đã dùng vào việc gì | TV1 khai báo trong mục "Khai báo sử dụng công cụ AI" của báo cáo | Mọi task |
 | Được dùng mã nguồn mở và mô hình pretrained nhưng phải trích dẫn và ghi rõ phần tự cài | Bảng "tự cài vs thư viện" trong mục Method của báo cáo | T4-ALL-01 |
 | Phần vượt giới hạn trang không được chấm | Kiểm tra số trang trước khi nộp (checklist ở [06](06-bao-cao-acl-va-thuyet-trinh.md)) | T1/T3/T4 |
 | Nộp muộn bị trừ điểm theo ngày | Hạn nội bộ sớm hơn hạn thật 1 ngày | — |
@@ -105,8 +105,8 @@ Ký hiệu loại: **BB** = bắt buộc (yêu cầu tối thiểu) · **MR** = 
 
 | Mốc | Hạn chính thức | Hạn nội bộ | Sản phẩm | Biên tập |
 |---|---|---|---|---|
-| Proposal | Cuối T1 | T1-N6 | PDF ≤ 2 trang: bài toán, đầu vào/đầu ra, dữ liệu, baseline dự kiến, cách đánh giá, phân công | TV3 |
-| Milestone report | Cuối T3 | T3-N6 | PDF ≤ 4 trang: kết quả baseline, tiến độ, khó khăn, kế hoạch còn lại | TV2 |
+| Proposal | Cuối T1 | T1-N6 | PDF ≤ 2 trang: bài toán, đầu vào/đầu ra, dữ liệu, baseline dự kiến, cách đánh giá, phân công | TV1 |
+| Milestone report | Cuối T3 | T3-N6 | PDF ≤ 4 trang: kết quả baseline, tiến độ, khó khăn, kế hoạch còn lại | TV1 |
 | Bản nháp báo cáo (không chấm) | T5 | Cuối T4 | PDF đủ 8 trang | TV1 |
 | Báo cáo cuối và sản phẩm kèm theo | T6 | Cuối T4, chỉnh tiếp trong T5–T6 | `NhomXX_DeTai10.pdf` (≤ 8 trang nội dung), repo, slide, demo | TV1 (báo cáo), TV3 (slide, demo) |
 | Thuyết trình và vấn đáp | T6 | — | Slide 10–12 phút, demo; mỗi người khoảng 5–7 phút vấn đáp | Cả nhóm |

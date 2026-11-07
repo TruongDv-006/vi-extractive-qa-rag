@@ -48,7 +48,7 @@
 2. Làm gì và tại sao. Có thay đổi giao diện hay schema không (nếu có thì gắn nhãn `interface-change` và cập nhật [03](03-luong-du-lieu-va-giao-dien.md)).
 3. Đã kiểm tra thế nào (test, lệnh đã chạy).
 4. Kết quả (nếu có): `exp_id`, số liệu chính, link W&B, đã thêm dòng vào sổ thí nghiệm chưa.
-5. Checklist: [ ] ruff · [ ] pytest · [ ] đã cập nhật docs/02, docs/03 và doc module · [ ] không có dữ liệu hoặc secrets · [ ] code tham khảo đã ghi nguồn · [ ] nhật ký AI (nếu có dùng).
+5. Checklist: [ ] ruff · [ ] pytest · [ ] đã cập nhật docs/02, docs/03 và doc module · [ ] không có dữ liệu hoặc secrets · [ ] code tham khảo đã ghi nguồn.
 
 **Ai duyệt và ai merge:**
 
@@ -97,7 +97,7 @@ Bị vướng quá **2 giờ** thì báo ngay trong nhóm chat, đừng ôm vi�
 1. **Tự cài là chính.** Những phần nhóm tự cài và sẽ liệt kê trong báo cáo: BM25 (inverted index, chấm điểm), span head và loss, tiền/hậu xử lý QA (cửa sổ trượt, n-best, ngưỡng null), căn chỉnh span PhoBERT, fusion hybrid (RRF, weighted), pipeline RAG, prompt và hậu xử lý câu trả lời, các metric (EM/F1, Recall/MRR/nDCG, metric RAG), Fleiss' κ, bootstrap, dữ liệu SFT.
 2. **Dùng thư viện thì ghi rõ:** transformers (model, tokenizer, Trainer), sentence-transformers, FAISS, peft, trl, bitsandbytes, VnCoreNLP/pyvi/underthesea, Gradio, W&B. Mục Method của báo cáo có bảng "tự cài vs thư viện".
 3. **Không chép** code từ repo khác của cùng bài toán, kể cả repo của nhóm khóa trước. MOSS/JPlag sẽ so với các nhóm khác và với repo phổ biến. Nếu thật sự cần tham khảo thì viết lại theo cách hiểu của mình và ghi nguồn.
-4. **Công cụ AI:** được phép, nhưng mỗi lần dùng cho việc đáng kể phải ghi vào [09](09-nhat-ky-su-dung-ai.md). Code do AI viết **phải hiểu được và giải thích được** vì có thể bị hỏi trong vấn đáp. **AI không được commit, push hay tạo PR hộ**: thành viên tự đọc diff, tự `git add`/`git commit`/`git push` bằng tài khoản của mình, vì lịch sử commit là bằng chứng đóng góp cá nhân (điểm Quá trình) và người commit phải chịu trách nhiệm về nội dung đó.
+4. **Công cụ AI:** được phép, nhưng phải khai báo trong báo cáo (TV1 phụ trách mục này). Code do AI viết **phải hiểu được và giải thích được** vì có thể bị hỏi trong vấn đáp. **AI không được commit, push hay tạo PR hộ**: thành viên tự đọc diff, tự `git add`/`git commit`/`git push` bằng tài khoản của mình, vì lịch sử commit là bằng chứng đóng góp cá nhân (điểm Quá trình) và người commit phải chịu trách nhiệm về nội dung đó.
 5. **Dữ liệu:** tôn trọng giấy phép UIT-ViQuAD (không phân phối lại), ghi nguồn văn bản quy chế và các đoạn Wikipedia dùng làm mẫu.
 6. **Trích dẫn:** chỉ trích dẫn tài liệu mà nhóm đã đọc. Ghi người đọc ở [08](08-tai-lieu-tham-khao.md).
 

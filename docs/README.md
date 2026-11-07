@@ -22,7 +22,6 @@ Thư mục `docs/` là **nguồn chuẩn** cho kế hoạch, cấu trúc repo, s
 | [06-bao-cao-acl-va-thuyet-trinh.md](06-bao-cao-acl-va-thuyet-trinh.md) | Template ACL, cấu trúc 3 mốc nộp, ai viết mục nào, checklist, slide, demo | TV3 | Trước mỗi mốc nộp |
 | [07-on-tap-van-dap.md](07-on-tap-van-dap.md) | Rubric, ngân hàng câu hỏi chung và theo phần, lịch mock vấn đáp | Cả nhóm | Sau mỗi buổi review chéo hoặc mock |
 | [08-tai-lieu-tham-khao.md](08-tai-lieu-tham-khao.md) | Danh sách bài cần đọc, người đọc, BibTeX key, tóm tắt | Cả nhóm | Khi đọc xong một bài |
-| [09-nhat-ky-su-dung-ai.md](09-nhat-ky-su-dung-ai.md) | Nhật ký khai báo sử dụng công cụ AI (bắt buộc) | Người dùng AI tự ghi | Mỗi lần dùng AI cho việc đáng kể |
 | [modules/](modules/README.md) | Đặc tả chi tiết từng module: file, hàm, config, lệnh, test, DoD | Chủ module | Khi code module thay đổi |
 
 ## Quy ước viết tài liệu

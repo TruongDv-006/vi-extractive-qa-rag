@@ -1,6 +1,6 @@
 # 06. Báo cáo ACL, slide và demo
 
-> Người giữ file: **TV3**. Biên tập từng mốc: proposal **TV3**, milestone **TV2**, bản cuối **TV1**. Ai làm phần nào thì viết phần đó.
+> Người giữ file: **TV3**. **TV1 viết và biên tập toàn bộ** các báo cáo (proposal, milestone, bản cuối). Cột "Cung cấp nội dung" ở các bảng dưới là người đưa nội dung kỹ thuật và số liệu cho TV1, rồi đọc lại phần đó.
 
 ## 1. Template và định dạng (theo đề)
 
@@ -25,11 +25,11 @@
 - Bảng và hình: sinh bằng `scripts/report/make_tables.py` và `make_figures.py` vào `results/tables/` và `results/figures/`, rồi chép sang `reports/shared/{tables,figures}/` (hoặc upload lên Overleaf). **Không gõ tay số liệu** vào bảng.
 - Cấu trúc bản cuối: `reports/final/main.tex` chỉ chứa preamble và các lệnh `\input{sections/...}`. Mỗi mục là một file trong `sections/` để tránh xung đột khi nhiều người cùng sửa.
 
-## 3. Proposal (≤ 2 trang), hạn cuối T1, biên tập TV3
+## 3. Proposal (≤ 2 trang), hạn cuối T1, TV1 viết
 
 Nội dung bắt buộc theo đề: **bài toán, đầu vào/đầu ra, dữ liệu, baseline dự kiến, cách đánh giá, phân công**.
 
-| Mục | Người viết | Độ dài | Nội dung |
+| Mục | Cung cấp nội dung | Độ dài | Nội dung |
 |---|---|---|---|
 | Tiêu đề, tác giả (tên + MSSV) | TV3 | — | Tên đề tài, Nhóm XX |
 | 1. Giới thiệu và phát biểu bài toán | TV3 | 0,3 trang | Động lực; đầu vào/đầu ra của 2 hệ thống; câu hỏi không có đáp án; trích nguồn |
@@ -40,11 +40,11 @@ Nội dung bắt buộc theo đề: **bài toán, đầu vào/đầu ra, dữ li
 | (Kết quả sơ bộ nếu có) | Cả nhóm | Vài dòng | E1.0, E2.1, E3.1 smoke |
 | Tài liệu tham khảo | TV2 | Không tính trang | BibTeX |
 
-## 4. Milestone report (≤ 4 trang), hạn cuối T3, biên tập TV2
+## 4. Milestone report (≤ 4 trang), hạn cuối T3, TV1 viết
 
 Nội dung bắt buộc theo đề: **kết quả baseline, tiến độ, khó khăn, kế hoạch còn lại**.
 
-| Mục | Người viết | Độ dài | Nội dung |
+| Mục | Cung cấp nội dung | Độ dài | Nội dung |
 |---|---|---|---|
 | 1. Tóm tắt bài toán và thay đổi so với proposal | TV2 | 0,3 trang | |
 | 2. Dữ liệu và thiết lập thí nghiệm | TV1 | 0,5 trang | Split, phần cứng, siêu tham số chính |
@@ -57,7 +57,7 @@ Nội dung bắt buộc theo đề: **kết quả baseline, tiến độ, khó k
 
 Cấu trúc theo đúng thứ tự đề yêu cầu:
 
-| # | Mục | Người viết | Độ dài gợi ý | Nội dung chính | Nguồn số liệu |
+| # | Mục | Cung cấp nội dung | Độ dài gợi ý | Nội dung chính | Nguồn số liệu |
 |---|---|---|---|---|---|
 | — | **Abstract** (150–250 từ) | TV1 | — | Bài toán, phương pháp, **kết quả chính kèm con số** | results/ |
 | 1 | **Introduction** | TV3 | 0,75 trang | Động lực, phát biểu bài toán (đầu vào/đầu ra rõ ràng), tóm tắt đóng góp | |
@@ -67,7 +67,7 @@ Cấu trúc theo đúng thứ tự đề yêu cầu:
 | 5 | **Analysis** | Cả nhóm | 1,75 trang | Ablation; phân tích lỗi (loại câu hỏi, lỗi truy hồi); ảo giác (Bảng 5, Hình 4); ví dụ đầu ra tốt và xấu | results/figures |
 | 6 | **Conclusion** | TV1 | 0,25 trang | Kết quả chính, hướng phát triển | |
 | — | **Limitations** (bắt buộc, không tính vào 8 trang) | TV2 | — | Giới hạn của dữ liệu (một miền Wikipedia, câu hỏi viết khi nhìn đoạn), phương pháp (LLM 4-bit nhỏ, T4), đánh giá (mẫu ảo giác nhỏ, bộ chấm tự động có thiên lệch) | |
-| — | **Đóng góp của thành viên** (bắt buộc, không tính vào 8 trang) | TV1 | — | Bảng: thành viên → các phần đã làm → **tỉ lệ đóng góp ước tính (%)**. Kèm tiểu mục **Khai báo sử dụng công cụ AI** (TV3 tổng hợp từ docs/09) | docs/01, docs/09 |
+| — | **Đóng góp của thành viên** (bắt buộc, không tính vào 8 trang) | TV1 | — | Bảng: thành viên → các phần đã làm → **tỉ lệ đóng góp ước tính (%)**. Kèm tiểu mục **Khai báo sử dụng công cụ AI** (TV1 viết) | docs/01 |
 | — | **References** | TV2 | — | BibTeX, kiểu ACL | references.bib |
 | — | **Appendix** (tùy chọn) | Cả nhóm | — | Prompt, siêu tham số đầy đủ, ablation chi tiết, thêm ví dụ. Phụ lục có thể không được đọc, nên **nội dung chính phải nằm trong 8 trang** | |
 

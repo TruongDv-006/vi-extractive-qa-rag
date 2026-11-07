@@ -105,14 +105,14 @@ viqa-rag/
 ├── reports/                           [có]   báo cáo LaTeX theo template ACL
 │   ├── README.md                      [có]
 │   ├── shared/                        [có]   acl.sty, acl_natbib.bst, references.bib, figures/, tables/
-│   ├── proposal/                      [có]   main.tex, NhomXX_DeTai10_Proposal.pdf                          T1·TV3
-│   ├── milestone/                     [có]   main.tex, NhomXX_DeTai10_Milestone.pdf                         T3·TV2
+│   ├── proposal/                      [có]   main.tex, latexmkrc (XeLaTeX), NhomXX_DeTai10_Proposal.pdf     T1·TV1
+│   ├── milestone/                     [có]   main.tex, NhomXX_DeTai10_Milestone.pdf                         T3·TV1
 │   └── final/                         [có]   main.tex, sections/*.tex, NhomXX_DeTai10.pdf                    T4·TV1
 │
 ├── slides/                            [có]   README.md, NhomXX_DeTai10_slides.pdf (T4·TV3)
 │
 └── docs/                              [có]   tài liệu dự án
-    ├── README.md, 00…09 (*.md)
+    ├── README.md, 00…08 (*.md)
     └── modules/                       README.md, 01…08 (*.md)
 ```
 

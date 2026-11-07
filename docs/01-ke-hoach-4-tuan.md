@@ -23,9 +23,9 @@
 
 | | Vai trò | Sở hữu (module, thí nghiệm) | Biên tập | Review code của | Dự phòng cho |
 |---|---|---|---|---|---|
-| **TV1** | QA và fine-tuning | `data/viquad`, `qa/`, `lora/`, `evaluation/qa_metrics`, `evaluation/error_analysis`, `rag/reader_pipeline` (cùng TV2) · E1, E3.8, E5 | Báo cáo cuối | TV3 | TV3 (phần LLM/RAG) |
-| **TV2** | Retrieval và hạ tầng | môi trường, `common/`, `text/`, `data/{corpus,quyche,chunking}`, `retrieval/`, `evaluation/{retrieval_metrics,stats}`, `scripts/report/` · E2, E6.1, E6.3 | Milestone | TV1 | TV1 (phần QA) |
-| **TV3** | LLM, RAG và demo | `generation/`, `rag/pipeline`, `evaluation/{rag_metrics,hallucination}`, `app/`, `reports/` (thiết lập) · E3, E4, E6.2 | Proposal, slide | TV2 | TV2 (phần retrieval) |
+| **TV1** | QA và fine-tuning | `data/viquad`, `qa/`, `lora/`, `evaluation/qa_metrics`, `evaluation/error_analysis`, `rag/reader_pipeline` (cùng TV2) · E1, E3.8, E5 | Proposal, milestone, báo cáo cuối | TV3 | TV3 (phần LLM/RAG) |
+| **TV2** | Retrieval và hạ tầng | môi trường, `common/`, `text/`, `data/{corpus,quyche,chunking}`, `retrieval/`, `evaluation/{retrieval_metrics,stats}`, `scripts/report/` · E2, E6.1, E6.3 | — | TV1 | TV1 (phần QA) |
+| **TV3** | LLM, RAG và demo | `generation/`, `rag/pipeline`, `evaluation/{rag_metrics,hallucination}`, `app/`, `reports/` (thiết lập) · E3, E4, E6.2 | Slide | TV2 | TV2 (phần retrieval) |
 
 - Phân công này khác gợi ý của đề ở một điểm: **LoRA giao cho TV1**. Lý do: sau T2 phần QA đã xong, còn TV1 đã quen fine-tune nên cân được tải T3. Báo cáo phải ghi rõ điều này.
 - **TV1 là trưởng nhóm (lead):** duyệt cuối và merge mọi PR vào `main`, đồng thời duyệt mọi thay đổi kế hoạch, schema và phân công. Xem [05 §1, §3](05-quy-trinh-lam-viec-nhom.md#1-nhánh-và-quyền).
@@ -100,7 +100,7 @@ Ký hiệu: ██ = trọng tâm của tuần · ░ = việc nhẹ hoặc hoà
 | T1-ALL-02 | Cả nhóm | N1 | 0,5 | BB | Tài khoản, quyền, mời giảng viên |
 | T1-ALL-03 | Cả nhóm | N1–N4 | 2,5 | BB | Đọc 2–3 bài chính và bài theo mảng |
 | T1-ALL-04 | Cả nhóm | N3 | 0,75 | BB | Chốt giao diện v0 |
-| T1-ALL-05 | Cả nhóm | N5–N6 | 2,5 | BB | Viết proposal |
+| T1-ALL-05 | Cả nhóm | N5–N6 | 2,5 | BB | Gửi nội dung proposal cho TV1, đọc lại |
 | T1-ALL-06 | Cả nhóm | N7 | 0,75 | BB | Tổng kết tuần 1 |
 | T1-TV1-01 | TV1 | N1–N2 | 2 | BB | Tải UIT-ViQuAD 2.0, xin bản chính thức |
 | T1-TV1-02 | TV1 | N2–N3 | 2 | BB | EDA và data card |
@@ -122,7 +122,7 @@ Ký hiệu: ██ = trọng tâm của tuần · ░ = việc nhẹ hoặc hoà
 | T1-TV3-03 | TV3 | N3–N4 | 1,5 | BB | Prompt v0 và `llm.py` tối thiểu |
 | T1-TV3-04 | TV3 | N4–N5 | 2 | BB | Baseline closed-book trên 200 câu val (E3.1 smoke) |
 | T1-TV3-05 | TV3 | N3–N5 | 1 | MR | Thu thập văn bản quy chế đào tạo |
-| T1-TV3-06 | TV3 | N6–N7 | 1,5 | BB | Biên tập và nộp proposal |
+| T1-TV1-08 | TV1 | N5–N7 | 1,5 | BB | Viết, biên tập và nộp proposal |
 
 ### 7.2 Chi tiết từng bước
 
@@ -275,12 +275,12 @@ Ký hiệu: ██ = trọng tâm của tuần · ░ = việc nhẹ hoặc hoà
 
 #### Ngày 5–7: proposal
 
-**T1-ALL-05 · Cả nhóm · N5–N6 · 2,5h · BB: Viết proposal (≤ 2 trang)**
-1. TV3 viết Bài toán và đầu vào/đầu ra. TV1 viết Dữ liệu và cách chia. TV1, TV2, TV3 viết Phương pháp và baseline dự kiến (QA / retrieval / LLM-RAG). TV2 viết Cách đánh giá. TV3 viết Phân công và tiến độ.
+**T1-ALL-05 · Cả nhóm · N5–N6 · 2,5h · BB: Nội dung proposal (≤ 2 trang)**
+1. TV1 viết toàn bộ proposal. TV2 gửi TV1 nội dung retrieval và cách đánh giá; TV3 gửi nội dung LLM/RAG, ảo giác và kết quả smoke test LLM. Mỗi người đọc lại phần kỹ thuật của mình.
 2. Chèn số liệu sơ bộ nếu đã có (E1.0, E2.1, E3.1). Mỗi người đọc chéo phần của người khác trước hết ngày N6 (hạn nội bộ).
 - **Đầu ra:** bản thảo proposal trên Overleaf. Dàn ý ở [06](06-bao-cao-acl-va-thuyet-trinh.md).
 
-**T1-TV3-06 · TV3 · N6–N7 · 1,5h · BB: Biên tập và nộp proposal**
+**T1-TV1-08 · TV1 · N5–N7 · 1,5h · BB: Viết, biên tập và nộp proposal**
 1. Ghép bài, kiểm tra giới hạn 2 trang, chế độ final, trích dẫn. Xuất PDF, nộp, rồi commit source và PDF vào `reports/proposal/`.
 - **Đầu ra:** proposal đã nộp đúng hạn.
 
@@ -478,7 +478,7 @@ Ký hiệu: ██ = trọng tâm của tuần · ░ = việc nhẹ hoặc hoà
 | ID | Người | Ngày | Giờ | Ưu tiên | Việc |
 |---|---|---|---|---|---|
 | T3-ALL-01 | Cả nhóm | N1–N5 | 2 | MR | Gán nhãn ảo giác (khoảng 93 mẫu mỗi người) |
-| T3-ALL-02 | Cả nhóm | N5–N6 | 2 | BB | Viết milestone (phần của mình) và review |
+| T3-ALL-02 | Cả nhóm | N5–N6 | 2 | BB | Gửi nội dung và số liệu milestone cho TV1, đọc lại |
 | T3-ALL-03 | Cả nhóm | N6 | 1 | BB | Review chéo lần 1: trình bày module |
 | T3-ALL-04 | Cả nhóm | N7 | 0,5 | BB | Tổng kết tuần 3, tag |
 | T3-TV1-01 | TV1 | N1–N3 | 2,5 | MR | QLoRA Qwen2.5-1.5B-Instruct (E5.1) |
@@ -487,7 +487,7 @@ Ký hiệu: ██ = trọng tâm của tuần · ░ = việc nhẹ hoặc hoà
 | T3-TV2-01 | TV2 | N1–N2 | 1,5 | MR | Ablation retrieval (E2.9, E2.10), đường cong Recall@k |
 | T3-TV2-02 | TV2 | N2–N3 | 1 | MR | Phân tích 50 lỗi truy hồi |
 | T3-TV2-03 | TV2 | N3–N4 | 1 | MR | Đánh giá kho quy chế (E6.1); E6.3 và reranker E2.11 nếu kịp |
-| T3-TV2-04 | TV2 | N6–N7 | 1 | BB | Biên tập và nộp milestone |
+| T3-TV1-04 | TV1 | N5–N7 | 1 | BB | Viết, biên tập và nộp milestone |
 | T3-TV3-01 | TV3 | N1 | 0,5 | MR | Lấy mẫu và tạo batch gán nhãn |
 | T3-TV3-02 | TV3 | N3–N5 | 1,5 | MR | Bộ chấm tự động, κ, bảng ảo giác (E4.1–E4.3) |
 | T3-TV3-03 | TV3 | N2–N4 | 2 | MR | Demo v1 và RAG trên quy chế (E6.2) |
@@ -549,7 +549,7 @@ Ký hiệu: ██ = trọng tâm của tuần · ░ = việc nhẹ hoặc hoà
 **T3-ALL-03 · Cả nhóm · N6 · 1h · BB: Review chéo lần 1**
 1. Mỗi người trình bày module của mình 15 phút (kiến trúc, hàm chính, kết quả). Hai người còn lại đặt câu hỏi kiểu vấn đáp và ghi vào [07](07-on-tap-van-dap.md).
 
-**T3-TV2-04 · TV2 · N6–N7 · 1h · BB: Biên tập và nộp milestone**
+**T3-TV1-04 · TV1 · N5–N7 · 1h · BB: Viết, biên tập và nộp milestone**
 1. Ghép bài, kiểm tra 4 trang, xuất PDF, nộp, rồi commit vào `reports/milestone/`.
 
 **T3-ALL-04 · Cả nhóm · N7 · 0,5h · BB: Tổng kết tuần 3**
@@ -576,7 +576,7 @@ Ký hiệu: ██ = trọng tâm của tuần · ░ = việc nhẹ hoặc hoà
 | T4-ALL-02 | Cả nhóm | N4 | 1 | BB | Review chéo toàn bộ báo cáo |
 | T4-ALL-03 | Cả nhóm | N5–N6 | 1 | BB | Tập thuyết trình 2 lượt |
 | T4-ALL-04 | Cả nhóm | N6–N7 | 1 | BB | Mock vấn đáp, tag bản cuối |
-| T4-TV1-01 | TV1 | N3–N5 | 1 | BB | Biên tập báo cáo cuối |
+| T4-TV1-01 | TV1 | N3–N5 | 1 | BB | Viết và biên tập báo cáo cuối |
 | T4-TV1-02 | TV1 | N3 | 1 | BB | Rà sổ thí nghiệm, đối chiếu số liệu |
 | T4-TV2-01 | TV2 | N1–N3 | 1,5 | BB | Tái lập: README, `make_tables`, `make_figures`, dọn code |
 | T4-TV3-01 | TV3 | N2–N4 | 1 | BB | Slide |
@@ -586,7 +586,7 @@ Ký hiệu: ██ = trọng tâm của tuần · ░ = việc nhẹ hoặc hoà
 
 **T4-ALL-01 · Cả nhóm · N1–N3 · 3h · BB: Viết báo cáo cuối**
 1. Mỗi người viết phần của mình theo bảng phân công ở [06 §5](06-bao-cao-acl-va-thuyet-trinh.md#5-báo-cáo-cuối-8-trang): Method (QA, LoRA: TV1; retrieval: TV2; RAG: TV3), Experiments, Analysis (ablation, lỗi, ảo giác, ví dụ tốt và xấu).
-2. Viết các mục bắt buộc ngoài 8 trang: Limitations (TV2), Đóng góp thành viên kèm % (TV1), Khai báo sử dụng AI (TV3, lấy từ docs/09).
+2. Viết các mục bắt buộc ngoài 8 trang: Limitations (TV2), Đóng góp thành viên kèm % (TV1), Khai báo sử dụng AI (TV1).
 
 **T4-TV2-01 · TV2 · N1–N3 · 1,5h · BB: Tái lập**
 1. `scripts/report/make_tables.py` và `make_figures.py` sinh lại **toàn bộ** bảng và hình từ `results/`.
@@ -599,7 +599,7 @@ Ký hiệu: ██ = trọng tâm của tuần · ░ = việc nhẹ hoặc hoà
 **T4-TV3-01 · TV3 · N2–N4 · 1h · BB: Slide**
 1. Làm khung slide theo dàn ý ở [slides/README.md](../slides/README.md). Mỗi người làm slide phần mình. TV3 ghép và thống nhất phong cách.
 
-**T4-TV1-01 · TV1 · N3–N5 · 1h · BB: Biên tập báo cáo cuối**
+**T4-TV1-01 · TV1 · N3–N5 · 1h · BB: Viết và biên tập báo cáo cuối**
 1. Ghép bài, kiểm tra giới hạn 8 trang, format ACL (final, A4, tên và MSSV), \citet/\citep, tên file `NhomXX_DeTai10.pdf`, rồi commit vào `reports/final/`.
 
 **T4-TV3-02 · TV3 · N3–N5 · 1h · BB: Demo bản cuối và video**

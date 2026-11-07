@@ -44,7 +44,7 @@ notebooks/colab/00_template_runner.ipynb   T1
 | `pyproject.toml` | `[project]`: tên `viqa`, `version = "0.1.0"`, `requires-python = ">=3.10"`. Tìm package trong `src/`. `[tool.ruff]`: line-length 100, target py310, nhóm luật E, F, I, B, UP. `[tool.pytest.ini_options]`: `testpaths = ["tests"]`, markers `slow` và `gpu`, mặc định bỏ qua hai marker này |
 | `.env.example` | `HF_TOKEN=`, `WANDB_API_KEY=`, `WANDB_ENTITY=`, `WANDB_PROJECT=viqa-rag`, `WANDB_MODE=online`, `HF_HOME=` (thư mục cache), `VNCORENLP_DIR=` (nơi lưu VnCoreNLP). Chỉ có tên biến, không có giá trị thật |
 | `Makefile` | Các target `setup`, `lint`, `format`, `test`, `data` (prepare_viquad + build_corpus), `quyche`, `index-bm25`, `index-dense`, `eval-retrieval`, `train-qa`, `rag`, `tables`, `figures`, `demo`. Mỗi target gọi đúng một script với config mặc định |
-| `.github/pull_request_template.md` | Các mục: Task ID và `Closes #`; mô tả; cách kiểm tra; kết quả (`exp_id`, số, W&B); checklist (ruff, pytest, docs, không có dữ liệu hay secrets, đã ghi nguồn, nhật ký AI). Xem [05 §3](../05-quy-trinh-lam-viec-nhom.md#3-pull-request-và-review) |
+| `.github/pull_request_template.md` | Các mục: Task ID và `Closes #`; mô tả; cách kiểm tra; kết quả (`exp_id`, số, W&B); checklist (ruff, pytest, docs, không có dữ liệu hay secrets, đã ghi nguồn). Xem [05 §3](../05-quy-trinh-lam-viec-nhom.md#3-pull-request-và-review) |
 | `.github/workflows/ci.yml` (tùy chọn) | Chạy khi có PR: Python 3.10, cài bộ phụ thuộc tối thiểu cho CPU, `ruff check .`, `pytest -m "not slow and not gpu"` |
 
 ### 4.2 `configs/base.yaml`
