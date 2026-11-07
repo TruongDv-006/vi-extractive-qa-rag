@@ -1,0 +1,4 @@
+# Trưởng nhóm (TV1) là chủ toàn bộ repo: mọi PR vào main đều cần TV1 duyệt.
+# Cần bật "Require review from Code Owners" trong branch protection của main.
+# Xem docs/05-quy-trinh-lam-viec-nhom.md §1, §3.
+* @TruongDv-006

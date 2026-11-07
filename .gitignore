@@ -218,3 +218,67 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# =====================================================================
+# ViQA-RAG: quy tắc riêng của dự án (xem docs/02-cau-truc-thu-muc.md)
+# =====================================================================
+
+# Dữ liệu thật: KHÔNG commit (chỉ giữ .gitkeep). data/samples/ và data/manual/ ĐƯỢC commit.
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+
+# Đầu ra lớn khi chạy: checkpoint, index, prediction, embedding cache
+outputs/
+checkpoints/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.gguf
+*.faiss
+*.index
+
+# Theo dõi thí nghiệm và cache của công cụ
+wandb/
+runs/
+mlruns/
+lightning_logs/
+.gradio/
+flagged/
+
+# File nén (thường là dữ liệu tải về)
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+
+# LaTeX: file phụ sinh ra khi biên dịch (giữ .tex, .bib, .sty, .bst và PDF đã nộp)
+*.aux
+*.bbl
+*.blg
+*.bcf
+*.fdb_latexmk
+*.fls
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+*.xdv
+
+# Bí mật (dùng .env hoặc Secrets của Kaggle/Colab, không commit)
+kaggle.json
+*.pem
+
+# Hệ điều hành và editor
+.DS_Store
+Thumbs.db
+.idea/
