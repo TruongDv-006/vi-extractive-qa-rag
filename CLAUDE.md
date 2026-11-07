@@ -21,9 +21,9 @@ File này là hướng dẫn chung cho **Claude Code và cả nhóm** khi làm v
 
 | | Họ tên (MSSV) | Vai trò | Module phụ trách | Review code của |
 |---|---|---|---|---|
-| TV1 | _(điền)_ | QA và fine-tuning | `data/viquad`, `qa/`, `lora/`, `evaluation/qa_metrics`, `rag/reader_pipeline` | TV3 |
-| TV2 | _(điền)_ | Retrieval và hạ tầng | `common/`, `text/`, `data/{corpus,quyche,chunking}`, `retrieval/`, `evaluation/retrieval_metrics`, `scripts/report/` | TV1 |
-| TV3 | _(điền)_ | LLM, RAG và demo | `generation/`, `rag/pipeline`, `evaluation/{rag_metrics,hallucination}`, `app/`, `reports/` (thiết lập) | TV2 |
+| TV1 | Trường _(MSSV)_ | QA và fine-tuning | `data/viquad`, `qa/`, `lora/`, `evaluation/qa_metrics`, `rag/reader_pipeline` | TV3 |
+| TV2 | Hưng _(MSSV)_ | Retrieval và hạ tầng | `common/`, `text/`, `data/{corpus,quyche,chunking}`, `retrieval/`, `evaluation/retrieval_metrics`, `scripts/report/` | TV1 |
+| TV3 | Hoan _(MSSV)_ | LLM, RAG và demo | `generation/`, `rag/pipeline`, `evaluation/{rag_metrics,hallucination}`, `app/`, `reports/` (thiết lập) | TV2 |
 
 Biên tập báo cáo: proposal do TV3, milestone do TV2, bản cuối do TV1. Slide do TV3 điều phối.
 
