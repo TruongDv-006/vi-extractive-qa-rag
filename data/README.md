@@ -25,7 +25,7 @@ Vì sao `samples/` phải do nhóm tự soạn: UIT-ViQuAD có giấy phép riê
 | Dữ liệu | Nguồn | Giấy phép / lưu ý | Người phụ trách |
 |---|---|---|---|
 | UIT-ViQuAD 2.0 | Bản chính thức: đăng ký với nhóm UIT NLP (ngày gửi: __/__). Bản mirror đang dùng: _(ghi id dataset trên Hugging Face và ngày tải)_ | Chỉ dùng cho học tập và nghiên cứu, **không phân phối lại**. Trích dẫn bài báo gốc | TV1 |
-| Quy chế đào tạo | _(link văn bản trên website trường, số hiệu quyết định, ngày ban hành)_ | Văn bản công khai, phải ghi nguồn | TV3 thu thập, TV2 xử lý |
+| Quy chế đào tạo | Quy chế đào tạo bậc đại học tại ĐHQGHN ban hành kèm Quyết định số 3626/QĐ-ĐHQGHN ngày 21/10/2022 của Giám đốc ĐHQGHN. Nguồn công khai từ cổng thông tin ĐHQGHN / Trường ĐH Công nghệ (VNU-UET). | Văn bản công khai, đã ghi nguồn đầy đủ | TV3 thu thập, TV2 xử lý |
 
 ## Cách chuẩn bị (dự kiến, cập nhật khi các script hoàn thành)
 
