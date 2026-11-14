@@ -1,0 +1,17 @@
+base: ../base.yaml
+exp_id: E2.1
+corpus: data/processed/corpus/viquad_corpus.jsonl
+qrels: data/processed/qrels/viquad_val.jsonl
+index_dir: outputs/retrieval/bm25_syllable
+retriever:
+  type: bm25
+  name: bm25_syllable
+bm25:
+  k1: 1.5
+  b: 0.75
+  tokenizer: syllable
+  stopwords: false
+eval:
+  ks: [1, 5, 10, 20, 100]
+
+

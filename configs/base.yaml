@@ -1,0 +1,16 @@
+seed: 42
+paths:
+  data_dir: data
+  processed_dir: data/processed
+  outputs_dir: outputs
+  results_dir: results
+wandb:
+  project: viqa-rag
+  entity: ""
+  mode: online
+device: auto
+fp16: true
+num_workers: 2
+text:
+  segmenter: vncorenlp
+  tone_normalization: true
