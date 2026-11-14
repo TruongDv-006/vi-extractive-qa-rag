@@ -49,7 +49,7 @@ notebooks/analysis/30_tv3_rag-hallucination.ipynb   T3
 
 Tiêu chí, chấm trên 20 prompt và ghi vào `results/rag/llm_smoke_test.md`: (1) tiếng Việt tự nhiên (1–5); (2) chỉ dựa trên ngữ cảnh (1–5); (3) từ chối đúng (x/5); (4) trả lời ngắn và đúng định dạng `[i]`; (5) VRAM và token/giây. Có thể thử mô hình mới hơn (Qwen3, Gemma 3) nếu chạy được trên T4 và license cho phép.
 
-**Quyết định (điền sau T1):** LLM chính: `________` · LLM dự phòng: `________` · Lý do: ________
+**Quyết định (sau smoke test T1-TV3-01):** LLM chính: `Qwen/Qwen2.5-7B-Instruct` (4-bit NF4) · LLM dự phòng: `Qwen/Qwen2.5-3B-Instruct` (fp16) · Lý do: Qwen-7B 4-bit đạt 10/10 trích nguồn đúng [i] và 5/5 từ chối chuẩn khi context không có thông tin, VRAM chỉ 2.65 GB. Qwen-3B tốc độ cao (14.32 t/s) làm fallback. Chi tiết xem tại `results/rag/llm_smoke_test.md`.
 
 ## 5. Đặc tả từng file
 
