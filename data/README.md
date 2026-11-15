@@ -53,19 +53,36 @@ python scripts/data/prepare_quyche.py  --config configs/base.yaml      # -> data
 
 | Split | Số bài viết | Số đoạn | Số câu hỏi | % không có đáp án | Độ dài đoạn TB (âm tiết) | Độ dài đáp án TB (âm tiết) |
 |---|---|---|---|---|---|---|
-| train | | | | | | |
-| val (tách từ train theo title) | | | | | | |
-| test (= dev chính thức) | | | | | | |
-| Kho ViQuAD (gộp mọi split) | — | | — | — | | — |
+| train | 124 | 3.588 | 24.932 | 32,32 | 178,3 | 10,1 |
+| val (tách từ train theo title) | 14 | 513 | 3.522 | 32,91 | 183,8 | 9,2 |
+| test (= dev chính thức) | 19 | 557 | 3.814 | 30,44 | 167,6 | 9,8 |
+| Kho ViQuAD (gộp mọi split) | — | 4.658 | — | — | 177,6 | — |
 | Kho quy chế | (số văn bản) | (số chunk) | (số câu tự soạn) | | | |
 
-Thống kê thêm cần có:
-- Phân phối loại câu hỏi (gì / ai / khi nào / ở đâu / bao nhiêu / tại sao / như thế nào / khác).
-- Tỉ lệ đoạn văn dài hơn 256 token PhoBERT và 384 token XLM-R. Con số này quyết định `max_length` và `doc_stride`.
-- Số mẫu có `answer_start` lệch với văn bản sau chuẩn hóa (phải bằng 0 sau khi sửa).
+Số liệu từ split v0 và notebook [notebooks/eda/01_tv1_eda-viquad.ipynb](../notebooks/eda/01_tv1_eda-viquad.ipynb). Độ dài câu hỏi TB: 14,5 / 15,7 / 14,2 âm tiết (train/val/test).
+
+Thống kê thêm:
+- **Loại câu hỏi** (% trên train / val / test, quy tắc regex trong notebook):
+
+  | gì/nào | bao nhiêu | ở đâu | như thế nào | khi nào | ai | tại sao | khác |
+  |---|---|---|---|---|---|---|---|
+  | 47,5 / 44,6 / 46,9 | 9,8 / 9,9 / 8,7 | 8,8 / 10,1 / 9,3 | 8,7 / 7,4 / 9,3 | 8,5 / 10,0 / 8,4 | 8,4 / 9,5 / 9,1 | 6,2 / 7,5 / 7,0 | 2,0 / 0,9 / 1,3 |
+
+  Tỉ lệ NoAns gần như đều ở mọi loại câu hỏi (30–34% trên train).
+- **Dấu thanh:** kiểu cũ ("hòa", "thủy") chiếm khoảng 81% số lần xuất hiện trong đoạn và 87% trong câu hỏi; kiểu mới ("hoá", "uỷ") vẫn có. `normalize_tone` nên đưa về kiểu cũ.
+- **Độ dài token** (cặp = câu hỏi + đoạn + 4 token đặc biệt; PhoBERT tách từ bằng VnCoreNLP RDRSegmenter):
+
+  | | Đoạn TB | Cặp p95 | Đoạn vượt giới hạn | Cặp vượt giới hạn |
+  |---|---|---|---|---|
+  | XLM-R (384) | 213,9 | 396 | 4,23% | 5,75% (train 5,95 / val 7,50 / test 2,86) |
+  | XLM-R (512) | | | | 0,86% |
+  | PhoBERT (256) | 164,1 | 307 | 8,14% | 11,13% (train 11,34 / val 14,17 / test 6,95) |
+
+  Đề xuất: XLM-R `max_length=384`, `doc_stride=128` (khoảng 1,06 feature/câu); PhoBERT `max_length=256`, `doc_stride=128` (khoảng 1,14 feature/câu, cửa sổ trượt bắt buộc). Câu hỏi dài nhất: 75 token XLM-R, 57 token PhoBERT.
+- **Offset `answer_start`:** sau khi sửa bằng `fix_answer_start`, còn **0** span lệch (đã sửa 225 span ở train gốc và 35 span ở dev, bỏ 2 span phụ không tìm thấy; không câu nào bị bỏ).
 
 ## Lịch sử phiên bản dữ liệu
 
 | Ngày | Phiên bản | Thay đổi | Người |
 |---|---|---|---|
-| | v0 | Tạo split lần đầu (seed 42) | TV1 |
+| 15/11/2026 | v0 | Tạo split lần đầu bằng `scripts/data/prepare_viquad.py` (seed 42, val = 10% số bài của train gốc theo title; test = dev chính thức). train 24.932 câu / 124 bài, val 3.522 / 14, test 3.814 / 19. Sửa offset 260 span, bỏ 2 span không tìm thấy, không bỏ câu nào. `qid = {train\|dev}_{uit_id}` vì ID gốc trùng giữa hai file | TV1 |
