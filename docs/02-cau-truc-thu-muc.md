@@ -49,7 +49,7 @@ viqa-rag/
 │   │   ├── corpus/                    viquad_corpus.jsonl (T1·TV2), quyche_corpus.jsonl (T2·TV2)
 │   │   ├── qrels/                     viquad_val.jsonl, viquad_test.jsonl, quyche_test.jsonl  T1–T2·TV2
 │   │   └── sft/                       train.jsonl, val.jsonl (dữ liệu LoRA)                  T2·TV1
-│   ├── samples/                       [có]   (commit) viquad_sample, corpus_sample, qrels_sample, quyche_sample (.jsonl)  T1·TV1+TV2
+│   ├── samples/                       [có]   (commit) README.md (nguồn), viquad_sample, corpus_sample, qrels_sample, quyche_sample (.jsonl)  T1·TV1+TV2
 │   └── manual/                        [có]   (commit) quyche_qa_test.jsonl (câu hỏi quy chế tự soạn)                    T2·cả nhóm
 │
 ├── src/viqa/                          [có]   package Python chính
@@ -179,10 +179,10 @@ YAML cho từng thí nghiệm. Mỗi file có `exp_id` và kế thừa `base.yam
 
 | File (dự kiến) | Kiểm tra gì | Người |
 |---|---|---|
-| `conftest.py` | Fixture dùng chung, đặt `WANDB_MODE=disabled` | TV2 |
+| `conftest.py` | Fixture dùng chung, đặt `WANDB_MODE=disabled`. Hiện tạm thêm `src/` vào `sys.path` (TV1 tạo) cho đến khi có `pyproject.toml` | TV2 |
 | `test_config.py`, `test_io.py` | Kế thừa `base:`, `--set`, đọc/ghi JSONL UTF-8 tiếng Việt | TV2 |
 | `test_normalize.py`, `test_segment.py` | NFC/NFD, dấu thanh, idempotent, định dạng `_` | TV2 |
-| `test_viquad_split.py`, `test_corpus.py` | Không trùng title giữa train và val, `answer_start` hợp lệ, `pid` duy nhất, qrels khớp kho | TV1, TV2 |
+| `test_viquad.py`, `test_samples.py`, `test_corpus.py` | Không trùng title giữa train và val, `answer_start` hợp lệ, `pid` duy nhất, qrels khớp kho | TV1, TV2 |
 | `test_qa_preprocess.py`, `test_phobert_align.py`, `test_qa_postprocess.py` | Nhãn span, round-trip ký tự ↔ token, n-best, ngưỡng null | TV1 |
 | `test_qa_model.py` (slow) | Shape đầu ra, loss giảm trên batch nhỏ, khớp với `AutoModelForQuestionAnswering` | TV1 |
 | `test_qa_metrics.py` | EM/F1 trên ví dụ tiếng Việt, câu không có đáp án | TV1 |
