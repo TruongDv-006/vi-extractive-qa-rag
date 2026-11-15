@@ -84,6 +84,14 @@ Mỗi sinh viên được hỏi khoảng 5–7 phút, gồm câu hỏi về ph�
 | 34 | `notebooks/eda/01_tv1_eda-viquad.ipynb` | Số liệu nào quyết định `max_length`/`doc_stride`? | XLM-R: 5,75% cặp vượt 384, 0,86% vượt 512 → 384/128 (khoảng 1,06 feature/câu). PhoBERT: 11,1% cặp vượt 256 → 256/128 (khoảng 1,14 feature/câu), bắt buộc cửa sổ trượt |
 | 35 | EDA | Vì sao PhoBERT ít token/âm tiết hơn XLM-R (0,92 so với 1,20) mà vẫn vượt giới hạn nhiều hơn? | Tách từ gộp âm tiết nên chuỗi ngắn hơn, nhưng giới hạn 256 thấp hơn nhiều so với 384 |
 | 36 | `data/samples/` | Vì sao mẫu phải tự soạn? Mẫu có những trường hợp biên nào? | Không được phân phối lại ViQuAD. Đoạn Wikipedia CC BY-SA ghi nguồn; có đáp án xuất hiện 2 lần, 2 đáp án vàng, dấu thanh kiểu cũ, số/ký hiệu, câu không đáp án dạng "bẫy" |
+| 37 | `src/viqa/qa/model.py` | Span head gồm gì? Loss tính thế nào? | Encoder (`AutoModel`) → dropout → `Linear(d, 2)` → `start_logits`, `end_logits` (B×T). Loss = (CE_start + CE_end)/2, tính bằng float32. Có test khớp `XLMRobertaForQuestionAnswering` khi cùng trọng số |
+| 38 | `model.py` | Vì sao mask padding bằng −1e4 mà không phải −inf hay −1e9? | Để softmax ≈ 0 ở padding. −1e9 tràn fp16 (min ≈ −65504); −inf có thể sinh NaN khi cả hàng bị mask |
+| 39 | `src/viqa/qa/postprocess.py` | Vì sao null score lấy **min** qua các cửa sổ, còn span lấy **max**? | Chỉ cần một cửa sổ chứa đáp án là đủ: cửa sổ đó có null thấp và span cao. Lấy min null tránh việc các cửa sổ không chứa đáp án (luôn "nghĩ" là null) kéo cả câu về rỗng |
+| 40 | `postprocess.py` | n-best lọc những cặp (start, end) nào? | Token ngoài ngữ cảnh (offset `None`), end < start, độ dài > `max_answer_tokens` (30). Điểm = start_logit + end_logit |
+| 41 | `src/viqa/qa/train.py` | Vì sao tự viết vòng lặp thay vì dùng `Trainer`? Một bước huấn luyện gồm gì? | Dễ giải thích, không phụ thuộc `datasets`. autocast fp16 → loss/grad_accum → `scaler.scale().backward()` → (đủ grad_accum) `unscale_` → clip 1,0 → `scaler.step` → `update` → `scheduler.step` |
+| 42 | `train.py` | GradScaler để làm gì? Vì sao phải `unscale_` trước khi clip? | fp16 dễ underflow gradient nhỏ → nhân loss với hệ số lớn rồi chia lại. Clip phải làm trên gradient thật, nên bỏ hệ số scale trước |
+| 43 | `train.py` | Vì sao không áp weight decay cho bias và LayerNorm? | Weight decay là regularization cho ma trận trọng số; kéo bias/hệ số LayerNorm về 0 không giúp tổng quát mà làm lệch chuẩn hóa (quy ước từ BERT) |
+| 44 | `train.py` | Smoke E1.0 để làm gì? Vì sao chỉ 20% train và τ = 0? | Kiểm tra pipeline chạy thông trên GPU, có số liệu sớm cho proposal. τ chưa tune (T2-TV1-02); file kết quả vẫn báo `best_f1` với τ tốt nhất để tham khảo |
 
 ## 5. TV2: Retrieval và hạ tầng
 
