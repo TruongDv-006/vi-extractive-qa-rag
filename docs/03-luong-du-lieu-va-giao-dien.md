@@ -43,7 +43,7 @@ flowchart TD
 
 | Trường | Kiểu | Bắt buộc | Mô tả |
 |---|---|---|---|
-| `qid` | str | ✓ | ID gốc của câu hỏi trong ViQuAD (giữ nguyên) |
+| `qid` | str | ✓ | `{split_origin}_{uit_id}`, vd. `train_uit_000001`, `dev_uit_000001` (xem mục 4) |
 | `title` | str | ✓ | Tiêu đề bài Wikipedia, dùng để chia split theo bài viết |
 | `doc_id` | str | ✓ | ID bài viết (xem mục 4) |
 | `pid` | str | ✓ | ID đoạn văn trong kho, cũng chính là đoạn đúng (gold) của câu hỏi |
@@ -181,7 +181,7 @@ Các metric cụ thể của từng module được định nghĩa ở [04](04-t
 
 | ID | Định dạng | Ví dụ | Ghi chú |
 |---|---|---|---|
-| `qid` (ViQuAD) | Giữ nguyên ID gốc | | Không đổi giữa các phiên bản dữ liệu |
+| `qid` (ViQuAD) | `{split_origin}_{uit_id}` | `train_uit_000001`, `dev_uit_000001` | Bản mirror đánh số lại `uit_id` từ đầu trong mỗi file nên train và dev bị trùng ID; thêm tiền tố split gốc để `qid` duy nhất. Không đổi giữa các phiên bản dữ liệu |
 | `doc_id` (ViQuAD) | `vqd_{doc_idx:04d}` | `vqd_0012` | `doc_idx` đánh theo thứ tự xuất hiện của bài viết trong file train gốc rồi đến file dev gốc |
 | `pid` (ViQuAD) | `vq_{doc_idx:04d}_{para_idx:03d}` | `vq_0012_003` | `para_idx` là thứ tự đoạn trong bài. Đoạn có nội dung trùng hệt (sau NFC) dùng chung một `pid` |
 | `qid` (quy chế) | `qc_q{n:03d}` | `qc_q017` | |
@@ -284,3 +284,4 @@ Bảng dưới mô tả **hợp đồng** của từng module: tên, đầu vào
 | Ngày | Phiên bản | Thay đổi | PR | Người |
 |---|---|---|---|---|
 | 05/11/2026 | v0 | Bản nháp đầu tiên | — | _(điền)_ |
+| 15/11/2026 | v0.1 | `qid` ViQuAD đổi từ "giữ nguyên ID gốc" sang `{split_origin}_{uit_id}` vì ID gốc trùng giữa train và dev | — | TV1 |
