@@ -24,8 +24,21 @@ Vì sao `samples/` phải do nhóm tự soạn: UIT-ViQuAD có giấy phép riê
 
 | Dữ liệu | Nguồn | Giấy phép / lưu ý | Người phụ trách |
 |---|---|---|---|
-| UIT-ViQuAD 2.0 | Bản chính thức: đăng ký với nhóm UIT NLP (ngày gửi: __/__). Bản mirror đang dùng: _(ghi id dataset trên Hugging Face và ngày tải)_ | Chỉ dùng cho học tập và nghiên cứu, **không phân phối lại**. Trích dẫn bài báo gốc | TV1 |
+| UIT-ViQuAD 2.0 | Bản mirror trên Hugging Face [`taidng/UIT-ViQuAD2.0`](https://huggingface.co/datasets/taidng/UIT-ViQuAD2.0), revision `406f09a4`, tải ngày 15/11/2026 bằng `scripts/data/download_viquad.py` (checksum trong `raw/viquad2/SOURCE.txt`). Nhóm quyết định **không xin bản chính thức** | Chỉ dùng cho học tập và nghiên cứu, **không phân phối lại**. Trích dẫn bài báo gốc (Nguyen et al., 2020; VLSP 2021-ViMRC) | TV1 |
 | Quy chế đào tạo | _(link văn bản trên website trường, số hiệu quyết định, ngày ban hành)_ | Văn bản công khai, phải ghi nguồn | TV3 thu thập, TV2 xử lý |
+
+### Kiểm tra bản mirror (T1-TV1-01)
+
+| Split trên HF | Câu hỏi | Bài viết | Đoạn | % không có đáp án | Có nhãn? |
+|---|---|---|---|---|---|
+| train | 28.454 | 138 | 4.101 | 32,39 | Có |
+| validation (dev chính thức) | 3.814 | 19 | 557 | 30,44 | Có |
+| test | 7.301 | 48 | 1.241 | — | **Không** (`answers = null`) |
+
+- Dữ liệu ở dạng phẳng (mỗi dòng một câu hỏi), **không** lồng `data → paragraphs → qas` như SQuAD gốc. Các trường: `id`, `uit_id`, `title`, `context`, `question`, `answers{text, answer_start}`, `is_impossible`, `plausible_answers{text, answer_start}`.
+- Câu không có đáp án: `answers` rỗng, `is_impossible = true`, span "gần đúng" nằm ở `plausible_answers`. Câu có đáp án: `plausible_answers = null`.
+- Test không có nhãn nên **test của nhóm = split validation (dev chính thức)**, val tách 10% từ train theo title (đúng kế hoạch).
+- Có 226 span (train) và 36 span (validation) bị lệch `answer_start`, phần lớn lệch 1 ký tự. Sửa ở `fix_answer_start` (T1-TV1-04).
 
 ## Cách chuẩn bị (dự kiến, cập nhật khi các script hoàn thành)
 

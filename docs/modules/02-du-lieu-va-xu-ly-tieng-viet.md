@@ -92,7 +92,7 @@ notebooks/eda/
 
 | Khóa | Mặc định | Ý nghĩa |
 |---|---|---|
-| `data.viquad.hf_id` / `local_path` | _(điền id mirror)_ / `null` | Nguồn tải |
+| `data.viquad.hf_id` / `revision` / `local_path` | `taidng/UIT-ViQuAD2.0` / `406f09a45cc106a8f7b7fd0c25078883fe58cb1f` / `null` | Nguồn tải (mirror HF, cố định revision) |
 | `data.val_ratio` | 0.1 | Tỉ lệ số **bài viết** của train được tách làm val |
 | `data.split_seed` | 42 | |
 | `data.test_source` | `dev` | Test lấy từ dev chính thức |
