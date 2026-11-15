@@ -1,0 +1,102 @@
+{
+  "exp_id": "E1.0",
+  "module": "qa",
+  "description": "Smoke XLM-R-base, 20% train, 1 epoch",
+  "owner": "tv1",
+  "date": "2026-11-15",
+  "config_path": "configs/qa/xlmr_base.yaml",
+  "config": {
+    "exp_id": "E1.0",
+    "description": "Smoke XLM-R-base, 20% train, 1 epoch",
+    "seed": 42,
+    "output_dir": "outputs/qa/E1.0",
+    "results_dir": "results/qa",
+    "save_checkpoint": true,
+    "model": {
+      "name": "FacebookAI/xlm-roberta-base",
+      "type": "xlmr",
+      "dropout": 0.1
+    },
+    "data": {
+      "train": "data/processed/viquad/train.jsonl",
+      "val": "data/processed/viquad/val.jsonl",
+      "test": "data/processed/viquad/test.jsonl",
+      "train_fraction": 0.2,
+      "val_limit": null
+    },
+    "preprocess": {
+      "max_length": 384,
+      "doc_stride": 128,
+      "max_question_tokens": 64
+    },
+    "train": {
+      "learning_rate": 3e-05,
+      "num_epochs": 1,
+      "batch_size": 16,
+      "grad_accum": 1,
+      "eval_batch_size": 64,
+      "warmup_ratio": 0.1,
+      "weight_decay": 0.01,
+      "max_grad_norm": 1.0,
+      "fp16": true,
+      "gradient_checkpointing": false,
+      "log_every": 50
+    },
+    "postprocess": {
+      "n_best": 20,
+      "max_answer_tokens": 30,
+      "null_threshold": 0.0
+    },
+    "wandb": {
+      "enabled": false,
+      "project": "viqa-rag",
+      "entity": null
+    }
+  },
+  "git_commit": "04ac678",
+  "wandb_url": "",
+  "split": "val",
+  "n_examples": 3522,
+  "n_train_examples": 4986,
+  "hardware": "Tesla T4 x2",
+  "runtime_minutes": 2.7,
+  "null_threshold_used": 0.0,
+  "best_epoch": 1,
+  "metrics": {
+    "exact": 33.42,
+    "f1": 35.61,
+    "total": 3522,
+    "HasAns_exact": 7.83,
+    "HasAns_f1": 11.1,
+    "HasAns_total": 2363,
+    "NoAns_exact": 85.59,
+    "NoAns_f1": 85.59,
+    "NoAns_total": 1159,
+    "best_exact": 33.73,
+    "best_exact_thresh": -0.240234375,
+    "best_f1": 35.65,
+    "best_f1_thresh": -0.00390625
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 3.1008,
+      "exact": 33.42,
+      "f1": 35.61,
+      "total": 3522,
+      "HasAns_exact": 7.83,
+      "HasAns_f1": 11.1,
+      "HasAns_total": 2363,
+      "NoAns_exact": 85.59,
+      "NoAns_f1": 85.59,
+      "NoAns_total": 1159,
+      "best_exact": 33.73,
+      "best_exact_thresh": -0.240234375,
+      "best_f1": 35.65,
+      "best_f1_thresh": -0.00390625
+    }
+  ],
+  "artifacts": {
+    "predictions": "outputs/qa/E1.0/predictions_val.json"
+  }
+}

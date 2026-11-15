@@ -59,6 +59,40 @@ Mỗi sinh viên được hỏi khoảng 5–7 phút, gồm câu hỏi về ph�
 | 14 | Vì sao dữ liệu SFT có đoạn nhiễu và xáo thứ tự? | Dạy mô hình chọn đúng đoạn và trích đúng; tránh thiên vị luôn chọn [1] |
 | 15 | Retriever + reader khác retriever + LLM thế nào? | Reader trích span, khó bịa nhưng cứng nhắc; LLM linh hoạt nhưng dễ ảo giác và dài dòng (E3.8 so với E3.4) |
 
+### 4.1 Câu hỏi về code TV1 tuần 1 (gắn với file cụ thể)
+
+| # | File | Câu hỏi | Ý chính |
+|---|---|---|---|
+| 16 | `scripts/data/download_viquad.py` | Vì sao cố định `revision` khi tải dataset? | Người đăng có thể sửa dataset; cố định commit sha thì ai tải cũng ra cùng dữ liệu (kiểm bằng checksum trong `SOURCE.txt`) → tái lập được |
+| 17 | `download_viquad.py` | Vì sao không dùng split `test` của mirror? | `answers = null` ở mọi câu (không công bố nhãn). Test của nhóm = dev chính thức, val tách từ train |
+| 18 | `download_viquad.py` | Vì sao không commit dữ liệu? | Giấy phép UIT-ViQuAD cấm phân phối lại; repo có giảng viên; lịch sử git không xóa được. Ai cần thì chạy script |
+| 19 | `src/viqa/data/viquad.py` | Vì sao `qid` có tiền tố `train_`/`dev_`? | Mirror đánh số lại `uit_id` từ đầu ở mỗi file nên trùng giữa train và dev (3.813 cặp); thêm tiền tố để `qid` duy nhất (docs/03 v0.1) |
+| 20 | `viquad.py` | Sau chuẩn hóa NFC, `answer_start` thay đổi thế nào? Vì sao chọn lần xuất hiện **gần nhất** chứ không `find` đầu tiên? | NFC có thể đổi độ dài chuỗi phía trước → ánh xạ offset bằng `len(normalize(context[:start]))`. Đáp án có thể xuất hiện nhiều lần; lần gần offset gốc mới đúng ngữ cảnh. Dữ liệu gốc có khoảng 260 span lệch (đa số lệch 1 ký tự) |
+| 21 | `viquad.py` | Vì sao không gộp khoảng trắng trong `context`? | Gộp khoảng trắng làm dịch offset; chỉ NFC và bỏ ký tự ẩn. Câu hỏi và title thì được gộp |
+| 22 | `viquad.py` | Tách val theo title thế nào để chạy lại ra đúng kết quả? | Sort title rồi shuffle bằng `random.Random(42)`; không phụ thuộc thứ tự bản ghi hay `PYTHONHASHSEED`. `val_ratio` tính theo số bài viết. Script assert không có title chung |
+| 23 | `viquad.py` | `doc_id`/`pid` sinh thế nào? Đoạn trùng thì sao? | `vqd_{doc_idx:04d}` theo thứ tự title (train rồi dev); `vq_{doc}_{para}`; đoạn trùng hệt sau NFC dùng chung `pid` |
+| 24 | `src/viqa/qa/preprocess.py` | Vì sao tự chia cửa sổ trượt thay vì `return_overflowing_tokens`? Làm sao chứng minh đúng? | Với transformers 5.17 / tokenizers 0.23 cờ này chỉ trả một phần overflow → mất cuối đoạn mà không báo lỗi. Test so khớp với `tokenizer(q, c)` khi chỉ có 1 cửa sổ và test hợp các cửa sổ phủ hết ngữ cảnh |
+| 25 | `preprocess.py` | Độ dài mỗi cửa sổ ngữ cảnh tính thế nào? Ràng buộc với `doc_stride`? | `budget = max_length − len(q) − 4` (4 token đặc biệt `<s> </s></s> </s>`); bước nhảy `budget − doc_stride`; phải có `doc_stride < budget`, nếu không báo `ValueError` |
+| 26 | `preprocess.py` | Đáp án bị biên cửa sổ cắt ngang thì gán nhãn gì? Vì sao? | Gán CLS (0, 0). Không có span đúng trọn vẹn trong cửa sổ đó; cửa sổ chồng lấn khác sẽ chứa trọn đáp án |
+| 27 | `preprocess.py` | Token start/end tìm bằng offset thế nào? Vì sao round-trip có ca lệch (vd. `17,`)? | start = token ngữ cảnh đầu tiên có `offset_end > start_char`; end = token cuối có `offset_start < end_char`. Subword `17,` gộp cả dấu phẩy nên span token rộng hơn đáp án; metric bỏ dấu câu nên không ảnh hưởng |
+| 28 | `preprocess.py` | Vì sao eval feature đặt `offset_mapping = None` ở phần câu hỏi? | Để hậu xử lý bỏ qua span nằm ngoài ngữ cảnh (không trả lời bằng chữ trong câu hỏi) |
+| 29 | `src/viqa/evaluation/qa_metrics.py` | Chuẩn hóa trước khi so khớp gồm những bước nào, theo thứ tự? | NFC → lowercase → xóa dấu câu, ký hiệu, ký tự ẩn → đưa dấu thanh vần oa/oe/uy về kiểu cũ ("hoà" → "hòa") → gộp khoảng trắng. Không bỏ dấu tiếng Việt |
+| 30 | `qa_metrics.py` | Vì sao đưa dấu thanh về kiểu **cũ**? | EDA: kiểu cũ chiếm khoảng 81% trong đoạn văn, 87% trong câu hỏi |
+| 31 | `qa_metrics.py` | Câu không đáp án được chấm thế nào? | Vàng là `[""]`; dự đoán rỗng → EM = F1 = 1, ngược lại 0. Báo HasAns và NoAns riêng |
+| 32 | `qa_metrics.py` | Thuật toán tìm ngưỡng null tốt nhất? | Bắt đầu: mọi câu trả rỗng (điểm = số câu NoAns). Sắp theo `null_odds` tăng dần, lần lượt "mở" từng câu: HasAns cộng điểm của nó, NoAns có dự đoán bị trừ 1; ghi τ tại kỷ lục. Trả rỗng khi `null_odds > τ`. Viết lại theo `evaluate-v2.0.py` của SQuAD |
+| 33 | `qa_metrics.py` | Vì sao "1.000" và "1000" được coi là bằng nhau? Có rủi ro gì? | Dấu câu bị xóa hẳn (như SQuAD). Rủi ro: "Hà-Nội" thành "hànội", khác "hà nội" |
+| 34 | `notebooks/eda/01_tv1_eda-viquad.ipynb` | Số liệu nào quyết định `max_length`/`doc_stride`? | XLM-R: 5,75% cặp vượt 384, 0,86% vượt 512 → 384/128 (khoảng 1,06 feature/câu). PhoBERT: 11,1% cặp vượt 256 → 256/128 (khoảng 1,14 feature/câu), bắt buộc cửa sổ trượt |
+| 35 | EDA | Vì sao PhoBERT ít token/âm tiết hơn XLM-R (0,92 so với 1,20) mà vẫn vượt giới hạn nhiều hơn? | Tách từ gộp âm tiết nên chuỗi ngắn hơn, nhưng giới hạn 256 thấp hơn nhiều so với 384 |
+| 36 | `data/samples/` | Vì sao mẫu phải tự soạn? Mẫu có những trường hợp biên nào? | Không được phân phối lại ViQuAD. Đoạn Wikipedia CC BY-SA ghi nguồn; có đáp án xuất hiện 2 lần, 2 đáp án vàng, dấu thanh kiểu cũ, số/ký hiệu, câu không đáp án dạng "bẫy" |
+| 37 | `src/viqa/qa/model.py` | Span head gồm gì? Loss tính thế nào? | Encoder (`AutoModel`) → dropout → `Linear(d, 2)` → `start_logits`, `end_logits` (B×T). Loss = (CE_start + CE_end)/2, tính bằng float32. Có test khớp `XLMRobertaForQuestionAnswering` khi cùng trọng số |
+| 38 | `model.py` | Vì sao mask padding bằng −1e4 mà không phải −inf hay −1e9? | Để softmax ≈ 0 ở padding. −1e9 tràn fp16 (min ≈ −65504); −inf có thể sinh NaN khi cả hàng bị mask |
+| 39 | `src/viqa/qa/postprocess.py` | Vì sao null score lấy **min** qua các cửa sổ, còn span lấy **max**? | Chỉ cần một cửa sổ chứa đáp án là đủ: cửa sổ đó có null thấp và span cao. Lấy min null tránh việc các cửa sổ không chứa đáp án (luôn "nghĩ" là null) kéo cả câu về rỗng |
+| 40 | `postprocess.py` | n-best lọc những cặp (start, end) nào? | Token ngoài ngữ cảnh (offset `None`), end < start, độ dài > `max_answer_tokens` (30). Điểm = start_logit + end_logit |
+| 41 | `src/viqa/qa/train.py` | Vì sao tự viết vòng lặp thay vì dùng `Trainer`? Một bước huấn luyện gồm gì? | Dễ giải thích, không phụ thuộc `datasets`. autocast fp16 → loss/grad_accum → `scaler.scale().backward()` → (đủ grad_accum) `unscale_` → clip 1,0 → `scaler.step` → `update` → `scheduler.step` |
+| 42 | `train.py` | GradScaler để làm gì? Vì sao phải `unscale_` trước khi clip? | fp16 dễ underflow gradient nhỏ → nhân loss với hệ số lớn rồi chia lại. Clip phải làm trên gradient thật, nên bỏ hệ số scale trước |
+| 43 | `train.py` | Vì sao không áp weight decay cho bias và LayerNorm? | Weight decay là regularization cho ma trận trọng số; kéo bias/hệ số LayerNorm về 0 không giúp tổng quát mà làm lệch chuẩn hóa (quy ước từ BERT) |
+| 44 | `train.py` | Smoke E1.0 để làm gì? Vì sao chỉ 20% train và τ = 0? | Kiểm tra pipeline chạy thông trên GPU, có số liệu sớm cho proposal. τ chưa tune (T2-TV1-02); file kết quả vẫn báo `best_f1` với τ tốt nhất để tham khảo |
+
 ## 5. TV2: Retrieval và hạ tầng
 
 | # | Câu hỏi | Ý chính |

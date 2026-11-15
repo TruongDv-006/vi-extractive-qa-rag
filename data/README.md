@@ -24,14 +24,38 @@ Vì sao `samples/` phải do nhóm tự soạn: UIT-ViQuAD có giấy phép riê
 
 | Dữ liệu | Nguồn | Giấy phép / lưu ý | Người phụ trách |
 |---|---|---|---|
-| UIT-ViQuAD 2.0 | Bản chính thức: đăng ký với nhóm UIT NLP (ngày gửi: __/__). Bản mirror đang dùng: _(ghi id dataset trên Hugging Face và ngày tải)_ | Chỉ dùng cho học tập và nghiên cứu, **không phân phối lại**. Trích dẫn bài báo gốc | TV1 |
+| UIT-ViQuAD 2.0 | Bản mirror trên Hugging Face [`taidng/UIT-ViQuAD2.0`](https://huggingface.co/datasets/taidng/UIT-ViQuAD2.0), revision `406f09a4`, tải ngày 15/11/2026 bằng `scripts/data/download_viquad.py` (checksum trong `raw/viquad2/SOURCE.txt`). Nhóm quyết định **không xin bản chính thức** | Chỉ dùng cho học tập và nghiên cứu, **không phân phối lại**. Trích dẫn bài báo gốc (Nguyen et al., 2020; VLSP 2021-ViMRC) | TV1 |
 | Quy chế đào tạo | _(link văn bản trên website trường, số hiệu quyết định, ngày ban hành)_ | Văn bản công khai, phải ghi nguồn | TV3 thu thập, TV2 xử lý |
 
-## Cách chuẩn bị (dự kiến, cập nhật khi các script hoàn thành)
+### Kiểm tra bản mirror (T1-TV1-01)
+
+| Split trên HF | Câu hỏi | Bài viết | Đoạn | % không có đáp án | Có nhãn? |
+|---|---|---|---|---|---|
+| train | 28.454 | 138 | 4.101 | 32,39 | Có |
+| validation (dev chính thức) | 3.814 | 19 | 557 | 30,44 | Có |
+| test | 7.301 | 48 | 1.241 | — | **Không** (`answers = null`) |
+
+- Dữ liệu ở dạng phẳng (mỗi dòng một câu hỏi), **không** lồng `data → paragraphs → qas` như SQuAD gốc. Các trường: `id`, `uit_id`, `title`, `context`, `question`, `answers{text, answer_start}`, `is_impossible`, `plausible_answers{text, answer_start}`.
+- Câu không có đáp án: `answers` rỗng, `is_impossible = true`, span "gần đúng" nằm ở `plausible_answers`. Câu có đáp án: `plausible_answers = null`.
+- Test không có nhãn nên **test của nhóm = split validation (dev chính thức)**, val tách 10% từ train theo title (đúng kế hoạch).
+- Có 226 span (train) và 36 span (validation) bị lệch `answer_start`, phần lớn lệch 1 ký tự. Sửa ở `fix_answer_start` (T1-TV1-04).
+
+## Cách chuẩn bị
+
+Dữ liệu không có trong repo. Mỗi người tự tạo lại bằng script (chạy từ gốc repo, mất khoảng 1 phút):
 
 ```bash
-python scripts/data/download_viquad.py --config configs/base.yaml      # -> data/raw/viquad2/
-python scripts/data/prepare_viquad.py  --config configs/base.yaml      # -> data/processed/viquad/{train,val,test}.jsonl
+pip install huggingface_hub pyarrow pyyaml   # tạm thời, sau này: pip install -r requirements.txt
+python scripts/data/download_viquad.py       # -> data/raw/viquad2/ (+ SOURCE.txt có checksum)
+python scripts/data/prepare_viquad.py        # -> data/processed/viquad/{train,val,test}.jsonl
+```
+
+Kiểm tra đã ra đúng dữ liệu của nhóm: số câu train/val/test là 24.932 / 3.522 / 3.814, và checksum
+trong `data/raw/viquad2/SOURCE.txt` khớp với máy của TV1 (cùng revision `406f09a4`).
+
+Các bước sau (dự kiến, cập nhật khi script hoàn thành):
+
+```bash
 python scripts/data/build_corpus.py    --config configs/base.yaml      # -> data/processed/corpus/viquad_corpus.jsonl + qrels
 python scripts/data/prepare_quyche.py  --config configs/base.yaml      # -> data/processed/corpus/quyche_corpus.jsonl
 ```
@@ -40,19 +64,36 @@ python scripts/data/prepare_quyche.py  --config configs/base.yaml      # -> data
 
 | Split | Số bài viết | Số đoạn | Số câu hỏi | % không có đáp án | Độ dài đoạn TB (âm tiết) | Độ dài đáp án TB (âm tiết) |
 |---|---|---|---|---|---|---|
-| train | | | | | | |
-| val (tách từ train theo title) | | | | | | |
-| test (= dev chính thức) | | | | | | |
-| Kho ViQuAD (gộp mọi split) | — | | — | — | | — |
+| train | 124 | 3.588 | 24.932 | 32,32 | 178,3 | 10,1 |
+| val (tách từ train theo title) | 14 | 513 | 3.522 | 32,91 | 183,8 | 9,2 |
+| test (= dev chính thức) | 19 | 557 | 3.814 | 30,44 | 167,6 | 9,8 |
+| Kho ViQuAD (gộp mọi split) | — | 4.658 | — | — | 177,6 | — |
 | Kho quy chế | (số văn bản) | (số chunk) | (số câu tự soạn) | | | |
 
-Thống kê thêm cần có:
-- Phân phối loại câu hỏi (gì / ai / khi nào / ở đâu / bao nhiêu / tại sao / như thế nào / khác).
-- Tỉ lệ đoạn văn dài hơn 256 token PhoBERT và 384 token XLM-R. Con số này quyết định `max_length` và `doc_stride`.
-- Số mẫu có `answer_start` lệch với văn bản sau chuẩn hóa (phải bằng 0 sau khi sửa).
+Số liệu từ split v0 và notebook [notebooks/eda/01_tv1_eda-viquad.ipynb](../notebooks/eda/01_tv1_eda-viquad.ipynb). Độ dài câu hỏi TB: 14,5 / 15,7 / 14,2 âm tiết (train/val/test).
+
+Thống kê thêm:
+- **Loại câu hỏi** (% trên train / val / test, quy tắc regex trong notebook):
+
+  | gì/nào | bao nhiêu | ở đâu | như thế nào | khi nào | ai | tại sao | khác |
+  |---|---|---|---|---|---|---|---|
+  | 47,5 / 44,6 / 46,9 | 9,8 / 9,9 / 8,7 | 8,8 / 10,1 / 9,3 | 8,7 / 7,4 / 9,3 | 8,5 / 10,0 / 8,4 | 8,4 / 9,5 / 9,1 | 6,2 / 7,5 / 7,0 | 2,0 / 0,9 / 1,3 |
+
+  Tỉ lệ NoAns gần như đều ở mọi loại câu hỏi (30–34% trên train).
+- **Dấu thanh:** kiểu cũ ("hòa", "thủy") chiếm khoảng 81% số lần xuất hiện trong đoạn và 87% trong câu hỏi; kiểu mới ("hoá", "uỷ") vẫn có. `normalize_tone` nên đưa về kiểu cũ.
+- **Độ dài token** (cặp = câu hỏi + đoạn + 4 token đặc biệt; PhoBERT tách từ bằng VnCoreNLP RDRSegmenter):
+
+  | | Đoạn TB | Cặp p95 | Đoạn vượt giới hạn | Cặp vượt giới hạn |
+  |---|---|---|---|---|
+  | XLM-R (384) | 213,9 | 396 | 4,23% | 5,75% (train 5,95 / val 7,50 / test 2,86) |
+  | XLM-R (512) | | | | 0,86% |
+  | PhoBERT (256) | 164,1 | 307 | 8,14% | 11,13% (train 11,34 / val 14,17 / test 6,95) |
+
+  Đề xuất: XLM-R `max_length=384`, `doc_stride=128` (khoảng 1,06 feature/câu); PhoBERT `max_length=256`, `doc_stride=128` (khoảng 1,14 feature/câu, cửa sổ trượt bắt buộc). Câu hỏi dài nhất: 75 token XLM-R, 57 token PhoBERT.
+- **Offset `answer_start`:** sau khi sửa bằng `fix_answer_start`, còn **0** span lệch (đã sửa 225 span ở train gốc và 35 span ở dev, bỏ 2 span phụ không tìm thấy; không câu nào bị bỏ).
 
 ## Lịch sử phiên bản dữ liệu
 
 | Ngày | Phiên bản | Thay đổi | Người |
 |---|---|---|---|
-| | v0 | Tạo split lần đầu (seed 42) | TV1 |
+| 15/11/2026 | v0 | Tạo split lần đầu bằng `scripts/data/prepare_viquad.py` (seed 42, val = 10% số bài của train gốc theo title; test = dev chính thức). train 24.932 câu / 124 bài, val 3.522 / 14, test 3.814 / 19. Sửa offset 260 span, bỏ 2 span không tìm thấy, không bỏ câu nào. `qid = {train\|dev}_{uit_id}` vì ID gốc trùng giữa hai file | TV1 |
