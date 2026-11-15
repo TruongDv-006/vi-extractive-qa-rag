@@ -40,11 +40,22 @@ Vì sao `samples/` phải do nhóm tự soạn: UIT-ViQuAD có giấy phép riê
 - Test không có nhãn nên **test của nhóm = split validation (dev chính thức)**, val tách 10% từ train theo title (đúng kế hoạch).
 - Có 226 span (train) và 36 span (validation) bị lệch `answer_start`, phần lớn lệch 1 ký tự. Sửa ở `fix_answer_start` (T1-TV1-04).
 
-## Cách chuẩn bị (dự kiến, cập nhật khi các script hoàn thành)
+## Cách chuẩn bị
+
+Dữ liệu không có trong repo. Mỗi người tự tạo lại bằng script (chạy từ gốc repo, mất khoảng 1 phút):
 
 ```bash
-python scripts/data/download_viquad.py --config configs/base.yaml      # -> data/raw/viquad2/
-python scripts/data/prepare_viquad.py  --config configs/base.yaml      # -> data/processed/viquad/{train,val,test}.jsonl
+pip install huggingface_hub pyarrow pyyaml   # tạm thời, sau này: pip install -r requirements.txt
+python scripts/data/download_viquad.py       # -> data/raw/viquad2/ (+ SOURCE.txt có checksum)
+python scripts/data/prepare_viquad.py        # -> data/processed/viquad/{train,val,test}.jsonl
+```
+
+Kiểm tra đã ra đúng dữ liệu của nhóm: số câu train/val/test là 24.932 / 3.522 / 3.814, và checksum
+trong `data/raw/viquad2/SOURCE.txt` khớp với máy của TV1 (cùng revision `406f09a4`).
+
+Các bước sau (dự kiến, cập nhật khi script hoàn thành):
+
+```bash
 python scripts/data/build_corpus.py    --config configs/base.yaml      # -> data/processed/corpus/viquad_corpus.jsonl + qrels
 python scripts/data/prepare_quyche.py  --config configs/base.yaml      # -> data/processed/corpus/quyche_corpus.jsonl
 ```
