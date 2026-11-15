@@ -51,13 +51,17 @@ retriever~+ reader với retriever~+ LLM trên cùng một tập câu hỏi.
 
 \section{Dữ liệu}
 
-\textbf{UIT-ViQuAD 2.0} \citep{nguyen-etal-2020-vietnamese} gồm
+\textbf{UIT-ViQuAD 2.0} \citep{nguyen-etal-2020-vietnamese,nguyen2022vimrc} gồm
 các câu hỏi do người viết dựa trên bài Wikipedia tiếng Việt. So với bản 1.0, bản 2.0
-có thêm câu hỏi không có đáp án. Vì không có nhãn của tập test chính thức, nhóm dùng
-tập dev chính thức làm test. Tập val được tách khoảng 10\% từ train \emph{theo bài
-viết}: nếu tách ngẫu nhiên theo câu hỏi thì cùng một đoạn văn có thể xuất hiện ở cả
-train và val, khiến kết quả val bị cao giả. Gom toàn bộ đoạn văn của ViQuAD lại thì được kho RAG thứ nhất. Mỗi câu hỏi
-đã biết sẵn đoạn gốc của nó, nên đo được Recall@$k$ mà không phải gán nhãn thêm.
+có thêm câu hỏi không có đáp án. Nhóm dùng bản mirror trên Hugging Face
+(\texttt{taidng/UIT-ViQuAD2.0}, cố định revision). Tập test chính thức của bản này
+không có nhãn, nên nhóm dùng tập dev chính thức làm test. Tập val được tách khoảng
+10\% số bài viết từ train \emph{theo bài viết}: nếu tách ngẫu nhiên theo câu hỏi thì
+cùng một đoạn văn có thể xuất hiện ở cả train và val, khiến kết quả val bị cao giả.
+Kết quả là train 24.932 câu (124 bài), val 3.522 câu (14 bài), test 3.814 câu
+(19 bài); khoảng 32\% câu không có đáp án. Đoạn văn dài trung bình 178 âm tiết,
+đáp án 10 âm tiết. Gom 4.658 đoạn văn của mọi split thì được kho RAG thứ nhất. Mỗi
+câu hỏi đã biết sẵn đoạn gốc của nó, nên đo được Recall@$k$ mà không phải gán nhãn thêm.
 
 \textbf{Quy chế đào tạo} của Trường Đại học Công nghệ (ĐHQGHN) là kho thứ hai,
 dùng cho chatbot demo. Văn bản được chia chunk theo Chương/Điều/Khoản. Mỗi thành
@@ -72,13 +76,15 @@ là do nhóm tự soạn.
 và PhoBERT-base-v2 \citep{nguyen-tuan-nguyen-2020-phobert}. Trên lớp biểu diễn cuối,
 một lớp tuyến tính cho ra hai logit (bắt đầu, kết thúc) cho mỗi token. Loss là trung
 bình cross-entropy của hai vị trí. Với câu không có đáp án, cả hai nhãn trỏ về token
-đầu (CLS). Đoạn dài được cắt thành các cửa sổ chồng nhau (\texttt{max\_length}~384,
-\texttt{stride}~128). Khi dự đoán, nếu điểm của CLS vượt điểm span tốt nhất quá một
+đầu (CLS). Span head, loss và vòng huấn luyện (PyTorch, fp16) do nhóm tự viết;
+encoder được nạp từ thư viện \texttt{transformers}. Đoạn dài được cắt thành các cửa
+sổ chồng nhau (\texttt{max\_length}~384, \texttt{stride}~128); theo thống kê dữ liệu,
+5,75\% cặp câu hỏi--đoạn vượt 384 token XLM-R. Khi dự đoán, nếu điểm của CLS vượt điểm span tốt nhất quá một
 ngưỡng $\tau$ thì trả rỗng; $\tau$ được chọn trên val. PhoBERT khó hơn ở hai chỗ:
 input phải được tách từ bằng RDRSegmenter của VnCoreNLP, và tokenizer
 không trả \texttt{offset\_mapping}, nên nhóm phải tự căn chỉnh ký tự~$\leftrightarrow$
-từ~$\leftrightarrow$ subword để đổi nhãn span. Giới hạn 256 token của PhoBERT cũng
-buộc phải cắt cửa sổ ngắn hơn. \textbf{Baseline QA}: XLM-R-base với cấu hình trên.
+từ~$\leftrightarrow$ subword để đổi nhãn span. PhoBERT chỉ nhận 256 token; sau khi
+tách từ, 11,1\% cặp vượt giới hạn này, nên cửa sổ trượt (256/128) là bắt buộc. \textbf{Baseline QA}: XLM-R-base với cấu hình trên.
 
 \textbf{Retrieval.} (i) \emph{BM25} do nhóm tự cài bằng
 inverted index ($k_1{=}1{,}5$, $b{=}0{,}75$). Nhóm thử hai cách tách token (âm tiết và
@@ -119,6 +125,17 @@ một lần cho mỗi cấu hình đã chốt. Các so sánh chính có khoảng
 Một giả thuyết nhóm sẽ kiểm tra: câu hỏi ViQuAD được viết trong lúc người gán nhãn
 đang nhìn đoạn văn, nên trùng từ nhiều và BM25 có thể là baseline rất khó vượt.
 Trên câu hỏi quy chế diễn đạt tự do thì dense có thể có lợi hơn.
+
+\section{Kết quả sơ bộ}
+
+Smoke test E1.0 fine-tune XLM-R-base trên 20\% train (4.986 câu) trong 1 epoch, mất
+2,7 phút trên một GPU T4, với ngưỡng $\tau{=}0$. Trên val (3.522 câu), mô hình đạt
+EM 33,42 và F1 35,61, trong đó F1 HasAns 11,10 và EM NoAns 85,59. Kết quả này chỉ xác
+nhận pipeline chạy thông từ dữ liệu đến metric. Điểm chỉ nhỉnh hơn baseline luôn trả
+rỗng (EM~=~F1~=~32,91 trên val), vì mô hình mới học rất ít bước nên thiên về trả rỗng.
+Huấn luyện đầy đủ (E1.1) và chọn $\tau$ trên val sẽ làm ở tuần 2.
+% TODO(TV2): thêm một câu kết quả BM25 (E2.1, Recall@k trên val) khi có results/retrieval/E2.1.json.
+% TODO(TV3): thêm một câu kết quả closed-book (E3.1 smoke) và LLM đã chốt khi có.
 
 \section{Kế hoạch và phân công}
 
