@@ -90,7 +90,8 @@ Tokenizer của PhoBERT là loại **chậm, không có `offset_mapping`**, và 
 
 ### 5.4 `train.py`
 
-- Dùng HF `Trainer` với model ở 5.3 (được phép dùng thư viện cho vòng huấn luyện; phần head, loss và tiền/hậu xử lý do nhóm tự viết). Nếu còn thời gian, có thể thay bằng vòng lặp PyTorch tự viết để dễ giải thích khi vấn đáp.
+- **Vòng lặp PyTorch tự viết** (không dùng HF `Trainer`): forward → loss → `GradScaler` (fp16) → cộng dồn gradient → clip gradient (1,0) → bước optimizer → scheduler. Lý do: dễ giải thích khi vấn đáp, không phụ thuộc `datasets` và khác biệt API `Trainer` giữa transformers 4.x/5.x. Weight decay không áp cho bias và LayerNorm.
+- Bản T1 (smoke E1.0) dùng helper tạm cho config/seed/JSONL/W&B (có TODO đổi sang `viqa.common`); chạy trên Kaggle bằng `notebooks/colab/run_qa.ipynb`.
 - AdamW, lr theo config, warmup 10%, giảm tuyến tính, weight decay 0,01, fp16, gradient accumulation.
 - Mỗi epoch: chạy hậu xử lý trên val, tính EM/F1, log W&B, **giữ checkpoint có F1 val tốt nhất** (`save_total_limit` = 2).
 - Lưu vào `outputs/qa/<exp_id>/` và (tùy chọn) đẩy lên HF Hub private.

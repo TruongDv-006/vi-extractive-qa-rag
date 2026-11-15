@@ -1,0 +1,67 @@
+"""Test end-to-end thu nhỏ cho viqa.qa.train.run trên data/samples (CPU).
+
+Dùng tokenizer XLM-R thật (tải từ HF Hub, chỉ tokenizer) và encoder tí hon khởi tạo ngẫu nhiên,
+nên chỉ kiểm tra pipeline chạy thông và ghi đúng file, không kiểm tra điểm số.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from transformers import AutoTokenizer, XLMRobertaConfig
+
+from viqa.qa.model import SpanQAModel
+from viqa.qa.train import run, subsample
+
+SAMPLES = Path(__file__).resolve().parents[1] / "data" / "samples" / "viquad_sample.jsonl"
+TOKENIZER = "FacebookAI/xlm-roberta-base"
+
+
+def test_subsample_is_deterministic() -> None:
+    recs = [{"qid": str(i)} for i in range(100)]
+    a, b = subsample(recs, 0.2, 42), subsample(recs, 0.2, 42)
+    assert a == b and len(a) == 20
+    assert subsample(recs, 1.0, 42) is recs
+
+
+@pytest.fixture(scope="module")
+def tokenizer():
+    try:
+        return AutoTokenizer.from_pretrained(TOKENIZER)
+    except Exception as exc:  # offline
+        pytest.skip(f"Không tải được tokenizer: {exc}")
+
+
+def test_run_end_to_end_on_samples(tokenizer, tmp_path: Path) -> None:
+    config = XLMRobertaConfig(
+        vocab_size=len(tokenizer), hidden_size=16, num_hidden_layers=1, num_attention_heads=2,
+        intermediate_size=32, max_position_embeddings=514, pad_token_id=tokenizer.pad_token_id,
+    )
+    cfg = {
+        "exp_id": "E_test",
+        "seed": 42,
+        "output_dir": str(tmp_path / "out"),
+        "results_dir": str(tmp_path / "results"),
+        "save_checkpoint": True,
+        "model": {"name": TOKENIZER},
+        "data": {"train": str(SAMPLES), "val": str(SAMPLES), "train_fraction": 0.5},
+        "preprocess": {"max_length": 128, "doc_stride": 32, "max_question_tokens": 32},
+        "train": {"learning_rate": 1e-3, "num_epochs": 1, "batch_size": 8, "fp16": True,
+                  "eval_batch_size": 16, "log_every": 1000},
+        "postprocess": {"null_threshold": 0.0},
+        "wandb": {"enabled": False},
+        "_model": SpanQAModel.from_config(config),
+    }
+    result = run(cfg)
+
+    assert result["n_examples"] == 50 and result["n_train_examples"] == 25
+    assert result["hardware"] in ("CPU",) or "x" in result["hardware"]
+    for key in ("exact", "f1", "HasAns_f1", "NoAns_exact", "best_f1", "best_f1_thresh"):
+        assert key in result["metrics"]
+    saved = json.loads((tmp_path / "results" / "E_test.json").read_text(encoding="utf-8"))
+    assert saved["exp_id"] == "E_test" and "_model" not in saved["config"]
+    preds = json.loads((tmp_path / "out" / "predictions_val.json").read_text(encoding="utf-8"))
+    assert len(preds) == 50
+    assert (tmp_path / "out" / "checkpoint-best" / "span_head.pt").exists()
