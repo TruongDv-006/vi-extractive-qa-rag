@@ -60,11 +60,11 @@ flowchart LR
 
 ### 5.1 `preprocess.py` (XLM-R)
 
-1. Tokenize cặp (câu hỏi, ngữ cảnh) với `truncation="only_second"`, `max_length` (384), `stride` = `doc_stride` (128), `return_overflowing_tokens=True`, `return_offsets_mapping=True`, `padding="max_length"`.
+1. Tokenize câu hỏi và ngữ cảnh **riêng** (fast tokenizer, `return_offsets_mapping=True`), rồi **tự chia cửa sổ trượt** trên token ngữ cảnh: mỗi cửa sổ dài tối đa `max_length - len(câu hỏi) - 4`, hai cửa sổ liền nhau chồng lấn `doc_stride` (128). Ghép `<s> q </s></s> c </s>` và pad tới `max_length` (384). Lý do không dùng `return_overflowing_tokens`: với transformers 5.17 / tokenizers 0.23, cờ này chỉ trả về một phần overflow nên phần cuối đoạn dài bị mất mà không báo lỗi (có test so khớp với `tokenizer(q, c)` khi chỉ có một cửa sổ).
 2. Với mỗi feature: dùng `sequence_ids` để xác định vùng ngữ cảnh. Nếu đáp án nằm **trọn** trong cửa sổ thì tìm token start/end bằng offset; nếu không, hoặc câu không có đáp án, thì gán nhãn (0, 0).
 3. Khi đánh giá: giữ `example_id` và `offset_mapping`, đặt `None` cho các token không thuộc ngữ cảnh để hậu xử lý bỏ qua chúng.
 4. Cắt câu hỏi quá dài (`max_question_tokens` = 64) để luôn còn chỗ cho ngữ cảnh.
-- **Vào:** bản ghi theo [03 §3.1](../03-luong-du-lieu-va-giao-dien.md#31-câu-hỏi-qa-dataprocessedviquadtrainvaltestjsonl-tv1). **Ra:** HF `Dataset` gồm các feature.
+- **Vào:** bản ghi theo [03 §3.1](../03-luong-du-lieu-va-giao-dien.md#31-câu-hỏi-qa-dataprocessedviquadtrainvaltestjsonl-tv1). **Ra:** `dict[str, list]` gồm các feature (đổi sang HF `Dataset` bằng `Dataset.from_dict` khi huấn luyện).
 
 ### 5.2 `phobert_align.py` (PhoBERT, khó nhất)
 
@@ -74,7 +74,7 @@ Tokenizer của PhoBERT là loại **chậm, không có `offset_mapping`**, và 
 2. **Ánh xạ từ ↔ ký tự:** đi song song trên chuỗi gốc (NFC) và danh sách từ. Mỗi từ (bỏ `_`) được khớp lần lượt với các âm tiết trong chuỗi gốc, bỏ qua khoảng trắng, để có `(start_char, end_char)` cho từng từ.
 3. **Đáp án sang từ:** từ đầu tiên là từ có `end_char > answer_start`; từ cuối cùng là từ có `start_char < answer_end`. Nếu biên đáp án rơi **giữa một từ ghép** thì mở rộng ra biên từ và **đếm** ca "lệch biên" (đưa vào data card và Limitations).
 4. **Từ sang subword:** tokenize từng từ bằng BPE của PhoBERT (subword nối tiếp có `@@`), giữ mảng `word_ids` cho mỗi subword.
-5. Ghép theo định dạng cặp kiểu RoBERTa (`<s> câu hỏi </s></s> ngữ cảnh </s>`) bằng `build_inputs_with_special_tokens`. Chia **cửa sổ trượt** trên subword của ngữ cảnh để tổng độ dài ≤ **256**, chồng lấn `doc_stride`. Gán nhãn như 5.1.
+5. Ghép theo định dạng cặp kiểu RoBERTa (`<s> câu hỏi </s></s> ngữ cảnh </s>`) (transformers 5 đã bỏ `build_inputs_with_special_tokens`, dùng lại hàm ghép của 5.1). Chia **cửa sổ trượt** trên subword của ngữ cảnh để tổng độ dài ≤ **256**, chồng lấn `doc_stride`. Gán nhãn như 5.1.
 6. **Suy luận (chiều ngược):** span subword → span từ → `(start_char của từ đầu, end_char của từ cuối)` → cắt văn bản từ ngữ cảnh gốc. Nhờ vậy EM/F1 luôn tính trên văn bản gốc chưa tách từ.
 
 - **Vào:** bản ghi 3.1. **Ra:** feature có cùng định dạng như 5.1, cộng thêm bảng ánh xạ ký tự để hậu xử lý.
