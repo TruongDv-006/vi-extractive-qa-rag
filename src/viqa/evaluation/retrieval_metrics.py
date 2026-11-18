@@ -6,6 +6,8 @@ import math
 from statistics import median
 from typing import Any
 
+from viqa.text.normalize import normalize_for_match
+
 
 def _percentile(values: list[float], percentile: float) -> float:
     if not values:
@@ -19,7 +21,10 @@ def _percentile(values: list[float], percentile: float) -> float:
 
 
 def evaluate(
-    run: list[dict[str, Any]], qrels: list[dict[str, Any]], ks: list[int] | None = None
+    run: list[dict[str, Any]],
+    qrels: list[dict[str, Any]],
+    ks: list[int] | None = None,
+    corpus: list[dict[str, Any]] | None = None,
 ) -> dict[str, float | int]:
     """Tính Recall@k, MRR@10, nDCG@10, answer-recall@k và độ trễ."""
     ks = sorted(set(ks or [1, 5, 10, 20, 100]))
@@ -32,6 +37,7 @@ def evaluate(
     reciprocal_ranks: list[float] = []
     ndcgs: list[float] = []
     latencies: list[float] = []
+    corpus_texts = {record["pid"]: normalize_for_match(record["text"]) for record in corpus or []}
     for item in run:
         gold = qrels_by_id[item["qid"]]
         gold_pids = set(gold["pids"])
@@ -39,7 +45,12 @@ def evaluate(
         for k in ks:
             found = bool(gold_pids.intersection(ranked_pids[:k]))
             recalls[k].append(float(found))
-            answer_recalls[k].append(float(found and gold.get("answerable", True)))
+            answers = [normalize_for_match(answer) for answer in gold.get("answers", [])]
+            if answers and corpus is not None:
+                retrieved_texts = [corpus_texts.get(pid, "") for pid in ranked_pids[:k]]
+                answer_recalls[k].append(
+                    float(any(answer in text for answer in answers for text in retrieved_texts))
+                )
         top10 = ranked_pids[:10]
         first = next((index + 1 for index, pid in enumerate(top10) if pid in gold_pids), None)
         reciprocal_ranks.append(0.0 if first is None else 1.0 / first)

@@ -22,7 +22,9 @@ def main() -> None:
     if args.dry_run:
         print(cfg)
         return
-    qrels = read_jsonl(resolve(cfg["qrels"]))
+    corpus = read_jsonl(resolve(cfg["corpus"]))
+    qrels_path = cfg.get("qrels_test", cfg["qrels"]) if args.split == "test" else cfg["qrels"]
+    qrels = read_jsonl(resolve(qrels_path))
     retriever = BM25Retriever.load(resolve(cfg["index_dir"]))
     name = cfg["retriever"].get("name", "bm25")
     run = []
@@ -37,7 +39,7 @@ def main() -> None:
                 "latency_ms": (time.perf_counter() - started) * 1000,
             }
         )
-    metrics = evaluate(run, qrels, cfg["eval"]["ks"])
+    metrics = evaluate(run, qrels, cfg["eval"]["ks"], corpus=corpus)
     exp_id = cfg["exp_id"]
     write_jsonl(run, resolve(f"outputs/retrieval/runs/{exp_id}_{args.split}.jsonl"))
     result = {
@@ -52,7 +54,8 @@ def main() -> None:
         "hardware": "CPU",
         "metrics": metrics,
     }
-    write_json(result, resolve(f"results/retrieval/{exp_id}.json"))
+    result_name = exp_id if args.split == "val" else f"{exp_id}_{args.split}"
+    write_json(result, resolve(f"results/retrieval/{result_name}.json"))
     print(metrics)
 
 

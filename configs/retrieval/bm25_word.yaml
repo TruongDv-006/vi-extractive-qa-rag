@@ -2,6 +2,7 @@ base: ../base.yaml
 exp_id: E2.2
 corpus: data/processed/corpus/viquad_corpus.jsonl
 qrels: data/processed/qrels/viquad_val.jsonl
+qrels_test: data/processed/qrels/viquad_test.jsonl
 index_dir: outputs/retrieval/bm25_word
 retriever:
   type: bm25
