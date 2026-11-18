@@ -10,7 +10,7 @@ from viqa.common.config import add_common_args, load_config
 from viqa.common.io import read_jsonl, write_json, write_jsonl
 from viqa.common.paths import resolve
 from viqa.evaluation.retrieval_metrics import evaluate
-from viqa.retrieval.bm25 import BM25Retriever
+from viqa.retrieval.factory import build_retriever
 
 
 def main() -> None:
@@ -25,7 +25,8 @@ def main() -> None:
     corpus = read_jsonl(resolve(cfg["corpus"]))
     qrels_path = cfg.get("qrels_test", cfg["qrels"]) if args.split == "test" else cfg["qrels"]
     qrels = read_jsonl(resolve(qrels_path))
-    retriever = BM25Retriever.load(resolve(cfg["index_dir"]))
+    cfg["index_dir"] = str(resolve(cfg["index_dir"]))
+    retriever = build_retriever(cfg)
     name = cfg["retriever"].get("name", "bm25")
     run = []
     for qrel in qrels:

@@ -1,0 +1,19 @@
+base: ../base.yaml
+exp_id: E2.4
+corpus: data/processed/corpus/viquad_corpus.jsonl
+qrels: data/processed/qrels/viquad_val.jsonl
+qrels_test: data/processed/qrels/viquad_test.jsonl
+index_dir: outputs/retrieval/dense_me5_base
+retriever:
+  type: dense
+  name: dense_me5_base
+dense:
+  model_name: intfloat/multilingual-e5-base
+  query_prefix: "query: "
+  passage_prefix: "passage: "
+  max_length: 512
+  batch_size: 64
+  segment_input: false
+  fp16: true
+eval:
+  ks: [1, 5, 10, 20, 100]
