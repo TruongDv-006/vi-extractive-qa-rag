@@ -1,0 +1,31 @@
+{
+  "exp_id": "E2.3",
+  "module": "retrieval",
+  "description": "bm25s (ATIRE TF + Lucene IDF), compared with custom BM25",
+  "owner": "tv2",
+  "date": "2026-11-18",
+  "config_path": "configs\\retrieval\\bm25_syllable.yaml",
+  "split": "val",
+  "n_examples": 3522,
+  "hardware": "CPU",
+  "metrics": {
+    "n_examples": 3522,
+    "recall@1": 71.92,
+    "recall@5": 87.22,
+    "recall@10": 91.68,
+    "recall@20": 94.78,
+    "recall@100": 98.38,
+    "answer_recall@1": 74.95,
+    "answer_recall@5": 89.5,
+    "answer_recall@10": 93.82,
+    "answer_recall@20": 96.4,
+    "answer_recall@100": 99.15,
+    "mrr@10": 78.71,
+    "ndcg@10": 81.86,
+    "latency_p50_ms": 0.0,
+    "latency_p95_ms": 0.0,
+    "top10_exact_match_rate": 100.0,
+    "top10_overlap_rate": 100.0,
+    "max_abs_score_diff": 1.242e-05
+  }
+}

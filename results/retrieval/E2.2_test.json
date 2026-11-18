@@ -1,0 +1,28 @@
+{
+  "exp_id": "E2.2",
+  "module": "retrieval",
+  "description": "bm25_word",
+  "owner": "tv2",
+  "date": "2026-11-18",
+  "config_path": "configs\\retrieval\\bm25_word.yaml",
+  "split": "test",
+  "n_examples": 3814,
+  "hardware": "CPU",
+  "metrics": {
+    "n_examples": 3814,
+    "recall@1": 66.39,
+    "recall@5": 84.24,
+    "recall@10": 88.73,
+    "recall@20": 92.29,
+    "recall@100": 96.98,
+    "answer_recall@1": 70.98,
+    "answer_recall@5": 88.01,
+    "answer_recall@10": 91.78,
+    "answer_recall@20": 94.61,
+    "answer_recall@100": 98.3,
+    "mrr@10": 74.05,
+    "ndcg@10": 77.62,
+    "latency_p50_ms": 11.63,
+    "latency_p95_ms": 22.16
+  }
+}
