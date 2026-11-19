@@ -153,7 +153,21 @@ def test_evaluate_with_null_odds():
 
 
 def test_threshold_all_null_is_best():
-    # Mọi dự đoán đều sai → tốt nhất là trả rỗng hết; τ giữ mặc định 0.
+    # Mọi dự đoán đều sai → tốt nhất là trả rỗng hết; τ phải nhỏ hơn mọi null_odds.
     refs = [_ref("q1", ["Huế"]), _ref("q2", [])]
-    m = evaluate({"q1": "Đà Nẵng", "q2": "abc"}, refs, {"q1": 0.5, "q2": 0.7})
+    null_odds = {"q1": 0.5, "q2": 0.7}
+    m = evaluate({"q1": "Đà Nẵng", "q2": "abc"}, refs, null_odds)
     assert m["best_exact"] == 50.0
+    assert all(odds > m["best_exact_thresh"] for odds in null_odds.values())
+
+
+def test_threshold_all_null_with_negative_odds():
+    # null_odds âm: τ = 0 (như script SQuAD gốc) sẽ vẫn trả lời cả hai câu, được 0 điểm thay
+    # vì 50. τ trả về phải thực sự làm mọi câu rỗng, tức nhỏ hơn mọi null_odds.
+    null_odds = {"q1": -3.0, "q2": -1.0}
+    best, thresh = find_best_threshold(
+        null_odds, {"q1": 0.0, "q2": 0.0}, {"q1": True, "q2": False},
+        {"q1": "Đà Nẵng", "q2": "abc"},
+    )
+    assert best == pytest.approx(50.0)
+    assert thresh < min(null_odds.values())
