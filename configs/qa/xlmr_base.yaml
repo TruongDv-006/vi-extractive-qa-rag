@@ -45,7 +45,7 @@ train:
 postprocess:
   n_best: 20
   max_answer_tokens: 30
-  null_threshold: 0.0   # smoke dùng 0; tune τ trên val ở T2-TV1-02 (`auto`)
+  null_threshold: auto  # tune τ cho F1 lớn nhất trên val, rồi dùng nguyên τ cho test
 
 wandb:
   enabled: true
