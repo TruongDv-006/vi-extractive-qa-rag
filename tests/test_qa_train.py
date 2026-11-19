@@ -13,7 +13,7 @@ import pytest
 from transformers import AutoTokenizer, XLMRobertaConfig
 
 from viqa.qa.model import SpanQAModel
-from viqa.qa.train import run, subsample
+from viqa.qa.train import run, run_eval, subsample
 
 SAMPLES = Path(__file__).resolve().parents[1] / "data" / "samples" / "viquad_sample.jsonl"
 TOKENIZER = "FacebookAI/xlm-roberta-base"
@@ -34,12 +34,13 @@ def tokenizer():
         pytest.skip(f"Không tải được tokenizer: {exc}")
 
 
-def test_run_end_to_end_on_samples(tokenizer, tmp_path: Path) -> None:
+def _tiny_cfg(tokenizer, tmp_path: Path) -> dict:
+    """Config huấn luyện thu nhỏ trên data/samples với encoder 1 lớp khởi tạo ngẫu nhiên."""
     config = XLMRobertaConfig(
         vocab_size=len(tokenizer), hidden_size=16, num_hidden_layers=1, num_attention_heads=2,
         intermediate_size=32, max_position_embeddings=514, pad_token_id=tokenizer.pad_token_id,
     )
-    cfg = {
+    return {
         "exp_id": "E_test",
         "seed": 42,
         "output_dir": str(tmp_path / "out"),
@@ -54,7 +55,10 @@ def test_run_end_to_end_on_samples(tokenizer, tmp_path: Path) -> None:
         "wandb": {"enabled": False},
         "_model": SpanQAModel.from_config(config),
     }
-    result = run(cfg)
+
+
+def test_run_end_to_end_on_samples(tokenizer, tmp_path: Path) -> None:
+    result = run(_tiny_cfg(tokenizer, tmp_path))
 
     assert result["n_examples"] == 50 and result["n_train_examples"] == 25
     assert result["hardware"] in ("CPU",) or "x" in result["hardware"]
@@ -65,3 +69,25 @@ def test_run_end_to_end_on_samples(tokenizer, tmp_path: Path) -> None:
     preds = json.loads((tmp_path / "out" / "predictions_val.json").read_text(encoding="utf-8"))
     assert len(preds) == 50
     assert (tmp_path / "out" / "checkpoint-best" / "span_head.pt").exists()
+    assert (tmp_path / "out" / "nbest_val.jsonl").exists()
+
+
+def test_run_eval_uses_val_threshold_on_test(tokenizer, tmp_path: Path) -> None:
+    # Huấn luyện tí hon với τ = auto, sau đó run_eval đánh giá "test" (dùng lại data/samples).
+    cfg = _tiny_cfg(tokenizer, tmp_path)
+    cfg["postprocess"] = {"null_threshold": "auto"}
+    cfg["data"]["test"] = str(SAMPLES)
+    run(cfg)
+    ckpt = tmp_path / "out" / "checkpoint-best"
+    saved_tau = json.loads((ckpt / "null_threshold.json").read_text(encoding="utf-8"))
+    assert saved_tau["tuned_on"] == "val"
+
+    del cfg["_model"]  # run_eval phải nạp lại model từ checkpoint
+    result = run_eval(cfg, split="test")
+    assert result["split"] == "test" and result["n_examples"] == 50
+    assert result["null_threshold"] == result["val_metrics"]["best_f1_thresh"]
+    assert result["val_metrics"]["f1"] == result["val_metrics"]["best_f1"]  # τ tối ưu trên val
+    assert "best_f1" not in result["metrics"]  # không có "τ tốt nhất trên test"
+    assert "train_val_metrics" in result and "history" in result  # giữ thông tin huấn luyện
+    for name in ("predictions_test.json", "null_odds_test.json", "nbest_test.jsonl"):
+        assert (tmp_path / "out" / name).exists()
