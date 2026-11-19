@@ -83,8 +83,8 @@ def main() -> None:
             qrels_file = _ROOT_DIR / qrels_file
         if qrels_file.exists():
             for r in read_jsonl(qrels_file):
-                if "qid" in r and "gold_pids" in r:
-                    qrels_map[r["qid"]] = r["gold_pids"]
+                if "qid" in r:
+                    qrels_map[r["qid"]] = r.get("pids") or r.get("gold_pids") or []
 
     # 4. Tính toán toàn bộ các chỉ số
     print("[eval_rag] Đang tính toán các metric đánh giá...")

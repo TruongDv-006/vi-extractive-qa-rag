@@ -242,7 +242,12 @@ class RAGPipeline:
             elif self.mode == "oracle":
                 for q in batch:
                     qid = q.get("qid", "")
-                    pids = (qrels.get(qid) if qrels else None) or q.get("gold_pids", [])
+                    pids = (
+                        (qrels.get(qid) if qrels else None)
+                        or q.get("gold_pids")
+                        or q.get("pids")
+                        or ([q["pid"]] if "pid" in q else [])
+                    )
                     p_list = [self.get_passage(pid) for pid in pids]
                     r_hits = [
                         {"pid": pid, "score": 1.0, "rank": idx}

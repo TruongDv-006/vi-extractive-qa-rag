@@ -176,7 +176,11 @@ def main() -> None:
             qrels_p = _ROOT_DIR / qrels_p
         if qrels_p.exists():
             qrels_records = read_jsonl(qrels_p)
-            qrels_map = {r["qid"]: r.get("gold_pids", []) for r in qrels_records if "qid" in r}
+            qrels_map = {
+                r["qid"]: (r.get("pids") or r.get("gold_pids") or [])
+                for r in qrels_records
+                if "qid" in r
+            }
 
     # 5. Dựng Retriever
     mode = cfg.get("mode", "rag")
