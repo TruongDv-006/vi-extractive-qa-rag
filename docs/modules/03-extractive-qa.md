@@ -101,7 +101,7 @@ Tokenizer của PhoBERT là loại **chậm, không có `offset_mapping`**, và 
 1. Gom feature theo `example_id`.
 2. Với mỗi feature: lấy top-`n_best` (20) chỉ số start và end; giữ các cặp hợp lệ (cả hai nằm trong ngữ cảnh, `end ≥ start`, độ dài ≤ `max_answer_tokens` = 30). Điểm = `start_logit + end_logit`.
 3. Span tốt nhất của example là span có điểm lớn nhất qua mọi feature. **Null score** = min qua các feature của `start_logit[CLS] + end_logit[CLS]`.
-4. `null_odds = null_score − best_score`. Nếu `null_odds > τ` thì trả `""`. τ được **tune trên val** bằng `qa_metrics.find_best_threshold`, ghi vào file kết quả và dùng nguyên cho test.
+4. `null_odds = null_score − best_score`. Nếu `null_odds > τ` thì trả `""`. τ được **tune trên val** bằng `qa_metrics.find_best_threshold`, ghi vào file kết quả và dùng nguyên cho test. Khi tune phải dùng span tốt nhất **chưa áp ngưỡng** (`tune_null_threshold` áp τ = +∞ trước khi quét), nếu không các câu HasAns đang bị trả rỗng sẽ bị tính 0 điểm và τ bị lệch. τ được lưu cạnh checkpoint trong `checkpoint-best/null_threshold.json` để `predictor` nạp lại.
 5. Ghi `predictions_<split>.json`, `null_odds_<split>.json` và (tùy chọn) `nbest_<split>.jsonl` ([03 §3.6](../03-luong-du-lieu-va-giao-dien.md#36-dự-đoán-qa-outputsqaexp_id-tv1)).
 
 ### 5.6 `predictor.py`
@@ -118,7 +118,7 @@ Tokenizer của PhoBERT là loại **chậm, không có `offset_mapping`**, và 
 | Script | Việc làm |
 |---|---|
 | `train_qa.py --config ...` | Seed → tracking → tiền xử lý (theo `model.type`) → huấn luyện → hậu xử lý trên val → ghi τ |
-| `eval_qa.py --config ... --split test` | Nạp checkpoint tốt nhất → dự đoán → `qa_metrics.evaluate` (dùng τ từ val) → `results/qa/<exp_id>.json` kèm bootstrap CI |
+| `eval_qa.py --config ... --split test [--checkpoint dir\|hub_id]` | Gọi `train.run_eval`: nạp checkpoint tốt nhất → dự đoán val, tune τ → dự đoán test, áp nguyên τ → `qa_metrics.evaluate` → cập nhật `results/qa/<exp_id>.json` (giữ số huấn luyện ở `train_val_metrics`, `history`). Bootstrap CI thêm khi có `evaluation/stats.py` (TV2) |
 | `predict_qa.py --checkpoint ... --question ... --context ...` | Chạy thử nhanh, in n-best |
 
 ## 6. Cấu hình (`configs/qa/*.yaml`)
