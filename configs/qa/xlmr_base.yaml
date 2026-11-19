@@ -1,0 +1,53 @@
+# XLM-R-base cho Extractive QA trên UIT-ViQuAD 2.0 (docs/modules/03 §6).
+# Dùng chung cho E1.0 (smoke), E1.1 (đầy đủ), E1.5, E1.7; khác nhau qua --set.
+# Smoke E1.0:
+#   python scripts/qa/train_qa.py --config configs/qa/xlmr_base.yaml \
+#       --set exp_id=E1.0 --set data.train_fraction=0.2 --set train.num_epochs=1
+# TODO(TV1): thêm `base: configs/base.yaml` khi TV2 có viqa.common.config (T1-TV2-03).
+
+exp_id: E1.1
+description: XLM-R-base, huấn luyện đầy đủ
+seed: 42
+output_dir: outputs/qa/${exp_id}   # ${exp_id} được thay bằng giá trị exp_id sau khi --set
+results_dir: results/qa
+save_checkpoint: true
+
+model:
+  name: FacebookAI/xlm-roberta-base
+  type: xlmr
+  dropout: 0.1
+
+data:
+  train: data/processed/viquad/train.jsonl
+  val: data/processed/viquad/val.jsonl
+  test: data/processed/viquad/test.jsonl
+  train_fraction: 1.0   # 0.2 cho smoke E1.0
+  val_limit: null       # chỉ đặt khi chạy thử nhanh
+
+preprocess:
+  max_length: 384       # EDA: 5,75% cặp vượt 384 token
+  doc_stride: 128
+  max_question_tokens: 64
+
+train:
+  learning_rate: 3.0e-5
+  num_epochs: 3
+  batch_size: 16
+  grad_accum: 1
+  eval_batch_size: 64
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  fp16: true            # T4 không có bf16
+  gradient_checkpointing: false
+  log_every: 50
+
+postprocess:
+  n_best: 20
+  max_answer_tokens: 30
+  null_threshold: auto  # tune τ cho F1 lớn nhất trên val, rồi dùng nguyên τ cho test
+
+wandb:
+  enabled: true
+  project: viqa-rag
+  entity: null

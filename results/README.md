@@ -19,7 +19,7 @@ Mỗi lần chạy có kết quả đưa vào báo cáo phải có một dòng �
 
 | exp_id | Mô tả | Người | Tuần | Config | Trạng thái | Metric chính | W&B / link | File kết quả |
 |---|---|---|---|---|---|---|---|---|
-| E1.0 | Smoke XLM-R-base, 20% train, 1 epoch | TV1 | T1 | `qa/xlmr_base.yaml` + `--set` | chưa | F1 (val) | | `qa/E1.0.json` |
+| E1.0 | Smoke XLM-R-base, 20% train, 1 epoch | TV1 | T1 | `qa/xlmr_base.yaml` + `--set` | xong | F1 (val) = 35,61 (EM 33,42; HasAns F1 11,10; NoAns 85,59). Chỉ kiểm tra pipeline: gần bằng baseline luôn trả rỗng (32,91) | W&B tắt (Kaggle T4, 2,7 phút, commit `04ac678`) | `qa/E1.0.json` |
 | E1.1 | XLM-R-base, huấn luyện đầy đủ | TV1 | T2 | `qa/xlmr_base.yaml` | chưa | EM/F1 (test) | | `qa/E1.1.json` |
 | E1.2 | PhoBERT-base (tách từ RDRSegmenter) | TV1 | T2 | `qa/phobert_base.yaml` | chưa | EM/F1 (test) | | `qa/E1.2.json` |
 | E1.3 | XLM-R-large | TV1 | T2 | `qa/xlmr_large.yaml` | chưa | EM/F1 (test) | | `qa/E1.3.json` |
