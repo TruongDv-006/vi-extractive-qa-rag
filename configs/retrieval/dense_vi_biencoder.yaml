@@ -1,0 +1,19 @@
+base: ../base.yaml
+exp_id: E2.6
+corpus: data/processed/corpus/viquad_corpus.jsonl
+qrels: data/processed/qrels/viquad_val.jsonl
+qrels_test: data/processed/qrels/viquad_test.jsonl
+index_dir: outputs/retrieval/dense_vi_biencoder
+retriever:
+  type: dense
+  name: dense_vi_biencoder
+dense:
+  model_name: bkai-foundation-models/vietnamese-bi-encoder
+  query_prefix: ""
+  passage_prefix: ""
+  max_length: 256
+  batch_size: 64
+  segment_input: true
+  fp16: true
+eval:
+  ks: [1, 5, 10, 20, 100]

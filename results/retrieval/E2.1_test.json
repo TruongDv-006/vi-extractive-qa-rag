@@ -1,0 +1,28 @@
+{
+  "exp_id": "E2.1",
+  "module": "retrieval",
+  "description": "bm25_syllable",
+  "owner": "tv2",
+  "date": "2026-11-18",
+  "config_path": "configs\\retrieval\\bm25_syllable.yaml",
+  "split": "test",
+  "n_examples": 3814,
+  "hardware": "CPU",
+  "metrics": {
+    "n_examples": 3814,
+    "recall@1": 64.45,
+    "recall@5": 84.08,
+    "recall@10": 88.57,
+    "recall@20": 92.29,
+    "recall@100": 97.12,
+    "answer_recall@1": 68.9,
+    "answer_recall@5": 87.67,
+    "answer_recall@10": 91.59,
+    "answer_recall@20": 94.65,
+    "answer_recall@100": 98.23,
+    "mrr@10": 72.7,
+    "ndcg@10": 76.56,
+    "latency_p50_ms": 13.99,
+    "latency_p95_ms": 28.62
+  }
+}

@@ -1,1 +1,1 @@
-"""Subpackage viqa.evaluation (xem src/viqa/README.md)."""
+"""Các metric đánh giá cho dự án ViQA-RAG."""
