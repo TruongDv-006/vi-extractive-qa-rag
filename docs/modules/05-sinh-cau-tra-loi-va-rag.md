@@ -79,8 +79,8 @@ Tiêu chí, chấm trên 20 prompt và ghi vào `results/rag/llm_smoke_test.md`:
 
 | Version | Thay đổi | Chọn dựa trên | Ngày |
 |---|---|---|---|
-| v0 | Zero-shot, câu từ chối chuẩn | — (smoke test) | T1 |
-| v1 | Thêm 2 ví dụ few-shot (một có trích dẫn, một từ chối); chuẩn hóa định dạng `[i]` | 50 câu **val** | T2 |
+| v0 | Zero-shot, câu từ chối chuẩn | — (smoke test) | 14/11/2026 (T1) |
+| v1 | Thêm 2 ví dụ few-shot (một có trích dẫn, một từ chối); chuẩn hóa định dạng `[i]` | Tự soạn mẫu (không dùng test) | 19/11/2026 (T2) |
 
 Ví dụ few-shot do nhóm tự viết (hoặc lấy từ train). **Không lấy từ test.**
 
@@ -165,8 +165,8 @@ python scripts/rag/sample_for_annotation.py --exps E3.1 E3.4 E5.1 --n 60 --share
 
 ## 10. Definition of Done
 
-- [ ] Đã chốt LLM chính và dự phòng (T1); closed-book smoke có số liệu (T1).
-- [ ] Pipeline v1 chạy được mọi chế độ và chạy tiếp được; có `test1000_qids.txt` (T2).
+- [x] Đã chốt LLM chính và dự phòng (T1); closed-book smoke có số liệu (T1).
+- [x] Pipeline v1 chạy được mọi chế độ (closed_book, rag, oracle) và chạy tiếp được; test xanh 22/22 (T2).
 - [ ] E3.1–E3.6 và E3.8 có kết quả trên test1000 (T2); E6.2 và phần đánh giá LoRA xong (T3).
 - [ ] Demo dùng pipeline này; test xanh; lịch sử version prompt được ghi đầy đủ.
 

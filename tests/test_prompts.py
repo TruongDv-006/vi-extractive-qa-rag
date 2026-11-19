@@ -15,6 +15,7 @@ from viqa.generation.prompts import (  # noqa: E402
     REFUSAL_RESPONSE,
     SYSTEM_CLOSED_BOOK_V0,
     SYSTEM_RAG_V0,
+    SYSTEM_RAG_V1,
     build_prompt,
     format_passages,
 )
@@ -75,6 +76,48 @@ class TestPrompts(unittest.TestCase):
 
         self.assertEqual(messages[1]["role"], "user")
         self.assertEqual(messages[1]["content"], "Câu hỏi: Thủ đô của Pháp là gì?\nTrả lời:")
+
+    def test_build_prompt_rag_v1_few_shot(self):
+        """Kiểm tra prompt RAG v1 có few-shot (6 messages: system + 4 few-shot + 1 user)."""
+        question = "Việt Nam có bao nhiêu tỉnh thành?"
+        passages = [{"title": "Hành chính", "text": "Việt Nam có 63 tỉnh thành."}]
+
+        messages = build_prompt(question, passages, version="v1", mode="rag", few_shot=True)
+
+        self.assertEqual(len(messages), 6)
+        self.assertEqual(messages[0]["role"], "system")
+        self.assertEqual(messages[0]["content"], SYSTEM_RAG_V1)
+
+        # Kiểm tra 2 ví dụ few-shot
+        self.assertEqual(messages[1]["role"], "user")
+        self.assertIn("Nguyễn Du sinh năm nào?", messages[1]["content"])
+        self.assertEqual(messages[2]["role"], "assistant")
+        self.assertEqual(messages[2]["content"], "1765 [1]")
+
+        self.assertEqual(messages[3]["role"], "user")
+        self.assertIn("Sao Hỏa có bao nhiêu vệ tinh tự nhiên?", messages[3]["content"])
+        self.assertEqual(messages[4]["role"], "assistant")
+        self.assertEqual(messages[4]["content"], REFUSAL_RESPONSE)
+
+        # Lượt hỏi cuối
+        self.assertEqual(messages[5]["role"], "user")
+        self.assertIn("Câu hỏi: Việt Nam có bao nhiêu tỉnh thành?", messages[5]["content"])
+
+    def test_build_prompt_rag_v1_zero_shot(self):
+        """Kiểm tra prompt RAG v1 khi tắt few-shot (chỉ có system + 1 user)."""
+        question = "Việt Nam có bao nhiêu tỉnh thành?"
+        passages = [{"title": "Hành chính", "text": "Việt Nam có 63 tỉnh thành."}]
+
+        messages = build_prompt(question, passages, version="v1", mode="rag", few_shot=False)
+        self.assertEqual(len(messages), 2)
+        self.assertEqual(messages[0]["role"], "system")
+        self.assertEqual(messages[1]["role"], "user")
+
+    def test_version_difference(self):
+        """Đảm bảo các version khác nhau thì tạo system prompt khác nhau."""
+        p0 = build_prompt("Test", passages=["Đoạn 1"], version="v0", mode="rag")
+        p1 = build_prompt("Test", passages=["Đoạn 1"], version="v1", mode="rag")
+        self.assertNotEqual(p0[0]["content"], p1[0]["content"])
 
     def test_build_prompt_invalid_inputs(self):
         """Kiểm tra ném lỗi khi truyền version hoặc mode sai."""
