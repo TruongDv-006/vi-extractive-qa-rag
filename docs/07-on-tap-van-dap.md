@@ -45,14 +45,14 @@ Mỗi sinh viên được hỏi khoảng 5–7 phút, gồm câu hỏi về ph�
 |---|---|---|
 | 1 | Span head trả ra gì? Loss là gì? | Linear d→2 cho ra start_logits và end_logits trên mỗi token; loss = (CE_start + CE_end)/2 |
 | 2 | Vì sao cần `max_length` và `doc_stride`? Đổi stride thì sao? | Đoạn dài thì cắt thành nhiều cửa sổ chồng lấn. Stride nhỏ cho nhiều cửa sổ hơn (chậm hơn); chồng lấn ít thì đáp án dễ bị cắt đôi |
-| 3 | Câu không có đáp án được xử lý thế nào khi huấn luyện và khi suy luận? | Nhãn trỏ về CLS; khi suy luận so null score với span tốt nhất cộng ngưỡng τ |
-| 4 | τ chọn thế nào? Tăng τ thì sao? | Quét τ trên val để F1 lớn nhất. τ cao thì ít trả rỗng hơn: HasAns tăng, NoAns giảm |
+| 3 | Câu không có đáp án được xử lý thế nào khi huấn luyện và khi suy luận? | Nhãn trỏ về CLS; khi suy luận tính `null_odds = null_score − điểm span tốt nhất`, trả rỗng nếu `null_odds > τ` (`postprocess.apply_null_threshold`) |
+| 4 | τ chọn thế nào? Tăng τ thì sao? | Quét τ trên val để F1 lớn nhất, trên span **chưa áp ngưỡng** (xem #48). τ cao thì ít trả rỗng hơn: HasAns tăng, NoAns giảm |
 | 5 | Hậu xử lý n-best lọc những span nào? | end < start, span nằm ngoài ngữ cảnh (phần câu hỏi), span dài hơn `max_answer_tokens` |
 | 6 | EM khác F1 thế nào? Vì sao F1 tính theo âm tiết? Chuẩn hóa gồm những gì? | EM yêu cầu khớp hoàn toàn; F1 tính trên tập token. Âm tiết là đơn vị tự nhiên khi tách theo khoảng trắng. Chuẩn hóa: NFC, dấu thanh, lowercase, bỏ dấu câu |
 | 7 | Vì sao PhoBERT cần tách từ? Không tách thì sao? | PhoBERT được pretrain trên văn bản đã tách từ bằng RDRSegmenter; không tách thì input lệch với phân phối pretrain (E1.6) |
 | 8 | Tokenizer PhoBERT không có `offset_mapping`, em căn chỉnh thế nào? Đáp án nằm giữa một từ ghép thì sao? | Ánh xạ ký tự ↔ từ ↔ subword; mở rộng ra biên từ và đếm số ca lệch biên |
 | 9 | XLM-R và PhoBERT khác nhau ở đâu? | Đa ngữ (khoảng 100 ngôn ngữ, vocab khoảng 250k, tối đa 512 token) so với đơn ngữ tiếng Việt (vocab khoảng 64k, tối đa 256 token); dữ liệu pretrain khác nhau |
-| 10 | Base và large đánh đổi gì? Vì sao large dùng lr nhỏ hơn? | Large chính xác hơn nhưng chậm và tốn bộ nhớ; nhiều tham số thì dễ mất ổn định nên cần lr nhỏ |
+| 10 | Base và large đánh đổi gì? Vì sao large dùng lr nhỏ hơn? | Large thường chính xác hơn nhưng chậm và tốn bộ nhớ; nhiều tham số thì dễ mất ổn định nên cần lr nhỏ (nhóm dùng 1,5e-5). Không phải lúc nào cũng hơn: XLM-R-large > base, nhưng PhoBERT-large < base (xem #59) |
 | 11 | LoRA là gì? Vì sao khởi tạo B bằng 0? | W' = W + (α/r)·B·A với r ≪ d, chỉ huấn luyện A và B. B = 0 nên lúc đầu ΔW = 0 và mô hình giữ nguyên hành vi ban đầu |
 | 12 | QLoRA khác LoRA ở đâu? | Mô hình nền được lượng tử 4-bit NF4 (có double quantization), dùng paged optimizer; adapter vẫn ở fp16. Nhờ vậy chạy được trên T4 |
 | 13 | Vì sao khi SFT chỉ tính loss trên phần trả lời? | Để mô hình học cách trả lời, không học lại prompt; gradient tập trung vào phần cần học |
@@ -79,7 +79,7 @@ Mỗi sinh viên được hỏi khoảng 5–7 phút, gồm câu hỏi về ph�
 | 29 | `src/viqa/evaluation/qa_metrics.py` | Chuẩn hóa trước khi so khớp gồm những bước nào, theo thứ tự? | NFC → lowercase → xóa dấu câu, ký hiệu, ký tự ẩn → đưa dấu thanh vần oa/oe/uy về kiểu cũ ("hoà" → "hòa") → gộp khoảng trắng. Không bỏ dấu tiếng Việt |
 | 30 | `qa_metrics.py` | Vì sao đưa dấu thanh về kiểu **cũ**? | EDA: kiểu cũ chiếm khoảng 81% trong đoạn văn, 87% trong câu hỏi |
 | 31 | `qa_metrics.py` | Câu không đáp án được chấm thế nào? | Vàng là `[""]`; dự đoán rỗng → EM = F1 = 1, ngược lại 0. Báo HasAns và NoAns riêng |
-| 32 | `qa_metrics.py` | Thuật toán tìm ngưỡng null tốt nhất? | Bắt đầu: mọi câu trả rỗng (điểm = số câu NoAns). Sắp theo `null_odds` tăng dần, lần lượt "mở" từng câu: HasAns cộng điểm của nó, NoAns có dự đoán bị trừ 1; ghi τ tại kỷ lục. Trả rỗng khi `null_odds > τ`. Viết lại theo `evaluate-v2.0.py` của SQuAD |
+| 32 | `qa_metrics.py` | Thuật toán tìm ngưỡng null tốt nhất? | Bắt đầu: mọi câu trả rỗng (điểm = số câu NoAns, τ = null_odds nhỏ nhất − 1, xem #49). Sắp theo `null_odds` tăng dần, lần lượt "mở" từng câu: HasAns cộng điểm của nó, NoAns có dự đoán bị trừ 1; ghi τ = null_odds của câu vừa mở khi vượt kỷ lục. Trả rỗng khi `null_odds > τ`. O(n log n). Viết lại theo `evaluate-v2.0.py` của SQuAD |
 | 33 | `qa_metrics.py` | Vì sao "1.000" và "1000" được coi là bằng nhau? Có rủi ro gì? | Dấu câu bị xóa hẳn (như SQuAD). Rủi ro: "Hà-Nội" thành "hànội", khác "hà nội" |
 | 34 | `notebooks/eda/01_tv1_eda-viquad.ipynb` | Số liệu nào quyết định `max_length`/`doc_stride`? | XLM-R: 5,75% cặp vượt 384, 0,86% vượt 512 → 384/128 (khoảng 1,06 feature/câu). PhoBERT: 11,1% cặp vượt 256 → 256/128 (khoảng 1,14 feature/câu), bắt buộc cửa sổ trượt |
 | 35 | EDA | Vì sao PhoBERT ít token/âm tiết hơn XLM-R (0,92 so với 1,20) mà vẫn vượt giới hạn nhiều hơn? | Tách từ gộp âm tiết nên chuỗi ngắn hơn, nhưng giới hạn 256 thấp hơn nhiều so với 384 |
@@ -92,6 +92,72 @@ Mỗi sinh viên được hỏi khoảng 5–7 phút, gồm câu hỏi về ph�
 | 42 | `train.py` | GradScaler để làm gì? Vì sao phải `unscale_` trước khi clip? | fp16 dễ underflow gradient nhỏ → nhân loss với hệ số lớn rồi chia lại. Clip phải làm trên gradient thật, nên bỏ hệ số scale trước |
 | 43 | `train.py` | Vì sao không áp weight decay cho bias và LayerNorm? | Weight decay là regularization cho ma trận trọng số; kéo bias/hệ số LayerNorm về 0 không giúp tổng quát mà làm lệch chuẩn hóa (quy ước từ BERT) |
 | 44 | `train.py` | Smoke E1.0 để làm gì? Vì sao chỉ 20% train và τ = 0? | Kiểm tra pipeline chạy thông trên GPU, có số liệu sớm cho proposal. τ chưa tune (T2-TV1-02); file kết quả vẫn báo `best_f1` với τ tốt nhất để tham khảo |
+
+### 4.2 Câu hỏi về code TV1 tuần 2 và kết quả E1.1–E1.7
+
+Số liệu lấy từ `results/qa/E1.*.json`, [results/README.md](../results/README.md) và data card [data/README.md](../data/README.md). Nói rõ chỗ nào là **giả thuyết**.
+
+**Ngưỡng null τ**
+
+| # | File | Câu hỏi | Ý chính |
+|---|---|---|---|
+| 45 | `src/viqa/qa/postprocess.py` (`apply_null_threshold`) | `null_odds` là gì? Khi nào trả rỗng? | `null_odds = null_score − score(span tốt nhất)`, với null_score = min qua cửa sổ của start_logit[CLS] + end_logit[CLS] (#39). Trả `""` khi `null_odds > τ`. Câu không có span hợp lệ: `null_odds = NO_SPAN_ODDS = 1e9` (số hữu hạn thay cho inf để JSON hợp lệ) → luôn rỗng |
+| 46 | `src/viqa/qa/train.py` (`score_with_threshold`, `run_eval`) | τ tune ở đâu, áp cho test thế nào? Vì sao không tune trên test? | `run` tune τ trên val mỗi epoch (`best_f1_thresh`), lưu cạnh checkpoint. `run_eval` dự đoán val, **tune lại τ trên val**, rồi áp **nguyên** τ đó lên test. Tune trên test là dùng nhãn test để chọn tham số → số lạc quan, không còn là ước lượng khách quan cho dữ liệu mới. Test `test_run_eval_uses_val_threshold_on_test` |
+| 47 | `results/qa/E1.*.json` | Vì sao τ mỗi model một khác (E1.1: 0,27; E1.2: −0,31; E1.3: −1,28; E1.4: −1,47)? Chọn theo `best_exact_thresh` hay `best_f1_thresh`? | Logit không được hiệu chỉnh (calibrate): thang điểm CLS so với span tùy từng model, nên τ phải tune riêng cho từng checkpoint. Nhóm chọn theo **F1** (`best_f1_thresh`); hai ngưỡng có thể khác xa, vd. E1.1 val: τ tối ưu EM = −0,79, tối ưu F1 = 0,27 |
+| 48 | `postprocess.py` (`tune_null_threshold`) | Lỗi đã sửa: vì sao tune τ phải dùng span **chưa áp ngưỡng** (τ = +∞)? | `find_best_threshold` "mở" một câu HasAns thì cộng **điểm của dự đoán đưa vào**. Nếu đưa dự đoán đã áp τ = 0, các câu HasAns có `null_odds > 0` đã bị trả rỗng → mở ra được 0 điểm → thuật toán thấy nâng τ lên trên 0 là vô ích, τ bị kéo lệch. Sửa: áp τ = +∞ (luôn trả span tốt nhất) rồi mới quét. E1.1 val: τ cũ −0,025 (F1 64,27) → τ đúng 0,27 (F1 64,37). Test `test_tune_threshold_uses_unthresholded_spans` |
+| 49 | `src/viqa/evaluation/qa_metrics.py` (`find_best_threshold`) | Lỗi đã sửa: trạng thái "trả rỗng hết" trả τ = 0 sai khi nào? | Script SQuAD gốc khởi tạo τ = 0 cho trạng thái này. Nếu mọi `null_odds` âm thì τ = 0 vẫn "mở" mọi câu (vì `null_odds ≤ 0`) → điểm thực tế khác điểm hàm báo. Sửa: τ khởi tạo = null_odds nhỏ nhất − 1, chắc chắn làm mọi câu rỗng. Test `test_threshold_all_null_with_negative_odds` |
+
+**n-best**
+
+| # | File | Câu hỏi | Ý chính |
+|---|---|---|---|
+| 50 | `postprocess.py` (`collect_nbest`, `_feature_spans`) | n-best được gộp qua các cửa sổ thế nào? Vì sao khử trùng theo vị trí **ký tự**? | Mỗi cửa sổ: top-`n_best` start × top-`n_best` end (mặc định 20), lọc (#40), điểm = start_logit + end_logit. Gộp mọi cửa sổ vào dict `(start_char, end_char) → điểm cao nhất`, sắp giảm dần, giữ `n_best`. Hai cửa sổ chồng lấn cho cùng span nhưng chỉ số token khác nhau, chỉ offset ký tự là chung. Test `test_nbest_dedupes_same_span_across_windows` |
+| 51 | `postprocess.py` | Vì sao tách `collect_nbest` (bước 1–3) khỏi `apply_null_threshold` (bước 4)? | Chạy model **một lần**: tune τ chỉ cần áp lại ngưỡng lên n-best đã có, không dự đoán lại. n-best còn được ghi ra `nbest_{split}.jsonl` để phân tích lỗi; `predictor` cũng gọi `collect_nbest` rồi tự áp τ |
+
+**PhoBERT: tách từ và căn chỉnh**
+
+| # | File | Câu hỏi | Ý chính |
+|---|---|---|---|
+| 52 | `src/viqa/qa/phobert_align.py` | Tóm tắt chuỗi căn chỉnh ký tự ↔ từ ↔ subword | Tokenizer PhoBERT là loại chậm, không có `offset_mapping`. `segment_words` (RDRSegmenter + tách dấu câu) → `align_words` (một con trỏ trái→phải, âm tiết đầu tìm trong 50 ký tự, các âm tiết sau chỉ cách nhau bởi khoảng trắng; không khớp → `None`) → `_PhobertEncoder.pieces` tokenize **từng từ** (BPE của PhoBERT xử lý mỗi từ độc lập), mọi subword mang offset của từ → dùng lại `make_windows`/`train_columns`/`eval_columns` của XLM-R |
+| 53 | `phobert_align.py` (`alignment_report`) | Subword mang offset của cả từ thì hệ quả gì? Lệch biên ảnh hưởng EM ra sao? | Span dự đoán luôn trọn từ. Đáp án có biên giữa từ ghép (vd. `vào_khoảng`) bị mở rộng ra biên từ → PhoBERT **không thể** đạt EM nguyên văn câu đó (F1 vẫn được một phần). Đo trên 1.000 câu train (669 có đáp án): 98,95% (662/669) khôi phục đúng nguyên văn, 0 mất, 7 lệch biên (5 do từ ghép, 2 do nhãn gốc bị cắt cụt), 2/137.995 từ không căn được |
+| 54 | `phobert_align.py` (`_tone_normalized`) | RDRSegmenter đổi "Cộng hòa" thành "Cộng_hoà", em xử lý thế nào? Vì sao offset vẫn đúng? | Thống nhất vị trí dấu thanh cho **cả** văn bản lẫn từ rồi mới so khớp. Chỉ thay một âm tiết khi bản chuẩn hóa **cùng số ký tự NFC** ("hoà"/"hòa" đều 3 ký tự, chỉ dời dấu), nên vị trí trên chuỗi chuẩn hóa trùng chuỗi gốc; đáp án luôn cắt từ văn bản gốc. Không xử lý: 798 từ không căn được, 9 đáp án mất, còn 96,86%. Test `test_align_words_tolerates_tone_position_change` |
+| 55 | `phobert_align.py` (`segment_words`, `_split_glued_punct`) | Vì sao tách dấu câu dính chữ? Vì sao trừ dấu giữa hai chữ số? | RDRSegmenter để nguyên "Ý.", "dặm.Mỗi", "yếu-bị" → đáp án "30 dặm" chỉ trả được "30 dặm.Mỗi". Tách dấu câu thành token riêng, nhưng giữ "8.435.700", "9,5" để không phá số. `_` không coi là dấu câu. Cả hai xử lý (#54, #55) cùng đưa tỉ lệ lên 98,95% |
+| 56 | `phobert_align.py` (`syllable_segmenter`) | Ablation E1.6 (không tách từ) vì sao dùng `syllable_segmenter` mà không cắt theo khoảng trắng? | Cắt khoảng trắng thì "944." là một từ → đáp án "944" thành "944." (trên `data/samples` chỉ khoảng 62% đáp án khôi phục đúng, so với ≥ 99% của `syllable_segmenter`, test `test_syllable_segmenter_splits_punctuation_only`). Khi đó E1.6 đo lẫn ảnh hưởng của dấu câu, không chỉ của việc ghép âm tiết thành từ — biến số phải duy nhất |
+| 57 | `postprocess.py`, `phobert_align.py` | Dấu `_` của văn bản tách từ có làm sai EM/F1 không? | Không. Hậu xử lý cắt `context[start_char:end_char]` trên văn bản **gốc** theo offset, nên câu trả lời không có `_`; metric giống hệt XLM-R |
+
+**Kết quả**
+
+| # | File | Câu hỏi | Ý chính |
+|---|---|---|---|
+| 58 | `results/qa/E1.1–E1.4.json` | So sánh bốn model trên test? | F1/EM test: XLM-R-base 62,59/53,46; PhoBERT-base-v2 70,88/60,88 (**+8,3 F1** so với XLM-R-base); XLM-R-large **72,07**/62,51 (tốt nhất, NoAns 71,49 cao nhất, nhưng train 89,5 phút so với 21,5 của PhoBERT-base); PhoBERT-large 69,36/59,02. PhoBERT-base thắng XLM-R-base dù chỉ có 256 token và bị lệch biên: (giả thuyết) pretrain đơn ngữ tiếng Việt theo đơn vị từ, vocab không phải chia cho khoảng 100 ngôn ngữ |
+| 59 | `E1.2.json`, `E1.4.json` | Vì sao PhoBERT-large **kém** PhoBERT-base (−1,5 F1)? | **Giả thuyết**, chưa kiểm chứng: (1) ít bước cập nhật hơn khoảng 3 lần: base batch 16 × 3 epoch, large batch hiệu dụng 32 (4 × 8) × 2 epoch; val F1 của large vẫn tăng ở epoch 2 → chưa hội tụ, lr cũng nhỏ hơn (1,5e-5 so với 3e-5). (2) Khác dữ liệu pretrain: base là `phobert-base-v2`, large là `phobert-large` (bản đầu). (3) Mỗi cấu hình 1 seed, chênh 1,5 F1 có thể một phần là nhiễu. Kiểm chứng: chạy large với cùng số bước, hoặc bootstrap CI |
+| 60 | `results/qa/E1.7.json`, `src/viqa/qa/sweep.py` | Sweep lr cho kết quả gì? Vì sao lr 5e-5 có HasAns cao mà NoAns thấp? | Val, XLM-R-base, 1 epoch: 2e-5 → F1 53,35; **3e-5 → 55,10** (chọn, khớp lr của E1.1/E1.2); 5e-5 → 54,87 (HasAns F1 68,80 cao nhất, NoAns 26,49 thấp nhất, τ = 0,74). **Giả thuyết**: lr cao học nhanh logit span (2/3 dữ liệu là HasAns) hơn logit CLS, nên null_odds nhìn chung thấp; τ được chọn để tối đa F1 **tổng** nên chấp nhận "luôn trả lời" vì phần HasAns được nhiều hơn phần NoAns mất. Vì vậy so sánh theo F1 tổng, không theo HasAns. `merge_sweep` báo lỗi nếu có file không phải split val |
+| 61 | `E1.7.json`, `E1.1.json` | Cùng lr 3e-5 mà val F1 của E1.7 (55,10) thấp hơn E1.1 (64,37)? | E1.7 chỉ 1 epoch (để sweep rẻ, khoảng 11,5 phút/lần), E1.1 3 epoch; lịch warmup/decay cũng tính theo tổng số bước nên khác nhau. Sweep chỉ dùng để **xếp hạng** lr, không so trực tiếp với E1.1 |
+| 62 | `data/README.md`, `E1.0.json` | Baseline "luôn trả rỗng" được bao nhiêu? Vì sao phải báo? | EM = F1 = tỉ lệ NoAns: **30,44** trên test, 32,91 trên val. Smoke E1.0 (F1 val 35,61; HasAns F1 chỉ 11,10, NoAns 85,59) chỉ nhỉnh hơn baseline → chứng tỏ cần so với baseline mới biết mô hình học được gì |
+
+**Kỹ thuật huấn luyện** (bổ sung #41–43)
+
+| # | File | Câu hỏi | Ý chính |
+|---|---|---|---|
+| 63 | `train.py` (`train_one_epoch`, `run`) | Vì sao chia loss cho `grad_accum`? Batch hiệu dụng và số bước scheduler tính thế nào? | `backward` cộng dồn gradient; chia `grad_accum` để tổng bằng gradient **trung bình** của batch lớn (lr giữ nguyên nghĩa). Batch hiệu dụng = `batch_size × grad_accum`: base 16 × 1, large 4 × 8 = 32 (batch 4 vì bộ nhớ T4 16 GB). `total_steps = ceil(len(loader)/grad_accum) × epochs` tính theo bước **optimizer**. Nhóm batch cuối epoch có thể thiếu nhưng vẫn chia `grad_accum` → gradient nhỏ hơn một chút, không đáng kể |
+| 64 | `train.py` (`gradient_checkpointing_enable`) | Gradient checkpointing đổi gì lấy gì? | Không lưu activation trung gian của các lớp encoder, khi backward thì forward lại để tính → tiết kiệm bộ nhớ activation, đổi lại chậm hơn (thêm một lần forward). Chỉ bật cho bản large (E1.3, E1.4) |
+| 65 | `train.py` (`get_linear_schedule_with_warmup`) | Lịch lr gồm gì? Vì sao cần warmup? | lr tăng tuyến tính từ 0 lên lr đỉnh trong `warmup_ratio` = 10% tổng số bước, rồi giảm tuyến tính về 0. Đầu huấn luyện span head còn ngẫu nhiên và thống kê moment của AdamW chưa ổn định → gradient lớn dễ phá trọng số pretrained |
+| 66 | `model.py`, `train.py` | T4 không có bf16 nên dùng fp16. Những chỗ nào trong code phòng tràn số fp16? | (1) `MASK_VALUE = −1e4` thay vì −1e9/−inf (#38); (2) `span_loss` ép logit sang float32 trước cross-entropy; (3) `GradScaler` chống underflow gradient, `unscale_` trước clip (#42). fp16 chỉ bật khi có CUDA; trên CPU (test) chạy fp32 |
+
+**Predictor**
+
+| # | File | Câu hỏi | Ý chính |
+|---|---|---|---|
+| 67 | `src/viqa/qa/predictor.py` (`from_pretrained`) | τ của predictor lấy từ đâu? | Theo thứ tự: tham số `null_threshold` → `null_threshold.json` cạnh checkpoint (`train.run` ghi khi lưu `checkpoint-best`) → 0 kèm cảnh báo. Checkpoint E1.1 trên HF chưa có file τ đúng → dùng `load_null_threshold_from_results("results/qa/E1.1.json")` (τ = 0,27). Loại model nhận theo `tokenizer.is_fast` (nhanh → XLM-R) |
+| 68 | `predictor.py` (`predict_over_passages`) | Chọn câu trả lời qua nhiều đoạn thế nào? Hạn chế? | Đọc từng đoạn, bỏ đoạn bị coi là null (`null_odds > τ`), lấy span có `score` cao nhất, trả kèm `pid`; mọi đoạn null → từ chối. Hạn chế: `score` là **logit thô**, không hiệu chỉnh giữa các đoạn (mỗi đoạn chuẩn hóa softmax riêng khi train), và quyết định null làm độc lập từng đoạn. Hướng cải tiến: chuẩn hóa chung qua các đoạn, kết hợp điểm retriever, hoặc reranker |
+
+**Câu hỏi "bẫy"**
+
+| # | File | Câu hỏi | Ý chính |
+|---|---|---|---|
+| 69 | `src/viqa/data/viquad.py` | Nếu tách val ngẫu nhiên theo câu hỏi (không theo title) thì sao? | Cùng đoạn văn có câu hỏi ở cả train và val → mô hình đã thấy ngữ cảnh, val F1 lạc quan, chọn τ/epoch/lr theo val bị sai. Val của nhóm: 14 bài, 513 đoạn, 3.522 câu, không chung title với train |
+| 70 | `qa_metrics.py` (`evaluate`) | Vì sao luôn báo HasAns và NoAns riêng? | Số tổng che mất đánh đổi do τ: E1.0 có NoAns 85,59 nhưng HasAns F1 chỉ 11,10; E1.7 lr 5e-5 có HasAns cao nhất nhưng NoAns thấp nhất. Model "luôn trả rỗng" vẫn được 30,44 F1 test |
+| 71 | `train.py` | Val vừa dùng chọn epoch, vừa tune τ. Có sao không? | Có thiên lệch nhẹ: số val lạc quan hơn thực tế (vd. E1.3 val F1 74,59, test 72,07). Vì vậy chỉ báo cáo số **test**, và test không dùng để chọn bất cứ thứ gì |
 
 ## 5. TV2: Retrieval và hạ tầng
 
