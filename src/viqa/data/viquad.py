@@ -103,7 +103,8 @@ def _clean_spans(
     raw_answers = raw_answers or {}
     texts = raw_answers.get("text") or []
     starts = raw_answers.get("answer_start") or []
-    for raw_text, raw_start in zip(texts, starts):
+    # strict=False: giữ hành vi cũ nếu dữ liệu gốc có số text và answer_start lệch nhau.
+    for raw_text, raw_start in zip(texts, starts, strict=False):
         report["num_spans"] += 1
         text = _normalize_unicode(raw_text)
         mapped = len(_normalize_unicode(raw_context[: max(int(raw_start), 0)]))

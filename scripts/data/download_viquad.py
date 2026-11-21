@@ -4,9 +4,9 @@ Task: T1-TV1-01 (TV1). Bản tối thiểu: chưa đọc --config vì viqa.commo
 chưa có. Khi có config thì chuyển các tham số dưới đây sang khóa `data.viquad.*`.
 
 Kết quả:
-    data/raw/viquad2/data/{train,validation,test}-00000-of-00001.parquet   (file gốc từ HF)
-    data/raw/viquad2/{train,validation,test}.jsonl                         (cùng nội dung, dễ đọc)
-    data/raw/viquad2/SOURCE.txt                                            (nguồn, revision, checksum)
+    data/raw/viquad2/data/{train,validation,test}-00000-of-00001.parquet (file gốc từ HF)
+    data/raw/viquad2/{train,validation,test}.jsonl                       (cùng nội dung, dễ đọc)
+    data/raw/viquad2/SOURCE.txt                                          (nguồn, revision, checksum)
 
 Cách chạy:
     python scripts/data/download_viquad.py
@@ -62,7 +62,7 @@ def _spans(row: dict, field: str) -> list[tuple[str, int]]:
     (không công bố nhãn) có cả `answers = None`. Coi None như danh sách rỗng.
     """
     ans = row.get(field) or {}
-    return list(zip(ans.get("text") or [], ans.get("answer_start") or []))
+    return list(zip(ans.get("text") or [], ans.get("answer_start") or [], strict=False))
 
 
 def split_stats(rows: list[dict]) -> dict:
