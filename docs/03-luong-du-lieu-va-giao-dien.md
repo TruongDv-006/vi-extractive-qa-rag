@@ -245,7 +245,7 @@ Bảng dưới mô tả **hợp đồng** của từng module: tên, đầu vào
 | Thành phần | Vào | Ra | Ghi chú |
 |---|---|---|---|
 | `QAPredictor.from_pretrained(path_or_hub_id, cfg)` | Checkpoint | QAPredictor | Tự nhận biết XLM-R hay PhoBERT |
-| `QAPredictor.predict(question, context)` | str, str | Answer: `{text, score, start_char, end_char, is_null, null_score}` | |
+| `QAPredictor.predict(question, context)` | str, str | Answer: `{text, score, start_char, end_char, is_null, null_score, null_odds, candidates}` | `null_odds`, `candidates` (n-best) thêm ở T2 để phân tích lỗi; chỉ thêm trường, không đổi trường cũ |
 | `QAPredictor.predict_batch(pairs)` | list[(q, c)] | list[Answer] | |
 | `QAPredictor.predict_over_passages(question, passages)` | str, list passage | Answer kèm `pid` | Lấy span có điểm cao nhất trên mọi đoạn; nếu tất cả đều null thì trả rỗng |
 
