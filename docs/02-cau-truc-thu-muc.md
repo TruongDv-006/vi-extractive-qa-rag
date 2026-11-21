@@ -58,7 +58,7 @@ viqa-rag/
 │   ├── common/                        [có]   __init__, config, io, paths, seed, tracking, timing (.py)        T1·TV2
 │   ├── text/                          [có]   __init__, normalize, segment, tokenize (.py) + resources/stopwords_vi.txt  T1·TV2
 │   ├── data/                          [có]   __init__, viquad (TV1), corpus, quyche, chunking (TV2)           T1–T2
-│   ├── qa/                            [có]   __init__, preprocess, phobert_align, model, train, postprocess, predictor  T1–T2·TV1
+│   ├── qa/                            [có]   __init__, preprocess, phobert_align, model, train, postprocess, predictor, sweep  T1–T2·TV1
 │   ├── retrieval/                     [có]   __init__, base, bm25, dense, hybrid, rerank, factory             T1–T3·TV2
 │   ├── generation/                    [có]   __init__, llm, prompts, postprocess                              T1–T2·TV3
 │   ├── rag/                           [có]   __init__, pipeline (TV3), reader_pipeline (TV1)                  T2
@@ -69,7 +69,7 @@ viqa-rag/
 ├── scripts/                           [có]   CLI mỏng
 │   ├── README.md                      [có]
 │   ├── data/                          [có]   download_viquad, prepare_viquad (TV1), build_corpus, prepare_quyche (TV2)
-│   ├── qa/                            [có]   train_qa, eval_qa, predict_qa                                    TV1
+│   ├── qa/                            [có]   train_qa, eval_qa, predict_qa, merge_sweep                       TV1
 │   ├── retrieval/                     [có]   build_index, search, eval_retrieval                              TV2
 │   ├── rag/                           [có]   run_rag, eval_rag, sample_for_annotation                         TV3
 │   ├── lora/                          [có]   build_sft_data, train_lora                                       TV1
@@ -185,6 +185,7 @@ YAML cho từng thí nghiệm. Mỗi file có `exp_id` và kế thừa `base.yam
 | `test_viquad.py`, `test_samples.py`, `test_corpus.py` | Không trùng title giữa train và val, `answer_start` hợp lệ, `pid` duy nhất, qrels khớp kho | TV1, TV2 |
 | `test_qa_preprocess.py`, `test_phobert_align.py`, `test_qa_postprocess.py` | Nhãn span, round-trip ký tự ↔ token, n-best, ngưỡng null | TV1 |
 | `test_qa_predictor.py` | API suy luận `QAPredictor` (τ, nhiều đoạn, XLM-R và PhoBERT) | TV1 |
+| `test_qa_sweep.py` | Gộp kết quả sweep: sắp theo tham số, chọn tốt nhất theo F1 val, từ chối split test | TV1 |
 | `test_qa_configs.py` | Mọi `configs/qa/*.yaml` đọc được và nhất quán (giới hạn 256 của PhoBERT, `doc_stride`, τ = auto, fp16); gradient checkpointing chạy được với `SpanQAModel` | TV1 |
 | `test_qa_model.py` | Shape đầu ra, mask padding, loss giảm trên batch nhỏ, khớp với `AutoModelForQuestionAnswering` (encoder tí hon, CPU) | TV1 |
 | `test_qa_train.py` | Chạy `train.run` và `train.run_eval` end-to-end trên `data/samples` với encoder tí hon (XLM-R và PhoBERT), ghi đúng file kết quả | TV1 |
