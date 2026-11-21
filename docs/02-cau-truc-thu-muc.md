@@ -184,8 +184,9 @@ YAML cho từng thí nghiệm. Mỗi file có `exp_id` và kế thừa `base.yam
 | `test_normalize.py`, `test_segment.py` | NFC/NFD, dấu thanh, idempotent, định dạng `_` | TV2 |
 | `test_viquad.py`, `test_samples.py`, `test_corpus.py` | Không trùng title giữa train và val, `answer_start` hợp lệ, `pid` duy nhất, qrels khớp kho | TV1, TV2 |
 | `test_qa_preprocess.py`, `test_phobert_align.py`, `test_qa_postprocess.py` | Nhãn span, round-trip ký tự ↔ token, n-best, ngưỡng null | TV1 |
+| `test_qa_predictor.py` | API suy luận `QAPredictor` (τ, nhiều đoạn, XLM-R và PhoBERT) | TV1 |
 | `test_qa_model.py` | Shape đầu ra, mask padding, loss giảm trên batch nhỏ, khớp với `AutoModelForQuestionAnswering` (encoder tí hon, CPU) | TV1 |
-| `test_qa_train.py` | Chạy `train.run` end-to-end trên `data/samples` với encoder tí hon, ghi đúng file kết quả | TV1 |
+| `test_qa_train.py` | Chạy `train.run` và `train.run_eval` end-to-end trên `data/samples` với encoder tí hon (XLM-R và PhoBERT), ghi đúng file kết quả | TV1 |
 | `test_qa_metrics.py` | EM/F1 trên ví dụ tiếng Việt, câu không có đáp án | TV1 |
 | `test_bm25.py`, `test_hybrid.py`, `test_dense.py`, `test_retrieval_metrics.py` | Điểm BM25 tính tay, RRF/weighted trên ví dụ đồ chơi, dense với encoder giả, Recall/MRR/nDCG | TV2 |
 | `test_chunking.py` | Regex Chương/Điều/Khoản, độ dài chunk, tiêu đề được gắn vào chunk | TV2 |

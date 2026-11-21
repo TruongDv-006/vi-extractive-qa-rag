@@ -70,15 +70,16 @@ flowchart LR
 
 Tokenizer của PhoBERT là loại **chậm, không có `offset_mapping`**, và input phải **đã tách từ**. Thuật toán:
 
-1. Tách từ ngữ cảnh và câu hỏi bằng RDRSegmenter (`text.segment(..., "vncorenlp")`), ví dụ `"Hà_Nội là thủ_đô ..."`.
-2. **Ánh xạ từ ↔ ký tự:** đi song song trên chuỗi gốc (NFC) và danh sách từ. Mỗi từ (bỏ `_`) được khớp lần lượt với các âm tiết trong chuỗi gốc, bỏ qua khoảng trắng, để có `(start_char, end_char)` cho từng từ.
+1. Tách từ ngữ cảnh và câu hỏi bằng RDRSegmenter, ví dụ `"Hà_Nội là thủ_đô ..."`. Hàm tách từ được **truyền vào** (`segment_fn`): `load_rdrsegmenter(dir)` (py_vncorenlp, cần Java; tạm đặt ở đây vì `viqa.text.segment` của TV2 chưa hỗ trợ vncorenlp) hoặc `syllable_segmenter` (không ghép từ, cho ablation E1.6 và test). Chọn qua `preprocess.segmenter` trong config. Sau đó `segment_words` tách thêm dấu câu mà RDRSegmenter để dính vào chữ (`Ý.`, `dặm.Mỗi`, `yếu-bị`), trừ dấu nằm giữa hai chữ số (`8.435.700`).
+2. **Ánh xạ từ ↔ ký tự (`align_words`):** đi một lượt trên chuỗi gốc (NFC) với một con trỏ. Mỗi từ (bỏ `_`) được khớp lần lượt với các âm tiết, chỉ cho phép khoảng trắng giữa các âm tiết của một từ, để có `(start_char, end_char)` cho từng từ. So khớp sau khi **thống nhất vị trí dấu thanh** vì RDRSegmenter đổi `Cộng hòa` thành `Cộng_hoà`; phép này giữ nguyên độ dài nên offset vẫn đúng trên chuỗi gốc. Từ không khớp được thì nhận `None` (không bao giờ được chọn làm đáp án).
 3. **Đáp án sang từ:** từ đầu tiên là từ có `end_char > answer_start`; từ cuối cùng là từ có `start_char < answer_end`. Nếu biên đáp án rơi **giữa một từ ghép** thì mở rộng ra biên từ và **đếm** ca "lệch biên" (đưa vào data card và Limitations).
-4. **Từ sang subword:** tokenize từng từ bằng BPE của PhoBERT (subword nối tiếp có `@@`), giữ mảng `word_ids` cho mỗi subword.
-5. Ghép theo định dạng cặp kiểu RoBERTa (`<s> câu hỏi </s></s> ngữ cảnh </s>`) (transformers 5 đã bỏ `build_inputs_with_special_tokens`, dùng lại hàm ghép của 5.1). Chia **cửa sổ trượt** trên subword của ngữ cảnh để tổng độ dài ≤ **256**, chồng lấn `doc_stride`. Gán nhãn như 5.1.
+4. **Từ sang subword:** tokenize từng từ bằng BPE của PhoBERT (subword nối tiếp có `@@`, có cache theo từ). Mỗi subword mang **offset của từ chứa nó**, nên phần còn lại dùng y nguyên code của XLM-R.
+5. Ghép theo định dạng cặp kiểu RoBERTa (`<s> câu hỏi </s></s> ngữ cảnh </s>`) và chia **cửa sổ trượt** bằng `preprocess.make_windows` (dùng chung với 5.1) để tổng độ dài ≤ **256**, chồng lấn `doc_stride`. Gán nhãn bằng `preprocess.train_columns` (dùng chung với 5.1).
 6. **Suy luận (chiều ngược):** span subword → span từ → `(start_char của từ đầu, end_char của từ cuối)` → cắt văn bản từ ngữ cảnh gốc. Nhờ vậy EM/F1 luôn tính trên văn bản gốc chưa tách từ.
 
-- **Vào:** bản ghi 3.1. **Ra:** feature có cùng định dạng như 5.1, cộng thêm bảng ánh xạ ký tự để hậu xử lý.
-- **Hiệu năng:** tokenize từ là việc chậm, nên cache kết quả tách từ và tokenize của kho vào `data/interim/`.
+- **Vào:** bản ghi 3.1. **Ra:** feature có **cùng định dạng** như 5.1 (`offset_mapping` là offset ký tự của từ), nên `postprocess` không cần biết model là gì. `train.make_featurizers(cfg, tokenizer)` chọn 5.1 hay 5.2 theo `model.type`.
+- **Hiệu năng:** cache trong bộ nhớ theo ngữ cảnh (nhiều câu hỏi dùng chung một đoạn) và theo từ; tách từ 1.000 câu train mất khoảng 8 giây trên CPU. Chưa cache ra `data/interim/` vì một lần chạy Kaggle chỉ tách từ một lần.
+- **Chất lượng căn chỉnh** (RDRSegmenter thật, 1.000 câu train): 98,95% đáp án khôi phục đúng nguyên văn, 0 đáp án bị mất. Chi tiết trong data card ([data/README.md](../../data/README.md)). Đo lại bằng `alignment_report(records, segment_fn)`.
 
 ### 5.3 `model.py`
 
@@ -108,8 +109,8 @@ Tokenizer của PhoBERT là loại **chậm, không có `offset_mapping`**, và 
 
 | Thành phần | Mô tả |
 |---|---|
-| `QAPredictor.from_pretrained(path_or_hub_id, cfg)` | Nạp tokenizer, model, τ và loại model (XLM-R hay PhoBERT, tự tách từ nếu là PhoBERT) |
-| `predict(question, context)` | Trả `{text, score, start_char, end_char, is_null, null_score}` |
+| `QAPredictor.from_pretrained(path_or_hub_id, cfg=None, null_threshold=None, model_type=None, segment_fn=None)` | Nạp tokenizer, model, τ và loại model. Loại model tự nhận biết: tokenizer nhanh là XLM-R, ngược lại là PhoBERT (tự tách từ). τ lấy theo thứ tự: tham số → `null_threshold.json` cạnh checkpoint → 0 kèm cảnh báo. Checkpoint E1.1 trên HF chưa có file τ, nên dùng `load_null_threshold_from_results("results/qa/E1.1.json")` |
+| `predict(question, context)` | Trả `{text, score, start_char, end_char, is_null, null_score, null_odds, candidates}` |
 | `predict_batch(pairs)` | Chạy theo lô để nhanh hơn |
 | `predict_over_passages(question, passages)` | Chạy trên từng đoạn rồi lấy span có điểm cao nhất trên mọi đoạn và trả kèm `pid`. Nếu mọi đoạn đều null thì trả rỗng (từ chối). Dùng cho `rag/reader_pipeline.py` và demo |
 
@@ -155,7 +156,8 @@ python scripts/qa/predict_qa.py --checkpoint outputs/qa/E1.1 --question "..." --
 | Test | Nội dung |
 |---|---|
 | `test_qa_preprocess.py` | Đáp án nằm trong cửa sổ thì nhãn đúng token; câu không có đáp án và cửa sổ không chứa trọn đáp án thì nhãn CLS; số feature hợp lý khi đoạn dài |
-| `test_phobert_align.py` | Round-trip ký tự → từ → subword → ký tự khôi phục đúng đáp án trên `data/samples`; ca lệch biên được đếm; ký tự đặc biệt và dấu câu sát chữ |
+| `test_phobert_align.py` | Round-trip ký tự → từ → subword → ký tự khôi phục đúng đáp án trên `data/samples` (bộ tách từ giả, không cần Java); ca lệch biên được đếm; dấu thanh bị đổi vị trí; dấu câu dính chữ; giới hạn 256 token |
+| `test_qa_predictor.py` | Nhận biết loại model, đọc τ, τ điều khiển quyết định null, `predict_batch` khớp `predict`, `predict_over_passages` chọn đoạn điểm cao nhất hoặc từ chối; PhoBERT không cần Java |
 | `test_qa_postprocess.py` | Logit đồ chơi cho ra span mong đợi; lọc `end < start` và span quá dài; τ lớn hoặc nhỏ thì kết quả rỗng/không rỗng đúng như kỳ vọng |
 | `test_qa_model.py` (slow) | Shape đầu ra; loss giảm sau vài bước trên một batch nhỏ; loss khớp với `AutoModelForQuestionAnswering` khi dùng cùng trọng số head |
 
