@@ -21,7 +21,8 @@ File này là hướng dẫn chung cho **Claude Code và cả nhóm** khi làm v
   - Đã có: n-best và tune τ trên val (`eval_qa.py`), căn chỉnh PhoBERT (`phobert_align`, 98,95% đáp án khôi phục đúng), `QAPredictor`, `ReaderPipeline` (E3.8), code tạo dữ liệu SFT (`lora/data.py`).
   - Notebook `notebooks/colab/run_qa.ipynb` chạy nhiều thí nghiệm song song trên 2 GPU T4.
   - Phụ thuộc nhánh `origin/tv2/bm25-inverted-index` (retrieval, prompts, RAG pipeline): cần merge vào nhánh TV1 trước khi chạy E3.8 và tạo dữ liệu SFT; đã kiểm tra là không xung đột.
-  - Còn mở: chạy E3.8 (chờ index hybrid), câu hỏi quy chế của TV1 (chờ file quy chế), chốt `max_seq_len`/`few_shot` của SFT với TV3.
+  - E3.8 (hybrid RRF + reader E1.3) xong trên test1000: F1 63,72, trích nguồn đúng 71,84%, 133 ms/câu.
+  - Còn mở: câu hỏi quy chế của TV1 (chờ file quy chế), chốt `max_seq_len`/`few_shot` của SFT với TV3.
 
 ## 2. Thành viên và phân công
 
