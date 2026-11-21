@@ -1,7 +1,8 @@
 """Huấn luyện và đánh giá Extractive QA (XLM-R) bằng vòng lặp PyTorch tự viết.
 
-Task: T1-TV1-07 (bản tối thiểu cho smoke E1.0; T2-TV1-01 mở rộng cho E1.1).
-Đặc tả: docs/modules/03-extractive-qa.md §5.4.
+Task: T1-TV1-07 (bản tối thiểu cho smoke E1.0; T2-TV1-01 mở rộng cho E1.1),
+T2-TV1-02 (n-best, tune ngưỡng null τ trên val, `run_eval` cho test).
+Đặc tả: docs/modules/03-extractive-qa.md §5.4, §5.5, §5.7.
 
 Vì sao tự viết vòng lặp thay vì HF `Trainer`?
     Smoke chỉ cần các bước cơ bản, và vòng lặp tự viết dễ giải thích khi vấn đáp: forward →
@@ -10,7 +11,12 @@ Vì sao tự viết vòng lặp thay vì HF `Trainer`?
 
 Luồng `run(cfg)`:
     đọc split → (lấy `train_fraction` câu hỏi) → tiền xử lý → mỗi epoch: train → dự đoán val
-    → hậu xử lý → EM/F1 → giữ checkpoint F1 tốt nhất → ghi dự đoán và file kết quả.
+    → n-best → tune τ trên val (nếu `auto`) → EM/F1 → giữ checkpoint F1 tốt nhất (kèm τ)
+    → ghi dự đoán và file kết quả.
+
+Luồng `run_eval(cfg, split="test")`:
+    nạp checkpoint → dự đoán val, tune lại τ → dự đoán test, áp NGUYÊN τ đó → EM/F1 test
+    → cập nhật `results/qa/<exp_id>.json`. Không tune gì trên test.
 
 Các helper `_read_jsonl`, `_set_seed` là bản tạm, sẽ đổi sang `viqa.common` (TV2) khi có.
 """
@@ -33,10 +39,16 @@ from transformers import AutoTokenizer, get_linear_schedule_with_warmup
 
 from viqa.evaluation.qa_metrics import evaluate
 from viqa.qa.model import SpanQAModel
-from viqa.qa.postprocess import postprocess_predictions
+from viqa.qa.postprocess import (
+    apply_null_threshold,
+    collect_nbest,
+    nbest_records,
+    tune_null_threshold,
+)
 from viqa.qa.preprocess import prepare_eval_features, prepare_train_features
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+THRESHOLD_FILE = "null_threshold.json"  # τ đã tune trên val, lưu cạnh checkpoint
 
 
 # ---------------------------------------------------------------- tiện ích tạm (TODO: common)
@@ -171,6 +183,40 @@ def predict_logits(
     return np.concatenate(starts), np.concatenate(ends)
 
 
+def predict_nbest(
+    model: SpanQAModel,
+    records: list[dict],
+    features: dict[str, list],
+    cfg: dict[str, Any],
+    device: torch.device,
+    use_fp16: bool,
+) -> dict[str, dict[str, Any]]:
+    """Chạy model trên feature của `records` rồi gom n-best (chưa áp ngưỡng τ)."""
+    post = cfg.get("postprocess", {})
+    s_log, e_log = predict_logits(model, features, int(cfg["train"].get("eval_batch_size", 64)),
+                                  device, use_fp16)
+    return collect_nbest(records, features, s_log, e_log, n_best=int(post.get("n_best", 20)),
+                         max_answer_tokens=int(post.get("max_answer_tokens", 30)))
+
+
+def score_with_threshold(
+    nbest: dict[str, dict[str, Any]], records: list[dict], null_threshold: Any
+) -> tuple[float, dict[str, str], dict[str, float], dict[str, Any]]:
+    """Chọn τ, áp τ và chấm điểm trên `records`. CHỈ gọi với val khi `null_threshold="auto"`.
+
+    `null_threshold` là `"auto"`/None (tune τ cho F1 lớn nhất trên chính `records`) hoặc một số
+    cố định. Trả `(tau, predictions, null_odds, metrics)`; `metrics` gồm EM/F1 ở τ đã chọn
+    cùng `best_*` (điểm tốt nhất có thể và τ tương ứng) để đối chiếu.
+    """
+    best = tune_null_threshold(nbest, records)
+    if null_threshold in (None, "auto"):
+        tau = float(best["best_f1_thresh"])
+    else:
+        tau = float(null_threshold)
+    preds, null_odds = apply_null_threshold(nbest, tau)
+    return tau, preds, null_odds, {**evaluate(preds, records), **best}
+
+
 # ---------------------------------------------------------------- điều phối
 def run(cfg: dict[str, Any]) -> dict[str, Any]:
     """Huấn luyện + đánh giá trên val theo config; ghi outputs/ và results/. Trả dict kết quả."""
@@ -179,7 +225,7 @@ def run(cfg: dict[str, Any]) -> dict[str, Any]:
     _set_seed(seed)
     dcfg, pcfg, tcfg = cfg["data"], cfg["preprocess"], cfg["train"]
     post = cfg.get("postprocess", {})
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = _device()
     use_fp16 = bool(tcfg.get("fp16", True)) and device.type == "cuda"  # fp16 chỉ trên GPU
     out_dir = _resolve(cfg["output_dir"])
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -191,13 +237,8 @@ def run(cfg: dict[str, Any]) -> dict[str, Any]:
     if dcfg.get("val_limit"):  # chỉ dùng khi chạy thử nhanh / test
         val_recs = val_recs[: int(dcfg["val_limit"])]
     tokenizer = AutoTokenizer.from_pretrained(cfg["model"].get("tokenizer", cfg["model"]["name"]))
-    pp_kwargs = {
-        "max_length": pcfg["max_length"],
-        "doc_stride": pcfg["doc_stride"],
-        "max_question_tokens": pcfg.get("max_question_tokens", 64),
-    }
-    train_feats = prepare_train_features(train_recs, tokenizer, **pp_kwargs)
-    val_feats = prepare_eval_features(val_recs, tokenizer, **pp_kwargs)
+    train_feats = prepare_train_features(train_recs, tokenizer, **_pp_kwargs(pcfg))
+    val_feats = prepare_eval_features(val_recs, tokenizer, **_pp_kwargs(pcfg))
     print(f"train: {len(train_recs)} câu → {len(train_feats['input_ids'])} feature | "
           f"val: {len(val_recs)} câu → {len(val_feats['input_ids'])} feature | device={device}",
           flush=True)
@@ -223,38 +264,34 @@ def run(cfg: dict[str, Any]) -> dict[str, Any]:
     tracker = _init_wandb(cfg)
     log_fn = tracker.log if tracker is not None else None
 
-    # 3) Vòng epoch: train → đánh giá val → giữ checkpoint F1 tốt nhất
-    null_threshold = post.get("null_threshold", 0.0)
-    tau = 0.0 if null_threshold in (None, "auto") else float(null_threshold)
+    # 3) Vòng epoch: train → đánh giá val (tune τ nếu `auto`) → giữ checkpoint F1 tốt nhất
     best: dict[str, Any] = {"f1": -1.0}
     history = []
     for epoch in range(1, num_epochs + 1):
         loss = train_one_epoch(model, loader, optimizer, scheduler, scaler, device, use_fp16,
                                grad_accum, float(tcfg.get("max_grad_norm", 1.0)),
                                int(tcfg.get("log_every", 50)), log_fn)
-        s_log, e_log = predict_logits(model, val_feats, int(tcfg.get("eval_batch_size", 64)),
-                                      device, use_fp16)
-        preds, null_odds = postprocess_predictions(
-            val_recs, val_feats, s_log, e_log, n_best=int(post.get("n_best", 20)),
-            max_answer_tokens=int(post.get("max_answer_tokens", 30)), null_threshold=tau,
-        )
-        metrics = evaluate(preds, val_recs, null_odds)
+        nbest = predict_nbest(model, val_recs, val_feats, cfg, device, use_fp16)
+        tau, preds, null_odds, metrics = score_with_threshold(nbest, val_recs,
+                                                               post.get("null_threshold", 0.0))
         history.append({"epoch": epoch, "train_loss": round(loss, 4), **metrics})
-        print(f"epoch {epoch}: loss={loss:.4f} EM={metrics['exact']} F1={metrics['f1']} "
-              f"(HasAns F1={metrics['HasAns_f1']}, NoAns={metrics['NoAns_exact']}, "
-              f"best_f1={metrics.get('best_f1')} @τ={metrics.get('best_f1_thresh')})", flush=True)
+        print(f"epoch {epoch}: loss={loss:.4f} EM={metrics['exact']} F1={metrics['f1']} @τ={tau} "
+              f"(HasAns F1={metrics['HasAns_f1']}, NoAns={metrics['NoAns_exact']})", flush=True)
         if log_fn is not None:
             log_fn({f"val/{k}": v for k, v in metrics.items()} | {"epoch": epoch})
         if metrics["f1"] > best["f1"]:
-            best = {"f1": metrics["f1"], "epoch": epoch, "metrics": metrics,
-                    "preds": preds, "null_odds": null_odds}
+            best = {"f1": metrics["f1"], "epoch": epoch, "metrics": metrics, "tau": tau,
+                    "preds": preds, "null_odds": null_odds, "nbest": nbest}
             if cfg.get("save_checkpoint", True):
-                model.save_pretrained(out_dir / "checkpoint-best")
-                tokenizer.save_pretrained(out_dir / "checkpoint-best")
+                ckpt = out_dir / "checkpoint-best"
+                model.save_pretrained(ckpt)
+                tokenizer.save_pretrained(ckpt)
+                # τ đi kèm checkpoint để predictor (T2-TV1-04) nạp lại đúng ngưỡng.
+                _write_json(ckpt / THRESHOLD_FILE, {"null_threshold": tau, "tuned_on": "val",
+                                                    "exp_id": cfg["exp_id"], "epoch": epoch})
 
     # 4) Ghi dự đoán (outputs/, không commit) và file kết quả nhỏ (results/, có commit)
-    _write_json(out_dir / "predictions_val.json", best["preds"])
-    _write_json(out_dir / "null_odds_val.json", best["null_odds"])
+    _write_split_outputs(out_dir, "val", best["preds"], best["null_odds"], best["nbest"])
     _write_json(out_dir / "config.json", _public_cfg(cfg))
     result = {
         "exp_id": cfg["exp_id"],
@@ -271,7 +308,7 @@ def run(cfg: dict[str, Any]) -> dict[str, Any]:
         "n_train_examples": len(train_recs),
         "hardware": _hardware(),
         "runtime_minutes": round((time.time() - t0) / 60, 1),
-        "null_threshold_used": tau,
+        "null_threshold_used": best["tau"],
         "best_epoch": best["epoch"],
         "metrics": best["metrics"],
         "history": history,
@@ -284,7 +321,121 @@ def run(cfg: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
+def run_eval(cfg: dict[str, Any], split: str = "test",
+             checkpoint: str | None = None) -> dict[str, Any]:
+    """Đánh giá checkpoint đã huấn luyện trên `split` với τ tune trên val; ghi file kết quả.
+
+    Các bước:
+    1. Nạp checkpoint: thư mục local (mặc định `<output_dir>/checkpoint-best`) hoặc HF Hub id.
+    2. Dự đoán val → tune τ (nếu `postprocess.null_threshold` là `auto`, ngược lại dùng số cố
+       định). Tính lại τ trên val thay vì đọc `null_threshold.json`, để τ luôn khớp đúng
+       checkpoint đang đánh giá.
+    3. Dự đoán `split` → áp NGUYÊN τ đó → EM/F1. Không truyền null_odds vào `evaluate` cho
+       test để không sinh ra "τ tốt nhất trên test" (không được tune trên test).
+    4. Ghi `predictions/null_odds/nbest_{split}` vào output_dir và cập nhật
+       `results/qa/<exp_id>.json` (giữ thông tin huấn luyện nếu file đã có).
+    """
+    t0 = time.time()
+    _set_seed(int(cfg.get("seed", 42)))
+    if split == "val":
+        raise ValueError("run_eval dùng cho test; số val đã có từ lúc huấn luyện")
+    dcfg, pcfg = cfg["data"], cfg["preprocess"]
+    post = cfg.get("postprocess", {})
+    device = _device()
+    use_fp16 = bool(cfg["train"].get("fp16", True)) and device.type == "cuda"
+    out_dir = _resolve(cfg["output_dir"])
+    ckpt = _resolve_checkpoint(checkpoint or str(Path(cfg["output_dir"]) / "checkpoint-best"))
+    print(f"Nạp checkpoint: {ckpt} | device={device}", flush=True)
+    model = SpanQAModel.from_pretrained(ckpt).to(device)
+    tokenizer = AutoTokenizer.from_pretrained(ckpt)
+
+    # Bước 2: τ từ val
+    val_recs = _read_jsonl(_resolve(dcfg["val"]))
+    val_feats = prepare_eval_features(val_recs, tokenizer, **_pp_kwargs(pcfg))
+    val_nbest = predict_nbest(model, val_recs, val_feats, cfg, device, use_fp16)
+    tau, val_preds, val_odds, val_metrics = score_with_threshold(
+        val_nbest, val_recs, post.get("null_threshold", "auto"))
+    print(f"val: τ={tau} EM={val_metrics['exact']} F1={val_metrics['f1']}", flush=True)
+
+    # Bước 3: áp τ cho split cần đánh giá
+    recs = _read_jsonl(_resolve(dcfg[split]))
+    feats = prepare_eval_features(recs, tokenizer, **_pp_kwargs(pcfg))
+    nbest = predict_nbest(model, recs, feats, cfg, device, use_fp16)
+    preds, null_odds = apply_null_threshold(nbest, tau)
+    metrics = evaluate(preds, recs)
+    print(f"{split}: EM={metrics['exact']} F1={metrics['f1']} (HasAns F1={metrics['HasAns_f1']}, "
+          f"NoAns={metrics['NoAns_exact']})", flush=True)
+
+    # Bước 4: ghi file
+    _write_split_outputs(out_dir, "val", val_preds, val_odds, val_nbest)
+    _write_split_outputs(out_dir, split, preds, null_odds, nbest)
+    results_path = _resolve(cfg.get("results_dir", "results/qa")) / f"{cfg['exp_id']}.json"
+    result = json.loads(results_path.read_text(encoding="utf-8")) if results_path.exists() else {
+        "exp_id": cfg["exp_id"], "module": "qa", "description": cfg.get("description", ""),
+        "owner": "tv1", "config_path": cfg.get("_config_path", ""), "config": _public_cfg(cfg),
+    }
+    if "metrics" in result and result.get("split") == "val":
+        result["train_val_metrics"] = result.pop("metrics")  # số val lúc huấn luyện (τ cũ)
+    result.update({
+        "date": date.today().isoformat(),
+        "eval_git_commit": _git_commit(),
+        "split": split,
+        "n_examples": len(recs),
+        "eval_hardware": _hardware(),
+        "eval_runtime_minutes": round((time.time() - t0) / 60, 1),
+        "null_threshold": tau,
+        "null_threshold_tuned_on": "val" if post.get("null_threshold", "auto") in (None, "auto")
+        else "fixed",
+        "metrics": metrics,
+        "val_metrics": val_metrics,
+        # TODO(TV1): thêm "ci95" bằng viqa.evaluation.stats.bootstrap_ci khi TV2 merge stats.py.
+    })
+    result.setdefault("artifacts", {})
+    result["artifacts"].update({
+        "checkpoint": checkpoint or str(Path(cfg["output_dir"]) / "checkpoint-best"),
+        "predictions": str(Path(cfg["output_dir"]) / f"predictions_{split}.json"),
+    })
+    _write_json(results_path, result)
+    return result
+
+
 # ---------------------------------------------------------------- phụ trợ
+def _device() -> torch.device:
+    return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+
+def _pp_kwargs(pcfg: dict[str, Any]) -> dict[str, int]:
+    """Tham số tiền xử lý lấy từ mục `preprocess` của config."""
+    return {
+        "max_length": int(pcfg["max_length"]),
+        "doc_stride": int(pcfg["doc_stride"]),
+        "max_question_tokens": int(pcfg.get("max_question_tokens", 64)),
+    }
+
+
+def _resolve_checkpoint(path_or_hub_id: str) -> Path:
+    """Thư mục local nếu tồn tại; ngược lại coi là HF Hub id và tải về cache (cần HF_TOKEN nếu
+    repo private)."""
+    local = _resolve(path_or_hub_id)
+    if local.is_dir():
+        return local
+    from huggingface_hub import snapshot_download
+
+    return Path(snapshot_download(repo_id=path_or_hub_id, repo_type="model"))
+
+
+def _write_split_outputs(
+    out_dir: Path, split: str, preds: dict[str, str], null_odds: dict[str, float],
+    nbest: dict[str, dict[str, Any]],
+) -> None:
+    """Ghi predictions/null_odds (JSON) và n-best (JSONL) của một split (docs/03 §3.6)."""
+    _write_json(out_dir / f"predictions_{split}.json", preds)
+    _write_json(out_dir / f"null_odds_{split}.json", null_odds)
+    with (out_dir / f"nbest_{split}.jsonl").open("w", encoding="utf-8") as f:
+        for row in nbest_records(nbest):
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
 def _init_wandb(cfg: dict[str, Any]) -> Any:
     """Bật W&B nếu config cho phép và có gói `wandb`; không có thì chạy tiếp, chỉ in log.
 

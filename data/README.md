@@ -25,7 +25,7 @@ Vì sao `samples/` phải do nhóm tự soạn: UIT-ViQuAD có giấy phép riê
 | Dữ liệu | Nguồn | Giấy phép / lưu ý | Người phụ trách |
 |---|---|---|---|
 | UIT-ViQuAD 2.0 | Bản mirror trên Hugging Face [`taidng/UIT-ViQuAD2.0`](https://huggingface.co/datasets/taidng/UIT-ViQuAD2.0), revision `406f09a4`, tải ngày 15/11/2026 bằng `scripts/data/download_viquad.py` (checksum trong `raw/viquad2/SOURCE.txt`). Nhóm quyết định **không xin bản chính thức** | Chỉ dùng cho học tập và nghiên cứu, **không phân phối lại**. Trích dẫn bài báo gốc (Nguyen et al., 2020; VLSP 2021-ViMRC) | TV1 |
-| Quy chế đào tạo | _(link văn bản trên website trường, số hiệu quyết định, ngày ban hành)_ | Văn bản công khai, phải ghi nguồn | TV3 thu thập, TV2 xử lý |
+| Quy chế đào tạo | Quy chế đào tạo bậc đại học tại ĐHQGHN ban hành kèm Quyết định số 3626/QĐ-ĐHQGHN ngày 21/10/2022 của Giám đốc ĐHQGHN. Nguồn công khai từ cổng thông tin ĐHQGHN / Trường ĐH Công nghệ (VNU-UET). | Văn bản công khai, đã ghi nguồn đầy đủ | TV3 thu thập, TV2 xử lý |
 
 ### Kiểm tra bản mirror (T1-TV1-01)
 

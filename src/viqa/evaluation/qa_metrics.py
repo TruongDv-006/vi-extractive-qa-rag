@@ -158,9 +158,12 @@ def find_best_threshold(
     n = len(scores)
     if n == 0:
         return 0.0, 0.0
+    ordered = sorted((q for q in scores if q in null_odds), key=lambda q: null_odds[q])
     cur = best = float(sum(1 for q in scores if not has_ans[q]))
-    best_thresh = 0.0
-    for qid in sorted((q for q in scores if q in null_odds), key=lambda q: null_odds[q]):
+    # τ của trạng thái "mọi câu đều trả rỗng" phải nhỏ hơn MỌI null_odds (khác script SQuAD
+    # gốc dùng 0, vì τ = 0 vẫn "mở" các câu có null_odds âm nên không tái tạo đúng điểm này).
+    best_thresh = null_odds[ordered[0]] - 1.0 if ordered else 0.0
+    for qid in ordered:
         if has_ans[qid]:
             diff = scores[qid]
         else:

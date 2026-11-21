@@ -15,7 +15,7 @@ Phần mở rộng: so sánh BM25, dense và hybrid · đánh giá ảo giác ·
 |---|---|---|---|---|
 | TV1 | Trường | | | Extractive QA và fine-tuning (QA, LoRA) |
 | TV2 | Hưng | | | Retrieval và hạ tầng (BM25, dense, hybrid, kho tài liệu) |
-| TV3 | Hoan | | | LLM, RAG và demo (prompt, pipeline, ảo giác, Gradio) |
+| TV3 | Hoan | 24022334 | Hoan1710 | LLM, RAG và demo (prompt, pipeline, ảo giác, Gradio) |
 
 Phân công chi tiết theo tuần xem ở [docs/01-ke-hoach-4-tuan.md](docs/01-ke-hoach-4-tuan.md).
 
