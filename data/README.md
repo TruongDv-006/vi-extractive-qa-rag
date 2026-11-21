@@ -91,6 +91,9 @@ Thống kê thêm:
 
   Đề xuất: XLM-R `max_length=384`, `doc_stride=128` (khoảng 1,06 feature/câu); PhoBERT `max_length=256`, `doc_stride=128` (khoảng 1,14 feature/câu, cửa sổ trượt bắt buộc). Câu hỏi dài nhất: 75 token XLM-R, 57 token PhoBERT.
 - **Offset `answer_start`:** sau khi sửa bằng `fix_answer_start`, còn **0** span lệch (đã sửa 225 span ở train gốc và 35 span ở dev, bỏ 2 span phụ không tìm thấy; không câu nào bị bỏ).
+- **Căn chỉnh đáp án cho PhoBERT** (T2-TV1-03, `phobert_align.alignment_report`, RDRSegmenter thật, 1.000 câu train lấy ngẫu nhiên seed 42, 669 câu có đáp án): khôi phục **đúng nguyên văn 98,95%** (662/669), **0** đáp án bị mất, 2/137.995 từ không căn được.
+  - 7 ca "lệch biên" (văn bản khôi phục rộng hơn đáp án): 5 ca biên đáp án nằm giữa từ ghép của RDRSegmenter (`lý_do`, `vào_khoảng`, `Nam_Trung`, `Video_Ghosts`, `axit_sunfuric`), đây là giới hạn của QA theo mức từ (ghi vào Limitations); 2 ca do **nhãn gốc bị cắt cụt** ("giải giáp quân Nhậ", "à những tổ chức..."). Bỏ 2 nhãn lỗi thì tỉ lệ là 99,25%.
+  - Hai xử lý cần có để đạt mức này: (1) so khớp sau khi thống nhất vị trí dấu thanh, vì RDRSegmenter đổi "Cộng hòa" thành "Cộng_hoà" (không xử lý thì 798 từ không căn được, 9 đáp án bị mất, còn 96,86%); (2) tách dấu câu RDRSegmenter để dính vào chữ ("Ý.", "dặm.Mỗi", "yếu-bị"), trừ dấu nằm giữa hai chữ số.
 
 ## Lịch sử phiên bản dữ liệu
 
