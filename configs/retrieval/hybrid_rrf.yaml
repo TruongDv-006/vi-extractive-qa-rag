@@ -1,0 +1,18 @@
+base: ../base.yaml
+exp_id: E2.7
+corpus: data/processed/corpus/viquad_corpus.jsonl
+qrels: data/processed/qrels/viquad_val.jsonl
+qrels_test: data/processed/qrels/viquad_test.jsonl
+index_dir: outputs/retrieval/hybrid_rrf
+retriever:
+  type: hybrid
+  name: hybrid_rrf
+hybrid:
+  components:
+    - configs/retrieval/bm25_word.yaml
+    - configs/retrieval/dense_me5_base.yaml
+  method: rrf
+  rrf_k: 60
+  candidates: 100
+eval:
+  ks: [1, 5, 10, 20, 100]

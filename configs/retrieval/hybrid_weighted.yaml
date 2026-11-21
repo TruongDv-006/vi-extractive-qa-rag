@@ -1,0 +1,18 @@
+base: ../base.yaml
+exp_id: E2.8
+corpus: data/processed/corpus/viquad_corpus.jsonl
+qrels: data/processed/qrels/viquad_val.jsonl
+qrels_test: data/processed/qrels/viquad_test.jsonl
+index_dir: outputs/retrieval/hybrid_weighted
+retriever:
+  type: hybrid
+  name: hybrid_weighted
+hybrid:
+  components:
+    - configs/retrieval/bm25_word.yaml
+    - configs/retrieval/dense_me5_base.yaml
+  method: weighted
+  alpha: 0.5
+  candidates: 100
+eval:
+  ks: [1, 5, 10, 20, 100]

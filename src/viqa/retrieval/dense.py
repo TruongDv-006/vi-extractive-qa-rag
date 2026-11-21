@@ -83,7 +83,11 @@ class DenseRetriever(Retriever):
             for rank, (score, index) in enumerate(zip(scores[0], indices[0], strict=True))
             if index >= 0
         ]
-        return sorted(hits, key=lambda hit: (-hit.score, hit.pid))
+        ordered = sorted(hits, key=lambda hit: (-hit.score, hit.pid))
+        return [
+            Hit(pid=hit.pid, score=hit.score, rank=rank + 1)
+            for rank, hit in enumerate(ordered)
+        ]
 
     def save(self, directory: str | Path) -> None:
         if self.index is None:
