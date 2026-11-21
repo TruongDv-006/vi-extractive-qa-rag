@@ -1,0 +1,32 @@
+# Thí nghiệm E3.5: RAG với Oracle Passage (Cận trên - Upper Bound)
+# Mục tiêu: Đưa đúng đoạn văn bản chứa đáp án vào prompt để đo cận trên năng lực của LLM
+
+exp_id: E3.5
+description: RAG với Oracle Passage + Qwen2.5-7B-Instruct (4-bit NF4)
+seed: 42
+mode: oracle
+retriever_config: null
+top_k: 1
+
+corpus: data/processed/corpus/viquad_corpus.jsonl
+
+generator:
+  type: llm
+  model_id: Qwen/Qwen2.5-7B-Instruct
+  quantization: 4bit
+  adapter: null
+  max_new_tokens: 128
+  batch_size: 8
+
+prompt:
+  version: v1
+  few_shot: true
+
+eval:
+  split: test
+  subset_file: configs/rag/subsets/test1000_qids.txt
+  references: data/processed/viquad/test.jsonl
+  qrels: data/processed/qrels/viquad_test.jsonl
+
+output_dir: outputs/rag/E3.5
+results_dir: results/rag

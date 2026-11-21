@@ -1,0 +1,56 @@
+# results/: kết quả nhỏ được commit và sổ đăng ký thí nghiệm
+
+Thư mục này chỉ chứa file **nhỏ** (dưới 5 MB mỗi file): metric dạng JSON/CSV, bảng LaTeX, hình, nhãn gán tay. Checkpoint, index và prediction đầy đủ để ở `outputs/` (đã gitignore) hoặc trên HF Hub/Drive, rồi ghi link vào bảng bên dưới.
+Định dạng file kết quả và các quy ước: [docs/04-thi-nghiem-va-danh-gia.md](../docs/04-thi-nghiem-va-danh-gia.md).
+
+| Thư mục | Nội dung |
+|---|---|
+| `qa/` | `E1.x.json`: EM/F1 (tổng, HasAns, NoAns), ngưỡng null, thời gian huấn luyện |
+| `retrieval/` | `E2.x.json`: Recall@k, MRR@10, nDCG@10, độ trễ |
+| `rag/` | `E3.x.json`, `E6.x.json`, `llm_smoke_test.md`: EM/F1/Contain, tỉ lệ từ chối, độ chính xác trích nguồn |
+| `lora/` | `E5.x.json`: so sánh base với LoRA |
+| `hallucination/` | `guideline.md`, `annotations/*.csv` (nhãn tay), `E4.x.json` |
+| `figures/` | Hình cho báo cáo (PDF/PNG), sinh bởi `scripts/report/make_figures.py` |
+| `tables/` | Bảng LaTeX/CSV, sinh bởi `scripts/report/make_tables.py` |
+
+## Sổ đăng ký thí nghiệm
+
+Mỗi lần chạy có kết quả đưa vào báo cáo phải có một dòng ở đây. Trạng thái: `chưa` / `đang` / `xong` / `bỏ`.
+
+| exp_id | Mô tả | Người | Tuần | Config | Trạng thái | Metric chính | W&B / link | File kết quả |
+|---|---|---|---|---|---|---|---|---|
+| E1.0 | Smoke XLM-R-base, 20% train, 1 epoch | TV1 | T1 | `qa/xlmr_base.yaml` + `--set` | xong | F1 (val) = 35,61 (EM 33,42; HasAns F1 11,10; NoAns 85,59). Chỉ kiểm tra pipeline: gần bằng baseline luôn trả rỗng (32,91) | W&B tắt (Kaggle T4, 2,7 phút, commit `04ac678`) | `qa/E1.0.json` |
+| E1.1 | XLM-R-base, huấn luyện đầy đủ | TV1 | T2 | `qa/xlmr_base.yaml` | xong | **Test: F1 = 62,59, EM 53,46** (HasAns F1 65,22; NoAns 56,59), τ = 0,27 tune trên val (val F1 = 64,37). Baseline luôn trả rỗng trên test: 30,44 | [W&B](https://wandb.ai/truongdinh06-i-h-c-qu-c-gia-tp-hcm/viqa-rag/runs/ulhnepmg) · [HF checkpoint](https://huggingface.co/truongdinh/viqa-xlmr-base-E1.1) (Kaggle T4, train 33,2 phút, commit `d90bf28`; eval commit `01d22bb`) | `qa/E1.1.json` |
+| E1.2 | PhoBERT-base (tách từ RDRSegmenter) | TV1 | T2 | `qa/phobert_base.yaml` | xong | **Test: F1 = 70,88, EM 60,88** (HasAns F1 73,59; NoAns 64,69), τ = −0,31 tune trên val (val F1 = 70,58). Hơn XLM-R-base (E1.1) 8,3 F1 | [W&B](https://wandb.ai/truongdinh06-i-h-c-qu-c-gia-tp-hcm/viqa-rag/runs/thtlcs7h) · [HF checkpoint](https://huggingface.co/truongdinh/viqa-phobert-base-E1.2) (Kaggle T4, train 21,5 phút, commit `1a34781`) | `qa/E1.2.json` |
+| E1.3 | XLM-R-large | TV1 | T2 | `qa/xlmr_large.yaml` | xong | **Test: F1 = 72,07, EM 62,51** (HasAns F1 72,32; NoAns 71,49), τ = −1,28 tune trên val (val F1 = 74,59). Tốt nhất trong E1.1–E1.4; lr 1,5e-5, 2 epoch, val F1 vẫn tăng ở epoch 2 | [W&B](https://wandb.ai/truongdinh06-i-h-c-qu-c-gia-tp-hcm/viqa-rag/runs/j2ua73rg) · [HF checkpoint](https://huggingface.co/truongdinh/viqa-xlmr-large-E1.3) (Kaggle T4, train 89,5 phút, chạy song song với E1.4, commit `cae7a3e`) | `qa/E1.3.json` |
+| E1.4 | PhoBERT-large (tùy chọn) | TV1 | T2–T3 | `qa/phobert_large.yaml` | xong | **Test: F1 = 69,36, EM 59,02** (HasAns F1 69,85; NoAns 68,22), τ = −1,47 tune trên val (val F1 = 70,42). Thấp hơn PhoBERT-base-v2 (E1.2) 1,5 F1; lr 1,5e-5, 2 epoch, val F1 vẫn tăng ở epoch 2 | [W&B](https://wandb.ai/truongdinh06-i-h-c-qu-c-gia-tp-hcm/viqa-rag/runs/8b72ewa5) · [HF checkpoint](https://huggingface.co/truongdinh/viqa-phobert-large-E1.4) (Kaggle T4, train 64,2 phút, chạy song song với E1.3, commit `cae7a3e`) | `qa/E1.4.json` |
+| E1.5 | Ablation max_length / doc_stride | TV1 | T3 | `qa/xlmr_base.yaml` + `--set` | chưa | F1 (val) | | `qa/E1.5.json` |
+| E1.6 | PhoBERT có và không tách từ | TV1 | T3 | `qa/phobert_base.yaml` + `--set` | chưa | F1 (val) | | `qa/E1.6.json` |
+| E1.7 | Sweep learning rate {2e-5, 3e-5, 5e-5} | TV1 | T2 | `qa/xlmr_base.yaml` + `--set` | xong | **Val (1 epoch, XLM-R-base): lr 3e-5 tốt nhất, F1 = 55,10** (2e-5: 53,35; 5e-5: 54,87). lr 5e-5 có HasAns F1 cao nhất (68,80) nhưng NoAns thấp nhất (26,49). Xác nhận lr 3e-5 đã dùng cho E1.1/E1.2 | W&B: [2e-5](https://wandb.ai/truongdinh06-i-h-c-qu-c-gia-tp-hcm/viqa-rag/runs/0kl2tway) · [3e-5](https://wandb.ai/truongdinh06-i-h-c-qu-c-gia-tp-hcm/viqa-rag/runs/r3n7vaij) · [5e-5](https://wandb.ai/truongdinh06-i-h-c-qu-c-gia-tp-hcm/viqa-rag/runs/gnswvvj6) (Kaggle T4, khoảng 11,5 phút/lần, commit `3f4e502`) | `qa/E1.7.json` |
+| E2.1 | BM25 tự cài, token âm tiết | TV2 | T1 | `retrieval/bm25_syllable.yaml` | chưa | R@k, MRR@10 | | `retrieval/E2.1.json` |
+| E2.2 | BM25 tự cài, token từ (đã tách từ) | TV2 | T1 | `retrieval/bm25_word.yaml` | chưa | R@k, MRR@10 | | `retrieval/E2.2.json` |
+| E2.3 | BM25 thư viện (đối chiếu tính đúng) | TV2 | T1 | `retrieval/bm25_syllable.yaml` + `--set` | chưa | R@k | | `retrieval/E2.3.json` |
+| E2.4 | Dense multilingual-e5-base | TV2 | T2 | `retrieval/dense_me5_base.yaml` | chưa | R@k, MRR@10 | | `retrieval/E2.4.json` |
+| E2.5 | Dense bge-m3 | TV2 | T2 | `retrieval/dense_bge_m3.yaml` | chưa | R@k, MRR@10 | | `retrieval/E2.5.json` |
+| E2.6 | Dense vietnamese-bi-encoder | TV2 | T2 | `retrieval/dense_vi_biencoder.yaml` | chưa | R@k, MRR@10 | | `retrieval/E2.6.json` |
+| E2.7 | Hybrid RRF | TV2 | T2 | `retrieval/hybrid_rrf.yaml` | chưa | R@k, MRR@10 | | `retrieval/E2.7.json` |
+| E2.8 | Hybrid weighted (α) | TV2 | T2 | `retrieval/hybrid_weighted.yaml` | chưa | R@k, MRR@10 | | `retrieval/E2.8.json` |
+| E2.9 | Ablation BM25 (stopword, k1, b) | TV2 | T3 | `retrieval/bm25_*.yaml` + `--set` | chưa | R@10 | | `retrieval/E2.9.json` |
+| E2.10 | Ablation fusion (RRF-k, α, số ứng viên) | TV2 | T3 | `retrieval/hybrid_*.yaml` + `--set` | chưa | R@10 | | `retrieval/E2.10.json` |
+| E2.11 | Reranker bge-reranker-v2-m3 trên top-20 (tùy chọn) | TV2 | T3 | `retrieval/rerank_bge.yaml` | chưa | R@5, MRR@10 | | `retrieval/E2.11.json` |
+| E3.1 | LLM closed-book (không truy hồi) | TV3 | T1–T2 | `rag/closed_book.yaml` | chưa | EM/F1, Contain | | `rag/E3.1.json` |
+| E3.2 | RAG + BM25 | TV3 | T2 | `rag/rag_bm25.yaml` | chưa | EM/F1, Contain | | `rag/E3.2.json` |
+| E3.3 | RAG + Dense (tốt nhất) | TV3 | T2 | `rag/rag_dense.yaml` | chưa | EM/F1, Contain | | `rag/E3.3.json` |
+| E3.4 | RAG + Hybrid (tốt nhất) | TV3 | T2 | `rag/rag_hybrid.yaml` | chưa | EM/F1, Contain | | `rag/E3.4.json` |
+| E3.5 | RAG + Oracle (đoạn đúng, làm cận trên) | TV3 | T2 | `rag/rag_oracle.yaml` | chưa | EM/F1, Contain | | `rag/E3.5.json` |
+| E3.6 | Ablation top-k {1, 3, 5} | TV3 | T2 | `rag/rag_hybrid.yaml` + `--set` | chưa | F1, Contain | | `rag/E3.6.json` |
+| E3.7 | LLM chính so với LLM dự phòng (tùy chọn) | TV3 | T2–T3 | `rag/rag_hybrid.yaml` + `--set` | chưa | F1, Contain | | `rag/E3.7.json` |
+| E3.8 | Retriever + extractive reader | TV1, TV2 | T2 | `rag/reader_hybrid.yaml` | chưa | EM/F1 | | `rag/E3.8.json` |
+| E4.1 | Gán nhãn ảo giác bằng tay (180 mẫu, κ) | TV3 + cả nhóm | T3 | — | chưa | % ảo giác, κ | | `hallucination/E4.1.json` |
+| E4.2 | Bộ chấm tự động (NLI / LLM-judge) so với nhãn tay | TV3 | T3 | — | chưa | Độ khớp, κ | | `hallucination/E4.2.json` |
+| E4.3 | Khả năng từ chối trên câu không có đáp án | TV3 | T2–T3 | (dùng output E3.x) | chưa | Refusal P/R/F1 | | `hallucination/E4.3.json` |
+| E5.1 | QLoRA Qwen2.5-1.5B-Instruct: base vs LoRA | TV1 | T3 | `lora/qwen2.5-1.5b_qlora.yaml`, `rag/rag_hybrid_lora.yaml` | chưa | F1, từ chối đúng | | `lora/E5.1.json` |
+| E5.2 | Tỉ lệ mẫu không có đáp án trong SFT (tùy chọn) | TV1 | T3 | `lora/...` + `--set` | chưa | F1, từ chối đúng | | `lora/E5.2.json` |
+| E6.1 | Retrieval trên kho quy chế | TV2 | T3 | `retrieval/*.yaml` + `--set corpus=quyche` | chưa | R@k (theo Điều) | | `retrieval/E6.1.json` |
+| E6.2 | RAG trên kho quy chế (đánh giá tay) | TV3 | T3 | `rag/rag_quyche.yaml` | chưa | % đúng, % ảo giác | | `rag/E6.2.json` |
+| E6.3 | Ablation cách chia chunk quy chế (tùy chọn) | TV2 | T3 | `retrieval/*.yaml` + `--set` | chưa | R@k | | `retrieval/E6.3.json` |

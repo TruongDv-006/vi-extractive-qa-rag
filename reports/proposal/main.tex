@@ -1,0 +1,173 @@
+% Proposal -- Đề tài 10: Hỏi đáp tiếng Việt bằng extractive QA và RAG
+% Biên dịch bằng XeLaTeX:  cd reports/proposal && latexmk main.tex
+% (Overleaf: Menu -> Compiler -> XeLaTeX, upload kèm acl.sty, acl_natbib.bst, references.bib)
+\documentclass[11pt]{article}
+
+\usepackage[final]{acl}
+
+% Tiếng Việt với XeLaTeX: thay times + fontenc + inputenc của template bằng fontspec.
+% TeX Gyre Termes là bản Times có đủ dấu tiếng Việt nên giữ đúng font của template.
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setmonofont{Inconsolatazi4}[Scale=MatchLowercase]
+\usepackage[vietnamese]{babel}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+
+\title{Hỏi đáp tiếng Việt: trích xuất câu trả lời và truy hồi kết hợp sinh\\
+\large Đề xuất bài tập lớn môn Học sâu -- Đề tài 10}
+
+\author{Đinh Văn Trường \\ 24022478 \And
+  Đỗ Duy Hưng \\ 24022346 \And
+  Nguyễn Tiến Hoan \\ 24022334 \AND
+  Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội}
+
+\begin{document}
+\maketitle
+
+\section{Bài toán}
+
+Muốn biết học lại một học phần thì điểm được tính ra sao, sinh viên thường phải
+lật một văn bản quy chế dài vài chục trang. Đề tài này xây hai hệ thống hỏi đáp
+tiếng Việt để giải quyết loại nhu cầu đó, và nhóm dùng chúng để so sánh hai cách
+trả lời: \emph{trích} một đoạn có sẵn và \emph{sinh} câu trả lời từ tài liệu.
+
+\textbf{Hệ thống 1 -- Extractive QA.} Đầu vào là một câu hỏi và một đoạn văn.
+Đầu ra là một đoạn liên tục trích từ đoạn văn, hoặc chuỗi rỗng nếu đoạn văn
+không chứa đáp án. Chính trường hợp rỗng này làm bài toán khó hơn hẳn so với
+việc lúc nào cũng có đáp án để tìm.
+
+\textbf{Hệ thống 2 -- RAG.} Đầu vào là một câu hỏi và một kho tài liệu. Retriever
+lấy ra $k$ đoạn liên quan, sau đó một LLM mã nguồn mở viết câu trả lời ngắn kèm
+số thứ tự đoạn đã dùng làm nguồn \citep{lewis2020rag}. Nếu các đoạn không có thông
+tin cần thiết, mô hình phải trả lời đúng một câu: \emph{``Không tìm thấy thông tin
+trong tài liệu.''}
+
+Hai hệ thống nối với nhau ở một điểm: mô hình extractive QA sau khi fine-tune sẽ
+được đặt sau retriever để làm \emph{reader}. Như vậy có thể so sánh trực tiếp
+retriever~+ reader với retriever~+ LLM trên cùng một tập câu hỏi.
+
+\section{Dữ liệu}
+
+\textbf{UIT-ViQuAD 2.0} \citep{nguyen-etal-2020-vietnamese,nguyen2022vimrc} gồm
+các câu hỏi do người viết dựa trên bài Wikipedia tiếng Việt. So với bản 1.0, bản 2.0
+có thêm câu hỏi không có đáp án. Nhóm dùng bản mirror trên Hugging Face
+(\texttt{taidng/UIT-ViQuAD2.0}, cố định revision). Tập test chính thức của bản này
+không có nhãn, nên nhóm dùng tập dev chính thức làm test. Tập val được tách khoảng
+10\% số bài viết từ train \emph{theo bài viết}: nếu tách ngẫu nhiên theo câu hỏi thì
+cùng một đoạn văn có thể xuất hiện ở cả train và val, khiến kết quả val bị cao giả.
+Kết quả là train 24.932 câu (124 bài), val 3.522 câu (14 bài), test 3.814 câu
+(19 bài); khoảng 32\% câu không có đáp án. Đoạn văn dài trung bình 178 âm tiết,
+đáp án 10 âm tiết. Gom 4.658 đoạn văn của mọi split thì được kho RAG thứ nhất. Mỗi
+câu hỏi đã biết sẵn đoạn gốc của nó, nên đo được Recall@$k$ mà không phải gán nhãn thêm.
+
+\textbf{Quy chế đào tạo} của Trường Đại học Công nghệ (ĐHQGHN) là kho thứ hai,
+dùng cho chatbot demo. Văn bản được chia chunk theo Chương/Điều/Khoản. Mỗi thành
+viên soạn 20--30 câu hỏi theo cách sinh viên hay hỏi thật, tổng cộng 60--90 câu,
+trong đó cố ý có một số câu mà quy chế không đề cập để kiểm tra khả năng từ chối.
+Dữ liệu ViQuAD có giấy phép riêng nên không đưa lên repo; dữ liệu mẫu dùng cho test
+là do nhóm tự soạn.
+
+\section{Phương pháp và baseline dự kiến}
+
+\textbf{Extractive QA.} Nhóm fine-tune XLM-R-base \citep{conneau-etal-2020-unsupervised}
+và PhoBERT-base-v2 \citep{nguyen-tuan-nguyen-2020-phobert}. Trên lớp biểu diễn cuối,
+một lớp tuyến tính cho ra hai logit (bắt đầu, kết thúc) cho mỗi token. Loss là trung
+bình cross-entropy của hai vị trí. Với câu không có đáp án, cả hai nhãn trỏ về token
+đầu (CLS). Span head, loss và vòng huấn luyện (PyTorch, fp16) do nhóm tự viết;
+encoder được nạp từ thư viện \texttt{transformers}. Đoạn dài được cắt thành các cửa
+sổ chồng nhau (\texttt{max\_length}~384, \texttt{stride}~128); theo thống kê dữ liệu,
+5,75\% cặp câu hỏi--đoạn vượt 384 token XLM-R. Khi dự đoán, nếu điểm của CLS vượt điểm span tốt nhất quá một
+ngưỡng $\tau$ thì trả rỗng; $\tau$ được chọn trên val. PhoBERT khó hơn ở hai chỗ:
+input phải được tách từ bằng RDRSegmenter của VnCoreNLP, và tokenizer
+không trả \texttt{offset\_mapping}, nên nhóm phải tự căn chỉnh ký tự~$\leftrightarrow$
+từ~$\leftrightarrow$ subword để đổi nhãn span. PhoBERT chỉ nhận 256 token; sau khi
+tách từ, 11,1\% cặp vượt giới hạn này, nên cửa sổ trượt (256/128) là bắt buộc. \textbf{Baseline QA}: XLM-R-base với cấu hình trên.
+
+\textbf{Retrieval.} (i) \emph{BM25} do nhóm tự cài bằng
+inverted index ($k_1{=}1{,}5$, $b{=}0{,}75$). Nhóm thử hai cách tách token (âm tiết và
+từ) và đối chiếu điểm với một thư viện có sẵn để kiểm tra cài đặt. (ii) \emph{Dense}:
+mã hóa câu hỏi và đoạn bằng multilingual-e5-base (có tiền tố
+\texttt{query:}/\texttt{passage:}), bge-m3 và
+vietnamese-bi-encoder; vector được chuẩn hóa rồi tìm bằng FAISS \texttt{IndexFlatIP}. (iii) \emph{Hybrid}: trộn hai danh sách bằng Reciprocal
+Rank Fusion (RRF) với $k{=}60$, và bằng tổng có trọng số sau chuẩn hóa min-max.
+\textbf{Baseline truy hồi}: BM25 tách theo âm tiết.
+
+\textbf{RAG.} LLM chính dự kiến là Qwen2.5-Instruct cỡ 3B hoặc 7B, lượng tử hóa 4-bit để chạy trên GPU T4. Lựa chọn cuối cùng
+phụ thuộc vào smoke test tuần 1. Prompt đánh số các đoạn [1]..[$k$] (mặc định
+$k{=}5$), giải mã greedy, và mỗi phiên bản prompt đều được ghi lại. Ngoài các cấu
+hình BM25/dense/hybrid còn có hai mốc so sánh: \emph{closed-book} (không đưa tài liệu,
+cận dưới) và \emph{oracle} (đưa thẳng đoạn đúng, cận trên). Nhờ hai mốc này có thể
+tách được phần lỗi do truy hồi và phần lỗi do sinh.
+
+\textbf{Mở rộng.} (a) Đánh giá ảo giác: gán nhãn tay kết hợp bộ
+chấm tự động; (b) QLoRA cho Qwen2.5-1.5B-Instruct
+trên dữ liệu hội thoại tạo từ ViQuAD train; (c) chatbot Gradio với hai tab (QA và
+RAG trên quy chế), có hiển thị nguồn.
+
+\section{Đánh giá}
+
+\textbf{QA}: EM và F1 tính trên âm tiết, tách riêng HasAns và NoAns. Trước khi so khớp,
+văn bản được chuẩn hóa NFC, thống nhất vị trí dấu thanh (\emph{hoà}~$\to$~\emph{hòa}),
+bỏ dấu câu nhưng \emph{giữ} dấu tiếng Việt. \textbf{Truy hồi}: Recall@$\{1,5,10,20,100\}$,
+MRR@10, nDCG@10 và độ trễ mỗi câu. \textbf{RAG} (trên 1.000 câu cố định của test):
+EM/F1, \emph{Contain} (đáp án có nằm trong câu trả lời không, vì câu sinh ra thường
+dài hơn span), F1 của việc từ chối, và tỉ lệ trích đúng nguồn. \textbf{Ảo giác}:
+lấy 60 câu cho mỗi điều kiện (closed-book, RAG-hybrid, RAG-hybrid~+ LoRA), tổng 180
+mẫu, gán 6 nhãn (ví dụ: đúng có căn cứ, sai do bịa, sai mâu thuẫn ngữ cảnh). Ba
+người cùng gán chung 50 mẫu để tính Fleiss' $\kappa$, sau đó
+đo mức khớp giữa bộ chấm tự động (NLI hoặc LLM-judge) và nhãn tay.
+
+Mọi siêu tham số, ngưỡng $\tau$ và trọng số hybrid chỉ được chọn trên val; test chạy
+một lần cho mỗi cấu hình đã chốt. Các so sánh chính có khoảng tin cậy bootstrap 95\%.
+Một giả thuyết nhóm sẽ kiểm tra: câu hỏi ViQuAD được viết trong lúc người gán nhãn
+đang nhìn đoạn văn, nên trùng từ nhiều và BM25 có thể là baseline rất khó vượt.
+Trên câu hỏi quy chế diễn đạt tự do thì dense có thể có lợi hơn.
+
+\section{Kết quả sơ bộ}
+
+Smoke test E1.0 fine-tune XLM-R-base trên 20\% train (4.986 câu) trong 1 epoch, mất
+2,7 phút trên một GPU T4, với ngưỡng $\tau{=}0$. Trên val (3.522 câu), mô hình đạt
+EM 33,42 và F1 35,61, trong đó F1 HasAns 11,10 và EM NoAns 85,59. Kết quả này chỉ xác
+nhận pipeline chạy thông từ dữ liệu đến metric. Điểm chỉ nhỉnh hơn baseline luôn trả
+rỗng (EM~=~F1~=~32,91 trên val), vì mô hình mới học rất ít bước nên thiên về trả rỗng.
+Huấn luyện đầy đủ (E1.1) và chọn $\tau$ trên val sẽ làm ở tuần 2.
+% TODO(TV2): thêm một câu kết quả BM25 (E2.1, Recall@k trên val) khi có results/retrieval/E2.1.json.
+% TODO(TV3): thêm một câu kết quả closed-book (E3.1 smoke) và LLM đã chốt khi có.
+
+\section{Kế hoạch và phân công}
+
+Toàn bộ thí nghiệm chạy trên GPU T4 miễn phí của Kaggle/Colab. Bảng~\ref{tab:plan}
+tóm tắt bốn tuần làm việc chính; tuần 5--6 dành cho chỉnh báo cáo và ôn vấn đáp.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lp{0.80\columnwidth}@{}}
+\toprule
+Tuần & Việc chính \\
+\midrule
+T1 & Dữ liệu và split; BM25 tự cài; smoke test LLM; proposal \\
+T2 & XLM-R, PhoBERT; dense, hybrid; pipeline RAG và reader \\
+T3 & Ablation; gán nhãn ảo giác; QLoRA; kho quy chế; milestone \\
+T4 & Phân tích lỗi; demo; báo cáo cuối \\
+\bottomrule
+\end{tabular}
+\caption{Kế hoạch theo tuần.}
+\label{tab:plan}
+\end{table}
+
+\textbf{Phân công.} \emph{Trường} (trưởng nhóm): dữ liệu ViQuAD, fine-tune
+XLM-R/PhoBERT, metric QA, QLoRA, pipeline retriever~+ reader; viết toàn bộ các
+báo cáo. \emph{Hưng}: hạ tầng
+code chung, chuẩn hóa tiếng Việt, BM25/dense/hybrid, metric truy hồi, kho quy chế.
+\emph{Hoan}: chọn LLM, prompt, pipeline RAG, đánh giá ảo giác, demo. Cả ba cùng gán
+nhãn ảo giác và soạn câu hỏi quy chế. Mỗi thay đổi đều đi qua pull request và được
+review chéo. Log huấn luyện được ghi lên W\&B và chia sẻ với giảng viên.
+
+\noindent Repo: \url{https://github.com/TruongDv-006/vi-extractive-qa-rag}
+
+\bibliography{references}
+
+\end{document}

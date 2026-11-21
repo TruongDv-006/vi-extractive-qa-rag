@@ -1,0 +1,29 @@
+# Dữ liệu SFT cho QLoRA (T2-TV1-07, docs/modules/06-lora.md §4, schema docs/03 §3.8).
+# Chạy: python scripts/lora/build_sft_data.py --config configs/lora/sft_data.yaml
+# E5.2 (tỉ lệ câu không có đáp án), ví dụ 15%:
+#   --set data.unanswerable_ratio=0.15 --set data.train_file=data/processed/sft/train_na15.jsonl
+# Các khóa `data.*` đặt trùng tên với bảng §7 của docs/modules/06 để sau này gộp vào
+# configs/lora/qwen2.5-1.5b_qlora.yaml (T3) mà không phải đổi script.
+
+base: ../base.yaml        # seed: 42, paths (viqa.common.config)
+exp_id: E5.1
+description: Dữ liệu SFT từ ViQuAD train, đoạn đúng + 2–4 đoạn nhiễu BM25, prompt v1
+
+data:
+  source: data/processed/viquad/train.jsonl          # CHỈ train
+  forbidden:                                         # chỉ để kiểm tra rò rỉ qid/pid
+    - data/processed/viquad/val.jsonl
+    - data/processed/viquad/test.jsonl
+  train_file: data/processed/sft/train.jsonl
+  val_file: data/processed/sft/val.jsonl
+  val_title_ratio: 0.05      # tỉ lệ BÀI VIẾT của train dành cho val SFT (~6/124 bài)
+  n_train: 8000
+  n_val: 500
+  unanswerable_ratio: null   # null = giữ tỉ lệ gốc (~32%); E5.2: 0.15 hoặc 0.30
+  n_distractors_min: 2
+  n_distractors_max: 4
+  bm25_candidates: 20        # lấy top-20 BM25 rồi lọc (bỏ đoạn đúng, đoạn chứa đáp án)
+  noans_exclude_same_doc: true   # câu không có đáp án: không lấy nhiễu cùng bài viết
+  retriever_config: configs/retrieval/bm25_syllable.yaml   # chỉ dùng mục `bm25` (k1, b, tokenizer)
+  prompt_version: v1
+  few_shot: false            # lúc đánh giá adapter (rag_hybrid_lora.yaml) phải đặt giống

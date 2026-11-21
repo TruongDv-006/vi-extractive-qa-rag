@@ -1,0 +1,181 @@
+# Module 06: Fine-tune LLM nhỏ bằng (Q)LoRA
+
+## 1. Mục tiêu
+
+Đáp ứng phần **mở rộng** của đề: *fine-tune LLM nhỏ bằng LoRA*. Nhóm kiểm tra xem QLoRA trên một LLM khoảng 1.5B, huấn luyện bằng dữ liệu tạo từ ViQuAD train, có:
+1. trả lời **ngắn và đúng định dạng** hơn (gần với span, có trích `[i]`),
+2. **từ chối đúng** hơn khi tài liệu không có thông tin (câu không có đáp án),
+3. **ít ảo giác** hơn (đánh giá ở E4.1)
+
+so với chính mô hình đó trước khi fine-tune, và so với LLM chính lớn hơn dùng zero-shot hoặc few-shot.
+
+## 2. Phụ trách
+
+- **Chủ module:** TV1 (chuyển từ gợi ý ban đầu của đề sang để cân tải T3, ghi rõ trong báo cáo) · **Reviewer:** TV2 · TV3 hỗ trợ phần đánh giá qua `run_rag`
+- **Tuần:** T2 (dữ liệu SFT, task T2-TV1-07) → T3 (huấn luyện và đánh giá, T3-TV1-01, 02)
+
+## 3. Cây file
+
+```
+src/viqa/lora/
+├── __init__.py
+├── data.py                 T2   ViQuAD train → hội thoại SFT (có đoạn nhiễu, xáo vị trí)
+└── train.py                T3   QLoRA (peft + trl), chỉ tính loss trên phần trả lời
+configs/lora/sft_data.yaml               T2   (dữ liệu SFT: số mẫu, đoạn nhiễu, tỉ lệ NoAns)
+configs/lora/qwen2.5-1.5b_qlora.yaml     T2–T3
+configs/rag/rag_hybrid_lora.yaml         T3   (đánh giá: generator.adapter)
+scripts/lora/
+├── build_sft_data.py       T2
+└── train_lora.py           T3
+notebooks/colab/run_lora.ipynb           T3
+results/lora/E5.1.json, E5.2.json        T3
+tests/test_lora_data.py                  T2
+```
+
+## 4. Dữ liệu SFT (`lora/data.py`)
+
+Lệnh: `python scripts/lora/build_sft_data.py --config configs/lora/sft_data.yaml` (CPU, vài phút).
+Đầu ra: `data/processed/sft/{train,val}.jsonl`, kèm `train_stats.json` (thống kê) và
+`train_config.yaml` (config đã resolve) cùng thư mục.
+
+1. **Nguồn:** chỉ lấy từ **split train** ViQuAD. Script đọc thêm `val.jsonl`, `test.jsonl` chỉ
+   để kiểm tra rò rỉ: không qid nào **và** không pid nào của val/test được có trong pool
+   (`check_no_leakage`); `build_sft_split` cũng nhận `forbidden_qids` và báo lỗi nếu có rò rỉ.
+2. **Val SFT tách ngay trong train, theo bài viết** (`split_train_for_sft`, dùng lại
+   `split_by_title`, `val_title_ratio = 0.05`, khoảng 6/124 bài). Lý do: val ViQuAD đã dùng để
+   tune ngưỡng và chọn mô hình QA, test để báo cáo, nên không được đụng; tách theo title để
+   câu val SFT không có cùng đoạn văn với câu train SFT, nếu không loss val đánh giá thấp
+   overfit. Val SFT lấy 500 mẫu, chỉ để theo dõi loss.
+3. **Mỗi mẫu** dùng **cùng template** `prompts.py` v1 (`build_prompt(mode="rag")`) để huấn
+   luyện khớp với lúc suy luận:
+   - Tài liệu gồm **đoạn đúng** và **k đoạn nhiễu**, `k ~ U{2..4}` cho từng câu. Đoạn nhiễu lấy
+     từ top-20 BM25 (`bm25_syllable`, cùng k1/b/tokenizer với E2.1) theo câu hỏi, **dựng lại
+     index chỉ trên kho đoạn của train** (index toàn kho có đoạn val/test). Lấy theo thứ tự
+     xếp hạng (nhiễu khó trước) sau khi **loại**: đoạn đúng; đoạn **chứa đáp án** (so khớp
+     `normalize_answer`, theo ranh giới âm tiết) để không có "đoạn nhiễu nhưng thực ra đúng";
+     với câu không có đáp án thì loại thêm đoạn chứa `plausible_answers` và đoạn **cùng bài
+     viết** (`noans_exclude_same_doc`), vì câu hỏi bẫy được viết dựa trên bài đó và đoạn khác
+     cùng bài có thể trả lời được. Câu không đủ 2 đoạn nhiễu hợp lệ bị bỏ qua (có đếm).
+   - **Xáo thứ tự** bằng `Random(f"{seed}:{qid}")` (seed 42) để đoạn đúng không luôn ở `[1]`;
+     RNG riêng từng câu nên mẫu của một câu không đổi khi thêm/bớt câu khác.
+   - Câu trả lời mẫu: với câu có đáp án là `"<đáp án> [i]"` (i là vị trí đoạn đúng, giống
+     few-shot `"1765 [1]"`); với câu không có đáp án là đúng câu
+     `"Không tìm thấy thông tin trong tài liệu."`.
+   - **Quy ước câu không có đáp án:** vẫn đưa **đoạn gốc** (đoạn câu hỏi được viết dựa trên,
+     không chứa đáp án) cộng đoạn nhiễu; `gold_position` là vị trí đoạn gốc, chỉ dùng để kiểm
+     tra và phân tích, không xuất hiện trong câu trả lời.
+   - `few_shot: false` mặc định (chuỗi ngắn hơn khoảng 250 token; mô hình học định dạng từ
+     chính dữ liệu). Khi đánh giá adapter phải đặt `prompt.few_shot` giống lúc tạo dữ liệu.
+4. **Kích thước:** 8000 mẫu train (lấy mẫu ngẫu nhiên, seed 42) và 500 mẫu val. Chỉ gọi BM25
+   cho câu được chọn.
+5. **Tỉ lệ câu không có đáp án** (`data.unanswerable_ratio`): `null` giữ như gốc (~32%, E5.1);
+   E5.2 thử 0.15 so với 0.30 bằng `--set` (ghi ra file train khác để không ghi đè).
+6. Ghi theo schema [03 §3.8](../03-luong-du-lieu-va-giao-dien.md#38-dữ-liệu-sft-cho-lora-dataprocessedsfttrainvaljsonl-tv1),
+   có `gold_position` để kiểm tra. Mọi mẫu qua `validate_sft_example` trước khi ghi.
+7. **Lưu ý độ dài:** đoạn ViQuAD trung bình khoảng 180 âm tiết; với 5 đoạn, lượt user có thể
+   vượt `max_seq_len = 1024` token. Xem `user_chars` trong `train_stats.json` và đo bằng
+   tokenizer Qwen trước khi huấn luyện; nếu vượt thì tăng `max_seq_len` hoặc giảm
+   `n_distractors_max`, **không** để bị cắt mất phần câu hỏi/câu trả lời.
+
+| Hàm (`viqa.lora.data`) | Vai trò |
+|---|---|
+| `passages_from_records` | Gom kho đoạn `{pid: {pid, doc_id, title, text}}` từ bản ghi train |
+| `split_train_for_sft` | Tách pool SFT-train/SFT-val theo title |
+| `check_no_leakage` | Báo lỗi nếu qid/pid của val/test lọt vào |
+| `answer_texts`, `contains_answer` | Đáp án dùng để lọc nhiễu; so khớp sau chuẩn hóa |
+| `select_distractors` | Lọc top-k của retriever thành đoạn nhiễu hợp lệ |
+| `build_sft_example` | Xáo đoạn, gọi `format_prompt`, thêm lượt assistant, gán `gold_position` |
+| `compute_quotas`, `build_sft_split` | Hạn mức có/không đáp án, lấy mẫu và dựng cả split |
+| `validate_sft_example` | Kiểm tra schema §3.8, câu từ chối, `[i]` khớp `gold_position` |
+
+Module này thuần: prompt builder (`format_prompt`) và retriever (`retrieve`) được truyền vào dưới
+dạng hàm, nên test dùng hàm giả; chỉ `scripts/lora/build_sft_data.py` import
+`viqa.generation.prompts` và `viqa.retrieval.bm25`.
+
+Config `configs/lora/sft_data.yaml` (các khóa `data.*`):
+
+| Khóa | Mặc định |
+|---|---|
+| `source` / `forbidden` | `data/processed/viquad/train.jsonl` / `[val.jsonl, test.jsonl]` |
+| `train_file` / `val_file` | `data/processed/sft/train.jsonl` / `val.jsonl` |
+| `val_title_ratio` / `n_train` / `n_val` | 0.05 / 8000 / 500 |
+| `unanswerable_ratio` | `null` (giữ như gốc) |
+| `n_distractors_min` / `n_distractors_max` / `bm25_candidates` | 2 / 4 / 20 |
+| `noans_exclude_same_doc` | `true` |
+| `retriever_config` | `configs/retrieval/bm25_syllable.yaml` (chỉ dùng mục `bm25`) |
+| `prompt_version` / `few_shot` | `v1` / `false` |
+
+## 5. Huấn luyện (`lora/train.py`)
+
+| Thành phần | Thiết lập |
+|---|---|
+| Mô hình nền | `Qwen/Qwen2.5-1.5B-Instruct` (cùng chat template với suy luận) |
+| Lượng tử | 4-bit **NF4**, double quantization, compute dtype **fp16** (T4 không có bf16) |
+| LoRA | r = 16, α = 32, dropout = 0,05; target modules: `q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj` |
+| Tối ưu | lr 2e-4, warmup 3%, giảm theo cosine, `paged_adamw_8bit`, 1–2 epoch |
+| Batch | batch 4 × gradient accumulation 4 (batch hiệu dụng 16), `max_seq_len` 1024, gradient checkpointing |
+| Loss | **Chỉ tính trên phần trả lời của assistant**; token prompt được mask |
+| Thư viện | `peft` (LoRA), `trl` (`SFTTrainer`), `bitsandbytes`. **Pin phiên bản** vì API của trl hay thay đổi |
+| Đầu ra | Adapter (vài chục MB) ở `outputs/lora/E5.1/`, đẩy lên HF Hub private; log W&B |
+| Thời gian ước tính | Khoảng 1–3 giờ trên T4 với 5–10 nghìn mẫu |
+
+Phần nhóm tự cài: chuyển dữ liệu thành SFT (đoạn nhiễu, xáo vị trí, định dạng trích dẫn), cấu hình huấn luyện và đánh giá. Phần dùng thư viện: peft, trl, bitsandbytes. Ghi rõ cả hai trong báo cáo.
+
+## 6. Đánh giá (E5.1)
+
+| So sánh | Chế độ | Metric |
+|---|---|---|
+| Qwen2.5-1.5B base và Qwen2.5-1.5B + LoRA | oracle và hybrid, trên test1000 | EM, F1, Contain, refusal P/R/F1, false refusal rate, citation acc |
+| 1.5B + LoRA và LLM chính (3B hoặc 7B, few-shot) | hybrid | Như trên, cộng độ trễ |
+| Ảo giác | E4.1 (điều kiện thứ 3) | Phân bố nhãn, hallucination rate |
+
+Chạy bằng `run_rag.py` với `configs/rag/rag_hybrid_lora.yaml` (`generator.model_id` là base 1.5B, `generator.adapter` là đường dẫn adapter). Dùng **cùng** prompt v1, top-k và tập câu hỏi với E3.x.
+
+## 7. Cấu hình (`configs/lora/qwen2.5-1.5b_qlora.yaml`)
+
+| Khóa | Mặc định |
+|---|---|
+| `exp_id` | `E5.1` |
+| `base_model` | `Qwen/Qwen2.5-1.5B-Instruct` |
+| `quantization.load_in_4bit` / `quant_type` / `double_quant` / `compute_dtype` | true / `nf4` / true / `float16` |
+| `lora.r` / `alpha` / `dropout` / `target_modules` | 16 / 32 / 0.05 / (danh sách ở mục 5) |
+| `train.learning_rate` / `num_epochs` / `warmup_ratio` / `scheduler` | 2e-4 / 1 / 0.03 / `cosine` |
+| `train.batch_size` / `grad_accum` / `max_seq_len` / `gradient_checkpointing` / `optim` | 4 / 4 / 1024 / true / `paged_adamw_8bit` |
+| `data.train_file` / `val_file` | `data/processed/sft/train.jsonl` / `val.jsonl` |
+| `data.n_train` / `unanswerable_ratio` / `n_distractors_min`, `_max` / `prompt_version` | 8000 / `null` (giữ như gốc) / 2, 4 / `v1` (xem §4) |
+| `output_dir` / `hub.repo_id` | `outputs/lora/E5.1` / _(điền)_ |
+
+## 8. Lệnh chạy dự kiến
+
+```bash
+python scripts/lora/build_sft_data.py --config configs/lora/sft_data.yaml
+python scripts/lora/train_lora.py     --config configs/lora/qwen2.5-1.5b_qlora.yaml        # trên Kaggle (Save & Run All)
+python scripts/rag/run_rag.py         --config configs/rag/rag_hybrid_lora.yaml
+python scripts/rag/eval_rag.py        --config configs/rag/rag_hybrid_lora.yaml
+```
+
+## 9. Kiểm thử
+
+| Test | Nội dung |
+|---|---|
+| `test_lora_data.py` | Không lọt qid val/test (và báo lỗi khi có); đúng schema §3.8; câu không có đáp án trả lời đúng nguyên văn câu từ chối; `[i]` khớp `gold_position` và đoạn ở vị trí đó là đoạn gốc; số đoạn nhiễu trong 2–4; không đoạn nhiễu nào chứa đáp án; vị trí đoạn đúng được xáo; deterministic theo seed; hạn mức tỉ lệ không đáp án; val SFT tách theo title. Dùng prompt/retriever giả, chạy CPU |
+| (slow) smoke train | 10 bước trên 32 mẫu: loss giảm, adapter lưu và nạp lại được |
+
+## 10. Lưu ý kỹ thuật
+
+- **Padding phải** khi huấn luyện, **padding trái** khi sinh. Phải thêm `eos` vào cuối câu trả lời để mô hình biết lúc nào dừng.
+- Merge adapter vào mô hình nền 4-bit sẽ bị **mất mát**. Khi suy luận, nạp mô hình nền 4-bit rồi gắn adapter (không merge). Nếu muốn merge thì merge vào bản fp16 (khoảng 3 GB với 1.5B).
+- Theo dõi overfitting: loss val tăng, hoặc mô hình từ chối quá nhiều (false refusal rate tăng).
+- Không để prompt huấn luyện và prompt đánh giá lệch nhau (cùng `prompt_version`).
+- Lưu checkpoint adapter mỗi N bước, vì Kaggle có thể ngắt phiên.
+
+## 11. Definition of Done
+
+- [ ] Dữ liệu SFT đã sinh và test xanh (T2).
+- [ ] Adapter E5.1 đã huấn luyện, có trên HF Hub, run W&B được chia sẻ (T3).
+- [ ] `results/lora/E5.1.json` đã so sánh base với LoRA (oracle, hybrid) và đã đưa vào E4.1 (T3).
+- [ ] Siêu tham số đầy đủ đã đưa vào phụ lục của báo cáo (T4).
+
+## 12. Câu hỏi vấn đáp liên quan
+
+Xem [07 §4](../07-on-tap-van-dap.md#4-tv1-extractive-qa-và-lora), câu 11–14: công thức LoRA, vì sao B khởi tạo bằng 0, NF4 và double quantization, vì sao chỉ tính loss trên phần trả lời, vì sao xáo vị trí đoạn đúng.

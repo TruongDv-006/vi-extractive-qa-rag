@@ -1,0 +1,216 @@
+{
+  "exp_id": "E1.1",
+  "module": "qa",
+  "description": "XLM-R-base, huấn luyện đầy đủ",
+  "owner": "tv1",
+  "date": "2026-11-21",
+  "config_path": "configs/qa/xlmr_base.yaml",
+  "config": {
+    "exp_id": "E1.1",
+    "description": "XLM-R-base, huấn luyện đầy đủ",
+    "seed": 42,
+    "output_dir": "outputs/qa/E1.1",
+    "results_dir": "results/qa",
+    "save_checkpoint": true,
+    "model": {
+      "name": "FacebookAI/xlm-roberta-base",
+      "type": "xlmr",
+      "dropout": 0.1
+    },
+    "data": {
+      "train": "data/processed/viquad/train.jsonl",
+      "val": "data/processed/viquad/val.jsonl",
+      "test": "data/processed/viquad/test.jsonl",
+      "train_fraction": 1.0,
+      "val_limit": null
+    },
+    "preprocess": {
+      "max_length": 384,
+      "doc_stride": 128,
+      "max_question_tokens": 64
+    },
+    "train": {
+      "learning_rate": 3e-05,
+      "num_epochs": 3,
+      "batch_size": 16,
+      "grad_accum": 1,
+      "eval_batch_size": 64,
+      "warmup_ratio": 0.1,
+      "weight_decay": 0.01,
+      "max_grad_norm": 1.0,
+      "fp16": true,
+      "gradient_checkpointing": false,
+      "log_every": 50
+    },
+    "postprocess": {
+      "n_best": 20,
+      "max_answer_tokens": 30,
+      "null_threshold": 0.0
+    },
+    "wandb": {
+      "enabled": true,
+      "project": "viqa-rag",
+      "entity": null
+    }
+  },
+  "git_commit": "d90bf28",
+  "wandb_url": "https://wandb.ai/truongdinh06-i-h-c-qu-c-gia-tp-hcm/viqa-rag/runs/ulhnepmg",
+  "split": "test",
+  "n_examples": 3814,
+  "n_train_examples": 24932,
+  "hardware": "Tesla T4 x2",
+  "runtime_minutes": 33.2,
+  "train_null_threshold": 0.0,
+  "best_epoch": 3,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 2.2837,
+      "exact": 35.49,
+      "f1": 51.63,
+      "total": 3522,
+      "HasAns_exact": 50.28,
+      "HasAns_f1": 74.33,
+      "HasAns_total": 2363,
+      "NoAns_exact": 5.35,
+      "NoAns_f1": 5.35,
+      "NoAns_total": 1159,
+      "best_exact": 43.67,
+      "best_exact_thresh": -2.064453125,
+      "best_f1": 54.61,
+      "best_f1_thresh": -1.595703125
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.3348,
+      "exact": 48.44,
+      "f1": 60.55,
+      "total": 3522,
+      "HasAns_exact": 43.21,
+      "HasAns_f1": 61.26,
+      "HasAns_total": 2363,
+      "NoAns_exact": 59.1,
+      "NoAns_f1": 59.1,
+      "NoAns_total": 1159,
+      "best_exact": 49.66,
+      "best_exact_thresh": -0.40625,
+      "best_f1": 61.02,
+      "best_f1_thresh": -0.3984375
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.0246,
+      "exact": 50.6,
+      "f1": 64.23,
+      "total": 3522,
+      "HasAns_exact": 47.52,
+      "HasAns_f1": 67.84,
+      "HasAns_total": 2363,
+      "NoAns_exact": 56.86,
+      "NoAns_f1": 56.86,
+      "NoAns_total": 1159,
+      "best_exact": 51.05,
+      "best_exact_thresh": -0.79296875,
+      "best_f1": 64.27,
+      "best_f1_thresh": -0.025390625
+    }
+  ],
+  "artifacts": {
+    "predictions": "outputs/qa/E1.1/predictions_test.json",
+    "checkpoint": "truongdinh/viqa-xlmr-base-E1.1"
+  },
+  "train_val_metrics": {
+    "exact": 50.6,
+    "f1": 64.23,
+    "total": 3522,
+    "HasAns_exact": 47.52,
+    "HasAns_f1": 67.84,
+    "HasAns_total": 2363,
+    "NoAns_exact": 56.86,
+    "NoAns_f1": 56.86,
+    "NoAns_total": 1159,
+    "best_exact": 51.05,
+    "best_exact_thresh": -0.79296875,
+    "best_f1": 64.27,
+    "best_f1_thresh": -0.025390625
+  },
+  "eval_config": {
+    "exp_id": "E1.1",
+    "description": "XLM-R-base, huấn luyện đầy đủ",
+    "seed": 42,
+    "output_dir": "outputs/qa/E1.1",
+    "results_dir": "results/qa",
+    "save_checkpoint": true,
+    "model": {
+      "name": "FacebookAI/xlm-roberta-base",
+      "type": "xlmr",
+      "dropout": 0.1
+    },
+    "data": {
+      "train": "data/processed/viquad/train.jsonl",
+      "val": "data/processed/viquad/val.jsonl",
+      "test": "data/processed/viquad/test.jsonl",
+      "train_fraction": 1.0,
+      "val_limit": null
+    },
+    "preprocess": {
+      "max_length": 384,
+      "doc_stride": 128,
+      "max_question_tokens": 64
+    },
+    "train": {
+      "learning_rate": 3e-05,
+      "num_epochs": 3,
+      "batch_size": 16,
+      "grad_accum": 1,
+      "eval_batch_size": 64,
+      "warmup_ratio": 0.1,
+      "weight_decay": 0.01,
+      "max_grad_norm": 1.0,
+      "fp16": true,
+      "gradient_checkpointing": false,
+      "log_every": 50
+    },
+    "postprocess": {
+      "n_best": 20,
+      "max_answer_tokens": 30,
+      "null_threshold": "auto"
+    },
+    "wandb": {
+      "enabled": true,
+      "project": "viqa-rag",
+      "entity": null
+    }
+  },
+  "eval_git_commit": "01d22bb",
+  "eval_hardware": "Tesla T4 x2",
+  "eval_runtime_minutes": 0.9,
+  "null_threshold": 0.265625,
+  "null_threshold_tuned_on": "val",
+  "metrics": {
+    "exact": 53.46,
+    "f1": 62.59,
+    "total": 3814,
+    "HasAns_exact": 52.09,
+    "HasAns_f1": 65.22,
+    "HasAns_total": 2653,
+    "NoAns_exact": 56.59,
+    "NoAns_f1": 56.59,
+    "NoAns_total": 1161
+  },
+  "val_metrics": {
+    "exact": 50.37,
+    "f1": 64.37,
+    "total": 3522,
+    "HasAns_exact": 48.5,
+    "HasAns_f1": 69.37,
+    "HasAns_total": 2363,
+    "NoAns_exact": 54.18,
+    "NoAns_f1": 54.18,
+    "NoAns_total": 1159,
+    "best_exact": 51.05,
+    "best_exact_thresh": -0.79296875,
+    "best_f1": 64.37,
+    "best_f1_thresh": 0.265625
+  }
+}

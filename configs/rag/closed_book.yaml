@@ -1,0 +1,30 @@
+# Thí nghiệm E3.1: Closed-book baseline với LLM chính
+# Mục tiêu: Đo năng lực trả lời câu hỏi trực tiếp của LLM khi không có tài liệu (cận dưới của RAG)
+
+exp_id: E3.1
+description: Closed-book baseline với LLM chính (Qwen2.5-7B-Instruct 4-bit)
+seed: 42
+mode: closed_book
+retriever_config: null
+top_k: 0
+
+generator:
+  type: llm
+  model_id: Qwen/Qwen2.5-7B-Instruct
+  quantization: 4bit
+  adapter: null
+  max_new_tokens: 128
+  batch_size: 8
+
+prompt:
+  version: v0
+  few_shot: false
+
+eval:
+  split: val
+  sample_size: 200
+  seed: 42
+  references: data/processed/viquad/val.jsonl
+
+output_dir: outputs/rag/E3.1
+results_dir: results/rag

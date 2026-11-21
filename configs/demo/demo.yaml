@@ -1,0 +1,47 @@
+# Cấu hình Demo Chatbot Gradio (ViQA-RAG)
+# Theo đặc tả docs/modules/08-demo-chatbot.md §6
+
+corpora:
+  viquad:
+    name: "ViQuAD (Wikipedia tiếng Việt)"
+    corpus: data/processed/corpus/viquad_corpus.jsonl
+    retrievers:
+      bm25: configs/retrieval/bm25_syllable.yaml
+      dense: configs/retrieval/dense_me5_base.yaml
+  quyche:
+    name: "Quy chế đào tạo ĐHQGHN"
+    corpus: data/processed/corpus/quyche_corpus.jsonl
+    retrievers:
+      bm25: configs/retrieval/bm25_syllable.yaml
+
+readers:
+  xlmr:
+    name: "XLM-R-base (E1.1)"
+    checkpoint: outputs/qa/E1.1
+  phobert:
+    name: "PhoBERT-base (E1.2)"
+    checkpoint: outputs/qa/E1.2
+
+llms:
+  qwen_7b:
+    name: "Qwen2.5-7B-Instruct (4-bit NF4)"
+    model_id: "Qwen/Qwen2.5-7B-Instruct"
+    quantization: "4bit"
+    adapter: null
+  qwen_3b:
+    name: "Qwen2.5-3B-Instruct (fp16)"
+    model_id: "Qwen/Qwen2.5-3B-Instruct"
+    quantization: "none"
+    adapter: null
+
+defaults:
+  corpus: "viquad"
+  retriever: "bm25"
+  top_k: 5
+  generator: "qwen_7b"
+
+prompt_version: "v1"
+
+server:
+  share: false
+  port: 7860

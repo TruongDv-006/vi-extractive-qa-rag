@@ -1,0 +1,34 @@
+{
+  "exp_id": "E3.5",
+  "module": "rag",
+  "description": "RAG với Oracle Passage + Qwen2.5-7B-Instruct (4-bit NF4)",
+  "owner": "tv3",
+  "date": "2026-11-19",
+  "config_path": "configs/rag/rag_oracle.yaml",
+  "split": "test",
+  "n_examples": 1000,
+  "metrics": {
+    "exact": 29.9,
+    "f1": 30.35,
+    "contain": 30.0,
+    "has_ans_exact": 0.86,
+    "has_ans_f1": 1.51,
+    "has_ans_contain": 1.01,
+    "no_ans_exact": 96.38,
+    "no_ans_f1": 96.38,
+    "refusal_precision": 31.04,
+    "refusal_recall": 96.38,
+    "refusal_f1": 46.96,
+    "false_refusal_rate": 93.53,
+    "citation_acc": 0.0,
+    "latency_retrieve_ms": 0.0,
+    "latency_generate_ms": 597.21,
+    "latency_total_ms": 597.21,
+    "n_total": 1000,
+    "n_has_ans": 696,
+    "n_no_ans": 304
+  },
+  "artifacts": {
+    "predictions": "outputs/rag/E3.5/test.jsonl"
+  }
+}

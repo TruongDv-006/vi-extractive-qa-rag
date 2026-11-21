@@ -1,0 +1,220 @@
+{
+  "exp_id": "E1.2",
+  "module": "qa",
+  "description": "PhoBERT-base (tách từ RDRSegmenter)",
+  "owner": "tv1",
+  "date": "2026-11-21",
+  "config_path": "configs/qa/phobert_base.yaml",
+  "config": {
+    "exp_id": "E1.2",
+    "description": "PhoBERT-base (tách từ RDRSegmenter)",
+    "seed": 42,
+    "output_dir": "outputs/qa/E1.2",
+    "results_dir": "results/qa",
+    "save_checkpoint": true,
+    "model": {
+      "name": "vinai/phobert-base-v2",
+      "type": "phobert",
+      "dropout": 0.1
+    },
+    "data": {
+      "train": "data/processed/viquad/train.jsonl",
+      "val": "data/processed/viquad/val.jsonl",
+      "test": "data/processed/viquad/test.jsonl",
+      "train_fraction": 1.0,
+      "val_limit": null
+    },
+    "preprocess": {
+      "max_length": 256,
+      "doc_stride": 128,
+      "max_question_tokens": 64,
+      "segmenter": "vncorenlp",
+      "vncorenlp_dir": "outputs/cache/vncorenlp"
+    },
+    "train": {
+      "learning_rate": 3e-05,
+      "num_epochs": 3,
+      "batch_size": 16,
+      "grad_accum": 1,
+      "eval_batch_size": 64,
+      "warmup_ratio": 0.1,
+      "weight_decay": 0.01,
+      "max_grad_norm": 1.0,
+      "fp16": true,
+      "gradient_checkpointing": false,
+      "log_every": 50
+    },
+    "postprocess": {
+      "n_best": 20,
+      "max_answer_tokens": 30,
+      "null_threshold": "auto"
+    },
+    "wandb": {
+      "enabled": true,
+      "project": "viqa-rag",
+      "entity": null
+    }
+  },
+  "git_commit": "1a34781",
+  "wandb_url": "https://wandb.ai/truongdinh06-i-h-c-qu-c-gia-tp-hcm/viqa-rag/runs/thtlcs7h",
+  "split": "test",
+  "n_examples": 3814,
+  "n_train_examples": 24932,
+  "hardware": "Tesla T4 x2",
+  "runtime_minutes": 21.5,
+  "best_epoch": 3,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 2.0085,
+      "exact": 46.2,
+      "f1": 61.88,
+      "total": 3522,
+      "HasAns_exact": 48.41,
+      "HasAns_f1": 71.79,
+      "HasAns_total": 2363,
+      "NoAns_exact": 41.67,
+      "NoAns_f1": 41.67,
+      "NoAns_total": 1159,
+      "best_exact": 47.3,
+      "best_exact_thresh": -2.169921875,
+      "best_f1": 61.88,
+      "best_f1_thresh": -0.71484375
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.0822,
+      "exact": 55.42,
+      "f1": 69.38,
+      "total": 3522,
+      "HasAns_exact": 49.56,
+      "HasAns_f1": 70.36,
+      "HasAns_total": 2363,
+      "NoAns_exact": 67.39,
+      "NoAns_f1": 67.39,
+      "NoAns_total": 1159,
+      "best_exact": 56.16,
+      "best_exact_thresh": -2.037109375,
+      "best_f1": 69.41,
+      "best_f1_thresh": -1.3671875
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.7585,
+      "exact": 55.93,
+      "f1": 70.58,
+      "total": 3522,
+      "HasAns_exact": 52.48,
+      "HasAns_f1": 74.31,
+      "HasAns_total": 2363,
+      "NoAns_exact": 62.99,
+      "NoAns_f1": 62.99,
+      "NoAns_total": 1159,
+      "best_exact": 57.47,
+      "best_exact_thresh": -3.138671875,
+      "best_f1": 70.58,
+      "best_f1_thresh": -0.3125
+    }
+  ],
+  "artifacts": {
+    "predictions": "outputs/qa/E1.2/predictions_test.json",
+    "checkpoint": "truongdinh/viqa-phobert-base-E1.2"
+  },
+  "train_val_metrics": {
+    "exact": 55.93,
+    "f1": 70.58,
+    "total": 3522,
+    "HasAns_exact": 52.48,
+    "HasAns_f1": 74.31,
+    "HasAns_total": 2363,
+    "NoAns_exact": 62.99,
+    "NoAns_f1": 62.99,
+    "NoAns_total": 1159,
+    "best_exact": 57.47,
+    "best_exact_thresh": -3.138671875,
+    "best_f1": 70.58,
+    "best_f1_thresh": -0.3125
+  },
+  "train_null_threshold": -0.3125,
+  "eval_config": {
+    "exp_id": "E1.2",
+    "description": "PhoBERT-base (tách từ RDRSegmenter)",
+    "seed": 42,
+    "output_dir": "outputs/qa/E1.2",
+    "results_dir": "results/qa",
+    "save_checkpoint": true,
+    "model": {
+      "name": "vinai/phobert-base-v2",
+      "type": "phobert",
+      "dropout": 0.1
+    },
+    "data": {
+      "train": "data/processed/viquad/train.jsonl",
+      "val": "data/processed/viquad/val.jsonl",
+      "test": "data/processed/viquad/test.jsonl",
+      "train_fraction": 1.0,
+      "val_limit": null
+    },
+    "preprocess": {
+      "max_length": 256,
+      "doc_stride": 128,
+      "max_question_tokens": 64,
+      "segmenter": "vncorenlp",
+      "vncorenlp_dir": "outputs/cache/vncorenlp"
+    },
+    "train": {
+      "learning_rate": 3e-05,
+      "num_epochs": 3,
+      "batch_size": 16,
+      "grad_accum": 1,
+      "eval_batch_size": 64,
+      "warmup_ratio": 0.1,
+      "weight_decay": 0.01,
+      "max_grad_norm": 1.0,
+      "fp16": true,
+      "gradient_checkpointing": false,
+      "log_every": 50
+    },
+    "postprocess": {
+      "n_best": 20,
+      "max_answer_tokens": 30,
+      "null_threshold": "auto"
+    },
+    "wandb": {
+      "enabled": true,
+      "project": "viqa-rag",
+      "entity": null
+    }
+  },
+  "eval_git_commit": "1a34781",
+  "eval_hardware": "Tesla T4 x2",
+  "eval_runtime_minutes": 0.7,
+  "null_threshold": -0.3125,
+  "null_threshold_tuned_on": "val",
+  "metrics": {
+    "exact": 60.88,
+    "f1": 70.88,
+    "total": 3814,
+    "HasAns_exact": 59.22,
+    "HasAns_f1": 73.59,
+    "HasAns_total": 2653,
+    "NoAns_exact": 64.69,
+    "NoAns_f1": 64.69,
+    "NoAns_total": 1161
+  },
+  "val_metrics": {
+    "exact": 55.93,
+    "f1": 70.58,
+    "total": 3522,
+    "HasAns_exact": 52.48,
+    "HasAns_f1": 74.31,
+    "HasAns_total": 2363,
+    "NoAns_exact": 62.99,
+    "NoAns_f1": 62.99,
+    "NoAns_total": 1159,
+    "best_exact": 57.47,
+    "best_exact_thresh": -3.138671875,
+    "best_f1": 70.58,
+    "best_f1_thresh": -0.3125
+  }
+}

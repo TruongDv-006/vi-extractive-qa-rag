@@ -1,0 +1,41 @@
+# Thí nghiệm E3.8: Retriever hybrid + extractive reader (thay LLM bằng model QA đã fine-tune)
+# Mục tiêu: so với RAG sinh bằng LLM (E3.4) trên cùng retriever và cùng test1000.
+#   python scripts/rag/run_reader.py --config configs/rag/reader_hybrid.yaml
+#   python scripts/rag/eval_rag.py   --config configs/rag/reader_hybrid.yaml
+# Đổi reader: --set generator.reader_checkpoint=<HF id|thư mục> --set generator.reader_exp_id=E1.1
+#   --set generator.qa_config=configs/qa/xlmr_base.yaml
+#   --set generator.null_threshold_from=results/qa/E1.1.json
+
+exp_id: E3.8
+description: Hybrid RRF + extractive reader XLM-R-large (E1.3)
+seed: 42
+mode: reader
+# Cùng retriever với E3.4 (rag_hybrid.yaml). Nếu E2.8 (weighted) tốt hơn E2.7 trên val thì đổi
+# sang configs/retrieval/hybrid_weighted.yaml cho cả hai thí nghiệm.
+retriever_config: configs/retrieval/hybrid_rrf.yaml
+top_k: 5
+
+corpus: data/processed/corpus/viquad_corpus.jsonl
+
+generator:
+  type: reader
+  reader_checkpoint: truongdinh/viqa-xlmr-large-E1.3   # model QA tốt nhất (F1 test 72,07)
+  reader_exp_id: E1.3                                  # ghi vào output: generator = "reader:E1.3"
+  qa_config: configs/qa/xlmr_large.yaml                # lấy preprocess/postprocess giống lúc đánh giá
+  # τ: null_threshold (số) > null_threshold_from (results/qa/*.json, τ đã tune trên val)
+  #    > null_threshold.json trong checkpoint.
+  null_threshold: null
+  null_threshold_from: results/qa/E1.3.json
+  batch_size: 32                                       # số câu hỏi mỗi lô (truy hồi + ghi file)
+
+prompt:
+  version: none   # reader không dùng prompt
+
+eval:
+  split: test
+  subset_file: configs/rag/subsets/test1000_qids.txt
+  references: data/processed/viquad/test.jsonl
+  qrels: data/processed/qrels/viquad_test.jsonl
+
+output_dir: outputs/rag/E3.8
+results_dir: results/rag
