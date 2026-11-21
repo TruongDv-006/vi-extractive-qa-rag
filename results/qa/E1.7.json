@@ -1,0 +1,78 @@
+{
+  "exp_id": "E1.7",
+  "module": "qa",
+  "description": "Sweep train.learning_rate = [2e-05, 3e-05, 5e-05]",
+  "owner": "tv1",
+  "date": "2026-11-21",
+  "config_path": "configs/qa/xlmr_base.yaml",
+  "git_commit": "3f4e502",
+  "split": "val",
+  "n_examples": 3522,
+  "hardware": "Tesla T4 x1",
+  "param": "train.learning_rate",
+  "runs": [
+    {
+      "exp_id": "E1.7-lr2e-5",
+      "train.learning_rate": 2e-05,
+      "exact": 40.86,
+      "f1": 53.35,
+      "HasAns_f1": 61.4,
+      "NoAns_exact": 36.93,
+      "null_threshold": 0.216796875,
+      "best_epoch": 1,
+      "runtime_minutes": 11.6,
+      "wandb_url": "https://wandb.ai/truongdinh06-i-h-c-qu-c-gia-tp-hcm/viqa-rag/runs/0kl2tway"
+    },
+    {
+      "exp_id": "E1.7-lr3e-5",
+      "train.learning_rate": 3e-05,
+      "exact": 42.22,
+      "f1": 55.1,
+      "HasAns_f1": 62.96,
+      "NoAns_exact": 39.09,
+      "null_threshold": 0.19921875,
+      "best_epoch": 1,
+      "runtime_minutes": 11.9,
+      "wandb_url": "https://wandb.ai/truongdinh06-i-h-c-qu-c-gia-tp-hcm/viqa-rag/runs/r3n7vaij"
+    },
+    {
+      "exp_id": "E1.7-lr5e-5",
+      "train.learning_rate": 5e-05,
+      "exact": 40.77,
+      "f1": 54.87,
+      "HasAns_f1": 68.8,
+      "NoAns_exact": 26.49,
+      "null_threshold": 0.7392578125,
+      "best_epoch": 1,
+      "runtime_minutes": 11.2,
+      "wandb_url": "https://wandb.ai/truongdinh06-i-h-c-qu-c-gia-tp-hcm/viqa-rag/runs/gnswvvj6"
+    }
+  ],
+  "best": {
+    "exp_id": "E1.7-lr3e-5",
+    "train.learning_rate": 3e-05,
+    "exact": 42.22,
+    "f1": 55.1,
+    "HasAns_f1": 62.96,
+    "NoAns_exact": 39.09,
+    "null_threshold": 0.19921875,
+    "best_epoch": 1,
+    "runtime_minutes": 11.9,
+    "wandb_url": "https://wandb.ai/truongdinh06-i-h-c-qu-c-gia-tp-hcm/viqa-rag/runs/r3n7vaij"
+  },
+  "metrics": {
+    "exact": 42.22,
+    "f1": 55.1,
+    "total": 3522,
+    "HasAns_exact": 43.76,
+    "HasAns_f1": 62.96,
+    "HasAns_total": 2363,
+    "NoAns_exact": 39.09,
+    "NoAns_f1": 39.09,
+    "NoAns_total": 1159,
+    "best_exact": 43.55,
+    "best_exact_thresh": -0.6875,
+    "best_f1": 55.1,
+    "best_f1_thresh": 0.19921875
+  }
+}
