@@ -31,6 +31,7 @@ configs/rag/
 scripts/rag/
 ├── run_rag.py             T2   (cờ --make-subset để tạo test1000 một lần)
 ├── eval_rag.py            T2
+├── run_reader.py          T2·TV1  retriever + extractive reader (E3.8), đánh giá bằng eval_rag.py
 └── sample_for_annotation.py  T2–T3
 results/rag/llm_smoke_test.md   T1
 notebooks/colab/run_rag.ipynb   T2
@@ -104,7 +105,12 @@ Với câu không có đáp án ở chế độ oracle, đoạn đúng **có li�
 
 ### 5.5 `rag/reader_pipeline.py` (TV1)
 
-- `ReaderPipeline(retriever, qa_predictor, top_k)`: truy hồi top-k → `QAPredictor.predict_over_passages` → bản ghi 3.7 với `mode = "reader"`, `generator = "reader:<exp_id>"`, `cited_pids = [pid của span tốt nhất]`, `abstained = true` nếu mọi đoạn đều null.
+- `ReaderPipeline(retriever, qa_predictor, corpus, top_k, reader_name, retriever_name)`: truy hồi top-k (`batch_search`/`search` của `Retriever`) → lấy `text` theo `pid` từ `corpus` (giống `RAGPipeline.get_passage`) → `QAPredictor.predict_over_passages` → bản ghi 3.7 với `mode = "reader"`, `generator = "reader:<reader_name>"` (exp_id của model QA, vd. `reader:E1.3`), `cited_pids = [pid của span tốt nhất]` (`[]` khi từ chối), `abstained = true` nếu mọi đoạn đều null.
+- Khi từ chối, `answer = ""` (không ghi câu từ chối chuẩn), khớp `parse_output` của TV3 và cách `rag_metrics` chấm câu NoAns (so với gold rỗng). Demo hiển thị câu từ chối chuẩn dựa vào cờ `abstained`.
+- `prompt_version = "none"` (reader không có prompt). `raw_output` là span thô: trùng `answer` khi trả lời; khi từ chối là span điểm cao nhất nếu bỏ qua ngưỡng τ (để phân tích từ chối nhầm).
+- `latency_ms.generate` là thời gian reader đọc top-k đoạn của câu đó; `retrieve` là thời gian truy hồi của lô chia đều cho số câu.
+- `answer(question, qid)` cho demo; `run(questions, out_path, batch_size)` chạy theo lô, ghi dần JSONL, bỏ qua qid đã có (chạy tiếp được), loại dòng cuối ghi dở nếu phiên bị ngắt giữa lúc ghi.
+- Module không import code của TV2 (chỉ cần retriever có `search(query, k)` trả hit có `pid`, `score`, `rank`), nên test chạy độc lập.
 - Dùng cho E3.8 và làm tùy chọn "Extractive reader" trong demo.
 
 ### 5.6 Scripts
@@ -112,6 +118,7 @@ Với câu không có đáp án ở chế độ oracle, đoạn đúng **có li�
 | Script | Việc làm |
 |---|---|
 | `run_rag.py --config ...` | Nạp câu hỏi theo `eval.split` và lọc bằng `eval.subset_file` → dựng retriever (qua factory) và generator (LLM hoặc reader) → `run` → `outputs/rag/<exp_id>/<split>.jsonl`. Cờ `--make-subset 1000` (chạy **một lần**, task T2-TV3-03) tạo `configs/rag/subsets/test1000_qids.txt` bằng cách lấy mẫu phân tầng theo có/không đáp án, seed 42 |
+| `run_reader.py --config ...` | Như `run_rag.py` nhưng generator là extractive reader: dựng retriever từ `retriever_config`, nạp `QAPredictor` từ `generator.reader_checkpoint` (τ theo `generator.null_threshold` → `null_threshold_from` → file trong checkpoint) → `ReaderPipeline.run` → `outputs/rag/<exp_id>/<split>.jsonl`. Đánh giá bằng `eval_rag.py` với cùng config |
 | `eval_rag.py --config ...` | Output, references và qrels → `rag_metrics.evaluate` → `results/rag/<exp_id>.json` (kèm các phân tách và CI); in 5 ví dụ tốt và 5 ví dụ xấu |
 | `sample_for_annotation.py` | Theo [04 §8](../04-thi-nghiem-va-danh-gia.md#8-giao-thức-đánh-giá-ảo-giác): chọn qid, gom output của các điều kiện, xáo thứ tự, ghi batch ẩn điều kiện và file khóa |
 
@@ -125,7 +132,9 @@ Với câu không có đáp án ở chế độ oracle, đoạn đúng **có li�
 | `top_k` | 5 | Ablation E3.6: 1, 3, 5 |
 | `generator.type` | `llm` | `llm` hoặc `reader` |
 | `generator.model_id` / `quantization` / `adapter` | _(LLM chính)_ / `4bit` / `null` | `adapter` dùng cho E5.1 |
-| `generator.reader_checkpoint` | `outputs/qa/E1.1` hoặc HF id | Khi `type = reader` |
+| `generator.reader_checkpoint` | `outputs/qa/E1.1` hoặc HF id | Khi `type = reader`. E3.8 dùng `truongdinh/viqa-xlmr-large-E1.3` |
+| `generator.reader_exp_id` / `qa_config` | `E1.3` / `configs/qa/xlmr_large.yaml` | Khi `type = reader`: tên ghi vào `generator`; lấy `preprocess`/`postprocess` giống lúc đánh giá QA |
+| `generator.null_threshold` / `null_threshold_from` | `null` / `results/qa/E1.3.json` | Khi `type = reader`: τ đã tune trên val |
 | `generator.max_new_tokens` / `batch_size` | 128 / 8 | |
 | `prompt.version` / `few_shot` | `v1` / true | |
 | `eval.split` / `subset_file` | `test` / `configs/rag/subsets/test1000_qids.txt` | |
@@ -141,7 +150,8 @@ python scripts/rag/run_rag.py  --config configs/rag/closed_book.yaml
 python scripts/rag/run_rag.py  --config configs/rag/rag_hybrid.yaml
 python scripts/rag/eval_rag.py --config configs/rag/rag_hybrid.yaml
 python scripts/rag/run_rag.py  --config configs/rag/rag_hybrid.yaml --set exp_id=E3.6 --set top_k=3
-python scripts/rag/run_rag.py  --config configs/rag/reader_hybrid.yaml
+python scripts/rag/run_reader.py --config configs/rag/reader_hybrid.yaml
+python scripts/rag/eval_rag.py   --config configs/rag/reader_hybrid.yaml
 python scripts/rag/sample_for_annotation.py --exps E3.1 E3.4 E5.1 --n 60 --shared 50
 ```
 
@@ -152,6 +162,7 @@ python scripts/rag/sample_for_annotation.py --exps E3.1 E3.4 E5.1 --n 60 --share
 | `test_prompts.py` | Đánh số đúng [1..k]; có tiêu đề; few-shot không chứa qid của test; các version khác nhau thì tạo prompt khác nhau |
 | `test_generation_postprocess.py` | Tách đúng `[2]`, `[1][3]`; bỏ chỉ số ngoài khoảng; nhận diện các biến thể của câu từ chối; cắt bỏ phần mô hình lặp lại prompt |
 | `test_rag_pipeline.py` | Dùng retriever giả và generator giả: output đúng schema 3.7; chế độ oracle dùng đúng `gold_pids`; chạy tiếp được (chạy lần hai không sinh lại qid đã có) |
+| `test_reader_pipeline.py` | Retriever giả + predictor giả và `QAPredictor` với model tí hon: đủ trường 3.7, `mode = "reader"`, `cited_pids` đúng hoặc `[]` khi từ chối (τ rất âm), tôn trọng `top_k`, chạy tiếp được kể cả khi dòng cuối ghi dở |
 
 ## 9. Lưu ý kỹ thuật
 
