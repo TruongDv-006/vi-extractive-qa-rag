@@ -158,22 +158,44 @@ def build_features(
         q_ids = q_enc["input_ids"][ex_idx][:max_question_tokens]  # cắt câu hỏi quá dài
         c_ids = c_enc["input_ids"][ex_idx]
         c_offsets = [tuple(off) for off in c_enc["offset_mapping"][ex_idx]]
-        budget = context_budget(tokenizer, max_length, len(q_ids))
-        for start in window_starts(len(c_ids), budget, doc_stride):
-            win_ids = c_ids[start : start + budget]
-            input_ids, ctx_offset = build_pair_ids(tokenizer, q_ids, win_ids)
-            offsets: list[tuple[int, int] | None] = [None] * len(input_ids)
-            offsets[ctx_offset : ctx_offset + len(win_ids)] = c_offsets[start : start + budget]
-            n_pad = max_length - len(input_ids)
-            features.append(
-                {
-                    "input_ids": input_ids + [tokenizer.pad_token_id] * n_pad,
-                    "attention_mask": [1] * len(input_ids) + [0] * n_pad,
-                    "offset_mapping": offsets + [None] * n_pad,
-                    "example_index": ex_idx,
-                }
-            )
+        features.extend(
+            make_windows(tokenizer, ex_idx, q_ids, c_ids, c_offsets, max_length, doc_stride)
+        )
     return features
+
+
+def make_windows(
+    tokenizer: Any,
+    ex_idx: int,
+    q_ids: list[int],
+    c_ids: list[int],
+    c_offsets: list[tuple[int, int] | None],
+    max_length: int,
+    doc_stride: int,
+) -> list[dict]:
+    """Chia token ngữ cảnh của MỘT bản ghi thành các cửa sổ và ghép với câu hỏi.
+
+    `c_offsets[k]` là đoạn ký tự (trong ngữ cảnh gốc) của token ngữ cảnh thứ k, hoặc `None` nếu
+    không xác định được. Dùng chung cho XLM-R (offset từ tokenizer) và PhoBERT (offset của từ
+    chứa subword, xem `phobert_align`).
+    """
+    budget = context_budget(tokenizer, max_length, len(q_ids))
+    windows = []
+    for start in window_starts(len(c_ids), budget, doc_stride):
+        win_ids = c_ids[start : start + budget]
+        input_ids, ctx_offset = build_pair_ids(tokenizer, q_ids, win_ids)
+        offsets: list[tuple[int, int] | None] = [None] * len(input_ids)
+        offsets[ctx_offset : ctx_offset + len(win_ids)] = c_offsets[start : start + budget]
+        n_pad = max_length - len(input_ids)
+        windows.append(
+            {
+                "input_ids": input_ids + [tokenizer.pad_token_id] * n_pad,
+                "attention_mask": [1] * len(input_ids) + [0] * n_pad,
+                "offset_mapping": offsets + [None] * n_pad,
+                "example_index": ex_idx,
+            }
+        )
+    return windows
 
 
 def prepare_train_features(
@@ -188,11 +210,21 @@ def prepare_train_features(
     Một câu hỏi có thể sinh nhiều feature (một feature cho mỗi cửa sổ). Cột
     `example_index` cho biết feature thuộc bản ghi thứ mấy trong `examples`.
     """
+    feats = build_features(examples, tokenizer, max_length, doc_stride, max_question_tokens)
+    return train_columns(examples, feats)
+
+
+def train_columns(examples: list[dict], features: list[dict]) -> dict[str, list]:
+    """Gán nhãn (start, end) cho các feature và gom thành cột (dùng chung cho XLM-R và PhoBERT).
+
+    `features` có định dạng của `build_features`: offset ký tự của token ngữ cảnh, `None` ở
+    các token còn lại. Đáp án không nằm trọn trong cửa sổ, hoặc câu không có đáp án → (CLS, CLS).
+    """
     out: dict[str, list] = {
         k: [] for k in ("input_ids", "attention_mask", "start_positions", "end_positions")
     }
     out["example_index"] = []
-    for feat in build_features(examples, tokenizer, max_length, doc_stride, max_question_tokens):
+    for feat in features:
         answer = _first_answer(examples[feat["example_index"]])
         if answer is None:
             start_tok, end_tok = CLS_INDEX, CLS_INDEX
@@ -222,10 +254,16 @@ def prepare_eval_features(
     padding được đặt `None` để hậu xử lý không bao giờ chọn span nằm ngoài ngữ cảnh.
     `example_id` là `qid` của bản ghi gốc, dùng để gộp dự đoán của nhiều cửa sổ.
     """
+    feats = build_features(examples, tokenizer, max_length, doc_stride, max_question_tokens)
+    return eval_columns(examples, feats)
+
+
+def eval_columns(examples: list[dict], features: list[dict]) -> dict[str, list]:
+    """Gom feature đánh giá thành cột: input_ids, attention_mask, example_id, offset_mapping."""
     out: dict[str, list] = {
         k: [] for k in ("input_ids", "attention_mask", "example_id", "offset_mapping")
     }
-    for feat in build_features(examples, tokenizer, max_length, doc_stride, max_question_tokens):
+    for feat in features:
         out["input_ids"].append(feat["input_ids"])
         out["attention_mask"].append(feat["attention_mask"])
         out["example_id"].append(examples[feat["example_index"]]["qid"])
