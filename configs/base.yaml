@@ -14,3 +14,12 @@ num_workers: 2
 text:
   segmenter: vncorenlp
   tone_normalization: true
+data:
+  quyche:
+    files:
+      - Quy-che-DTDH-3626.pdf
+    chunk:
+      mode: structure
+      max_words: 300
+      window: 200
+      stride: 100
