@@ -1,0 +1,26 @@
+{
+  "exp_id": "E3.1",
+  "module": "rag",
+  "description": "Closed-book baseline với LLM (Qwen/Qwen2.5-7B-Instruct 4bit)",
+  "owner": "tv3",
+  "date": "2026-11-19",
+  "config_path": "configs/rag/closed_book.yaml",
+  "hardware": "Kaggle T4 x1",
+  "split": "val_smoke_200",
+  "n_examples": 200,
+  "metrics": {
+    "exact": 0.5,
+    "f1": 5.23,
+    "has_ans_exact": 0.75,
+    "has_ans_f1": 7.81,
+    "no_ans_exact": 0.0,
+    "contain": 4.48,
+    "refusal_rate": 0.0,
+    "n_total": 200,
+    "n_has_ans": 134,
+    "n_no_ans": 66
+  },
+  "artifacts": {
+    "predictions": "outputs/rag/E3.1/predictions_val200.jsonl"
+  }
+}

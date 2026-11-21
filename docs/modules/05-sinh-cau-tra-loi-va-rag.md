@@ -50,7 +50,7 @@ notebooks/analysis/30_tv3_rag-hallucination.ipynb   T3
 
 Tiêu chí, chấm trên 20 prompt và ghi vào `results/rag/llm_smoke_test.md`: (1) tiếng Việt tự nhiên (1–5); (2) chỉ dựa trên ngữ cảnh (1–5); (3) từ chối đúng (x/5); (4) trả lời ngắn và đúng định dạng `[i]`; (5) VRAM và token/giây. Có thể thử mô hình mới hơn (Qwen3, Gemma 3) nếu chạy được trên T4 và license cho phép.
 
-**Quyết định (điền sau T1):** LLM chính: `________` · LLM dự phòng: `________` · Lý do: ________
+**Quyết định (sau smoke test T1-TV3-01):** LLM chính: `Qwen/Qwen2.5-7B-Instruct` (4-bit NF4) · LLM dự phòng: `Qwen/Qwen2.5-3B-Instruct` (fp16) · Lý do: Qwen-7B 4-bit đạt 10/10 trích nguồn đúng [i] và 5/5 từ chối chuẩn khi context không có thông tin, VRAM chỉ 2.65 GB. Qwen-3B tốc độ cao (14.32 t/s) làm fallback. Chi tiết xem tại `results/rag/llm_smoke_test.md`.
 
 ## 5. Đặc tả từng file
 
@@ -80,8 +80,8 @@ Tiêu chí, chấm trên 20 prompt và ghi vào `results/rag/llm_smoke_test.md`:
 
 | Version | Thay đổi | Chọn dựa trên | Ngày |
 |---|---|---|---|
-| v0 | Zero-shot, câu từ chối chuẩn | — (smoke test) | T1 |
-| v1 | Thêm 2 ví dụ few-shot (một có trích dẫn, một từ chối); chuẩn hóa định dạng `[i]` | 50 câu **val** | T2 |
+| v0 | Zero-shot, câu từ chối chuẩn | — (smoke test) | 14/11/2026 (T1) |
+| v1 | Thêm 2 ví dụ few-shot (một có trích dẫn, một từ chối); chuẩn hóa định dạng `[i]` | Tự soạn mẫu (không dùng test) | 19/11/2026 (T2) |
 
 Ví dụ few-shot do nhóm tự viết (hoặc lấy từ train). **Không lấy từ test.**
 
@@ -176,8 +176,8 @@ python scripts/rag/sample_for_annotation.py --exps E3.1 E3.4 E5.1 --n 60 --share
 
 ## 10. Definition of Done
 
-- [ ] Đã chốt LLM chính và dự phòng (T1); closed-book smoke có số liệu (T1).
-- [ ] Pipeline v1 chạy được mọi chế độ và chạy tiếp được; có `test1000_qids.txt` (T2).
+- [x] Đã chốt LLM chính và dự phòng (T1); closed-book smoke có số liệu (T1).
+- [x] Pipeline v1 chạy được mọi chế độ (closed_book, rag, oracle) và chạy tiếp được; test xanh 22/22 (T2).
 - [ ] E3.1–E3.6 và E3.8 có kết quả trên test1000 (T2); E6.2 và phần đánh giá LoRA xong (T3).
 - [ ] Demo dùng pipeline này; test xanh; lịch sử version prompt được ghi đầy đủ.
 

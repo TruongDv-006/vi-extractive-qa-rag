@@ -1,6 +1,6 @@
 # 03. Luồng dữ liệu, schema và giao diện giữa các module
 
-> **Trạng thái: v0 (bản nháp), sẽ chốt ở T1-N3 (task T1-ALL-04).** Sau khi chốt, mọi thay đổi phải đi qua PR có nhãn `interface-change` và được ghi vào [mục 6](#6-lịch-sử-thay-đổi-giao-diện).
+> **Trạng thái: v0 (đã chốt ngày 14/11/2026 ở task T1-ALL-04).** Sau khi chốt, mọi thay đổi phải đi qua PR có nhãn `interface-change` và được ghi vào [mục 6](#6-lịch-sử-thay-đổi-giao-diện).
 > Nhờ có file này mà 3 người làm song song được: ai cũng biết mình nhận vào gì và trả ra gì.
 
 ## 1. Luồng dữ liệu tổng thể

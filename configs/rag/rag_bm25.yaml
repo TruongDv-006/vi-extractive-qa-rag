@@ -1,0 +1,32 @@
+# Thí nghiệm E3.2: RAG với BM25 + LLM chính
+# Mục tiêu: Đánh giá RAG sử dụng công nghệ truy hồi từ khóa truyền thống (BM25)
+
+exp_id: E3.2
+description: RAG với BM25 syllable + Qwen2.5-7B-Instruct (4-bit NF4)
+seed: 42
+mode: rag
+retriever_config: configs/retrieval/bm25_syllable.yaml
+top_k: 5
+
+corpus: data/processed/corpus/viquad_corpus.jsonl
+
+generator:
+  type: llm
+  model_id: Qwen/Qwen2.5-7B-Instruct
+  quantization: 4bit
+  adapter: null
+  max_new_tokens: 128
+  batch_size: 8
+
+prompt:
+  version: v1
+  few_shot: true
+
+eval:
+  split: test
+  subset_file: configs/rag/subsets/test1000_qids.txt
+  references: data/processed/viquad/test.jsonl
+  qrels: data/processed/qrels/viquad_test.jsonl
+
+output_dir: outputs/rag/E3.2
+results_dir: results/rag

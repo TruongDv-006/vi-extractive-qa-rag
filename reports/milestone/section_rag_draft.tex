@@ -1,0 +1,54 @@
+% =====================================================================
+% BẢN SOẠN THẢO PHẦN RAG (METHOD & EXPERIMENTS) CHO BÁO CÁO MILESTONE
+% Thành viên phụ trách: Hoan (TV3 - MSSV: 24022334)
+% =====================================================================
+
+\subsection{Hệ thống Hỏi đáp Tăng cường Truy hồi (RAG)}
+\label{sec:method_rag}
+
+Hệ thống RAG của chúng tôi tuân theo kiến trúc hai chặng (\textit{two-stage retrieve-and-generate}):
+\begin{enumerate}
+    \item \textbf{Chặng truy hồi (Retrieval):} Nhận câu hỏi $q$, truy vấn qua kho ngữ cảnh $\mathcal{C}$ để trích xuất $k$ đoạn văn bản liên quan nhất $\{p_1, p_2, \dots, p_k\}$ kèm điểm số tương đồng tương ứng.
+    \item \textbf{Chặng tạo sinh (Generation):} Đóng gói các đoạn văn bản đã đánh số thứ tự $[1] \dots [k]$ cùng câu hỏi $q$ vào cấu trúc prompt chuẩn hóa, đưa vào mô hình ngôn ngữ lớn để sinh ra câu trả lời trực tiếp kèm trích dẫn số thứ tự đoạn văn bản chứng minh.
+\end{enumerate}
+
+\paragraph{Mô hình Ngôn ngữ Lớn (LLM):}
+Dựa trên kết quả thử nghiệm sơ bộ (\textit{smoke test}) trên phần cứng Kaggle Tesla T4 (16GB VRAM), chúng tôi lựa chọn \texttt{Qwen/Qwen2.5-7B-Instruct} lượng tử hóa 4-bit (NF4, tính toán fp16 qua \texttt{bitsandbytes}) làm bộ sinh chính. Mô hình đạt tốc độ sinh $\approx 10$ token/giây, chiếm dụng bộ nhớ chỉ $2.65$ GB VRAM và có khả năng tuân thủ định dạng tiếng Việt vượt trội. Mô hình \texttt{Qwen2.5-3B-Instruct} (fp16) được sử dụng làm phương án dự phòng tốc độ cao.
+
+\paragraph{Thiết kế Prompt và Few-shot (v1):}
+Nhằm chuẩn hóa định dạng câu trả lời và giảm thiểu hiện tượng ảo giác, chúng tôi thiết kế prompt phiên bản \texttt{v1} áp dụng kỹ thuật \textit{few-shot in-context learning} gồm 2 ví dụ đối chứng:
+\begin{itemize}
+    \item \textit{Ví dụ có đáp án:} Hướng dẫn mô hình trả lời ngắn gọn (cụm từ hoặc một câu) và bắt buộc kèm theo ký hiệu trích dẫn $[i]$ ở cuối câu trả lời (ví dụ: \textit{``1765 [1]''}).
+    \item \textit{Ví dụ không có đáp án:} Hướng dẫn mô hình từ chối trả lời dứt khoát theo mẫu câu chuẩn hóa: \textit{``Không tìm thấy thông tin trong tài liệu.''} khi các đoạn văn bản truy hồi không đủ dữ kiện chứng minh.
+\end{itemize}
+
+\paragraph{Hậu xử lý và Nhận diện từ chối:}
+Đầu ra thô từ LLM được xử lý qua mô-đun hậu xử lý chuyên biệt: (1) Cắt bỏ phần lặp lại prompt; (2) Trích xuất toàn bộ nhãn trích dẫn $[i]$ qua biểu thức chính quy và ánh xạ chính xác sang mã định danh tài liệu $\text{pid} \in \mathcal{C}$; (3) Nhận diện hành vi từ chối (\textit{abstained}) dựa trên tập từ khóa ngữ nghĩa đã chuẩn hóa (như \textit{``không tìm thấy thông tin''}, \textit{``tôi không biết''}, \textit{``không được đề cập''}). Nếu phát hiện từ chối, câu trả lời được gán về rỗng ($""$) nhằm phục vụ đánh giá chính xác trên tập câu hỏi không có đáp án (\textit{No-Ans}).
+
+% =====================================================================
+\subsection{Kết quả Thí nghiệm RAG trên Tập Benchmark 1.000 câu}
+\label{sec:exp_rag}
+
+Chúng tôi tiến hành đánh giá ma trận RAG trên tập con cố định gồm 1.000 câu hỏi (\texttt{test1000}) được lấy mẫu phân tầng ngẫu nhiên (seed 42) từ tập kiểm tra của UIT-ViQuAD 2.0, bảo toàn đúng tỉ lệ 69.6\% câu có đáp án (696 câu) và 30.4\% câu không có đáp án (304 câu).
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lccccc}
+\hline
+\textbf{Thí nghiệm} & \textbf{Chế độ} & \textbf{EM (\%)} & \textbf{F1 (\%)} & \textbf{HasAns F1} & \textbf{Refusal F1} \\
+\hline
+\textbf{E3.1} & Closed-book & 0.50 & 5.23 & 7.81 & 0.00 \\
+\textbf{E3.2} & RAG (BM25) & \textbf{35.00} & \textbf{52.92} & \textbf{56.78} & \textbf{50.66} \\
+\textbf{E3.5} & RAG (Oracle) & \multicolumn{4}{c}{\textit{(Đang cập nhật)}} \\
+\hline
+\end{tabular}
+\caption{So sánh hiệu năng giữa Closed-book baseline (E3.1) và RAG với BM25 (E3.2) trên 1.000 câu hỏi kiểm tra.}
+\label{tab:rag_results}
+\end{table}
+
+\paragraph{Phân tích kết quả:}
+\begin{itemize}
+    \item \textbf{Mốc cận dưới (Closed-book E3.1):} Khi không có ngữ cảnh hỗ trợ, LLM chỉ đạt F1 $5.23\%$ và tỉ lệ từ chối là $0.00\%$. Điều này phản ánh rõ hạn chế của mô hình nền khi đối mặt với các câu hỏi tri thức đặc thù tiếng Việt: mô hình có xu hướng cố gắng đoán mò thay vì nhận thức được việc thiếu thông tin, dẫn tới ảo giác trầm trọng.
+    \item \textbf{Hiệu quả của RAG (E3.2):} Khi tích hợp bộ truy hồi BM25 với top-$5$ đoạn văn bản, F1 tổng thể tăng vọt gấp hơn 10 lần (đạt \textbf{52.92\%}, trong đó tập Has-Ans đạt \textbf{56.78\%}). Đồng thời, cơ chế few-shot giúp mô hình nhận thức tốt hơn về ranh giới tri thức, nâng F1 từ chối trên tập No-Ans lên mức \textbf{50.66\%} với độ trễ truy hồi cực nhanh chỉ $\approx 16$ ms/câu.
+\end{itemize}

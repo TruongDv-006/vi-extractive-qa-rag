@@ -1,0 +1,35 @@
+# Core
+transformers>=4.46,<5
+datasets>=3.1,<4
+accelerate>=1.1,<2
+pyyaml>=6.0,<7
+tqdm>=4.66,<5
+numpy>=1.26,<3
+
+# Retrieval
+sentence-transformers>=3.2,<4
+faiss-cpu>=1.9,<2
+bm25s>=0.2,<1
+
+# Vietnamese text
+py-vncorenlp>=0.1.4
+pyvi>=0.1.1
+underthesea>=6.8,<7
+
+# Generation and fine-tuning (torch is supplied by Kaggle/Colab)
+bitsandbytes>=0.44,<1
+peft>=0.13,<1
+trl>=0.12,<1
+
+# Data, evaluation, application
+pandas>=2.2,<3
+scikit-learn>=1.5,<2
+matplotlib>=3.9,<4
+pymupdf>=1.24,<2
+python-docx>=1.1,<2
+gradio>=5.0,<6
+wandb>=0.18,<1
+
+# Development
+pytest>=8.3,<9
+ruff>=0.7,<1
