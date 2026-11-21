@@ -28,6 +28,7 @@ import math
 import random
 import subprocess
 import time
+from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -38,6 +39,7 @@ from torch.utils.data import DataLoader, TensorDataset
 from transformers import AutoTokenizer, get_linear_schedule_with_warmup
 
 from viqa.evaluation.qa_metrics import evaluate
+from viqa.qa import phobert_align, preprocess
 from viqa.qa.model import SpanQAModel
 from viqa.qa.postprocess import (
     apply_null_threshold,
@@ -45,7 +47,6 @@ from viqa.qa.postprocess import (
     nbest_records,
     tune_null_threshold,
 )
-from viqa.qa.preprocess import prepare_eval_features, prepare_train_features
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 THRESHOLD_FILE = "null_threshold.json"  # τ đã tune trên val, lưu cạnh checkpoint
@@ -223,7 +224,7 @@ def run(cfg: dict[str, Any]) -> dict[str, Any]:
     t0 = time.time()
     seed = int(cfg.get("seed", 42))
     _set_seed(seed)
-    dcfg, pcfg, tcfg = cfg["data"], cfg["preprocess"], cfg["train"]
+    dcfg, tcfg = cfg["data"], cfg["train"]
     post = cfg.get("postprocess", {})
     device = _device()
     use_fp16 = bool(tcfg.get("fp16", True)) and device.type == "cuda"  # fp16 chỉ trên GPU
@@ -237,8 +238,9 @@ def run(cfg: dict[str, Any]) -> dict[str, Any]:
     if dcfg.get("val_limit"):  # chỉ dùng khi chạy thử nhanh / test
         val_recs = val_recs[: int(dcfg["val_limit"])]
     tokenizer = AutoTokenizer.from_pretrained(cfg["model"].get("tokenizer", cfg["model"]["name"]))
-    train_feats = prepare_train_features(train_recs, tokenizer, **_pp_kwargs(pcfg))
-    val_feats = prepare_eval_features(val_recs, tokenizer, **_pp_kwargs(pcfg))
+    prep_train, prep_eval = make_featurizers(cfg, tokenizer)
+    train_feats = prep_train(train_recs)
+    val_feats = prep_eval(val_recs)
     print(f"train: {len(train_recs)} câu → {len(train_feats['input_ids'])} feature | "
           f"val: {len(val_recs)} câu → {len(val_feats['input_ids'])} feature | device={device}",
           flush=True)
@@ -339,7 +341,7 @@ def run_eval(cfg: dict[str, Any], split: str = "test",
     _set_seed(int(cfg.get("seed", 42)))
     if split == "val":
         raise ValueError("run_eval dùng cho test; số val đã có từ lúc huấn luyện")
-    dcfg, pcfg = cfg["data"], cfg["preprocess"]
+    dcfg = cfg["data"]
     post = cfg.get("postprocess", {})
     device = _device()
     use_fp16 = bool(cfg["train"].get("fp16", True)) and device.type == "cuda"
@@ -348,10 +350,11 @@ def run_eval(cfg: dict[str, Any], split: str = "test",
     print(f"Nạp checkpoint: {ckpt} | device={device}", flush=True)
     model = SpanQAModel.from_pretrained(ckpt).to(device)
     tokenizer = AutoTokenizer.from_pretrained(ckpt)
+    _, prep_eval = make_featurizers(cfg, tokenizer)
 
     # Bước 2: τ từ val
     val_recs = _read_jsonl(_resolve(dcfg["val"]))
-    val_feats = prepare_eval_features(val_recs, tokenizer, **_pp_kwargs(pcfg))
+    val_feats = prep_eval(val_recs)
     val_nbest = predict_nbest(model, val_recs, val_feats, cfg, device, use_fp16)
     tau, val_preds, val_odds, val_metrics = score_with_threshold(
         val_nbest, val_recs, post.get("null_threshold", "auto"))
@@ -359,7 +362,7 @@ def run_eval(cfg: dict[str, Any], split: str = "test",
 
     # Bước 3: áp τ cho split cần đánh giá
     recs = _read_jsonl(_resolve(dcfg[split]))
-    feats = prepare_eval_features(recs, tokenizer, **_pp_kwargs(pcfg))
+    feats = prep_eval(recs)
     nbest = predict_nbest(model, recs, feats, cfg, device, use_fp16)
     preds, null_odds = apply_null_threshold(nbest, tau)
     metrics = evaluate(preds, recs)
@@ -375,8 +378,13 @@ def run_eval(cfg: dict[str, Any], split: str = "test",
         "owner": "tv1", "config_path": cfg.get("_config_path", ""), "config": _public_cfg(cfg),
     }
     if "metrics" in result and result.get("split") == "val":
-        result["train_val_metrics"] = result.pop("metrics")  # số val lúc huấn luyện (τ cũ)
+        # Số val và τ lúc huấn luyện (có thể là τ cố định cũ) được đổi tên để không lẫn với τ
+        # và metric của lần đánh giá này.
+        result["train_val_metrics"] = result.pop("metrics")
+        if "null_threshold_used" in result:
+            result["train_null_threshold"] = result.pop("null_threshold_used")
     result.update({
+        "eval_config": _public_cfg(cfg),  # config lúc đánh giá; `config` là config lúc train
         "date": date.today().isoformat(),
         "eval_git_commit": _git_commit(),
         "split": split,
@@ -397,6 +405,37 @@ def run_eval(cfg: dict[str, Any], split: str = "test",
     })
     _write_json(results_path, result)
     return result
+
+
+# ---------------------------------------------------------------- tiền xử lý theo loại model
+FeatureFn = Callable[[list[dict]], dict[str, list]]
+
+
+def make_featurizers(cfg: dict[str, Any], tokenizer: Any) -> tuple[FeatureFn, FeatureFn]:
+    """Trả `(prep_train, prep_eval)` theo `model.type`: `xlmr` (fast tokenizer, offset có sẵn)
+    hoặc `phobert` (tách từ + căn chỉnh, `phobert_align`).
+
+    Với PhoBERT, `preprocess.segmenter` chọn bộ tách từ: `vncorenlp` (RDRSegmenter, mặc định,
+    khớp lúc pretrain) hoặc `syllable` (không ghép từ, ablation E1.6). Test có thể truyền sẵn
+    hàm tách từ qua khóa nội bộ `cfg["_segment_fn"]` để không cần Java.
+    """
+    kw = _pp_kwargs(cfg["preprocess"])
+    if cfg["model"].get("type", "xlmr") != "phobert":
+        return (lambda recs: preprocess.prepare_train_features(recs, tokenizer, **kw),
+                lambda recs: preprocess.prepare_eval_features(recs, tokenizer, **kw))
+    seg = cfg.get("_segment_fn") or _load_segmenter(cfg["preprocess"])
+    return (lambda recs: phobert_align.prepare_train_features(recs, tokenizer, seg, **kw),
+            lambda recs: phobert_align.prepare_eval_features(recs, tokenizer, seg, **kw))
+
+
+def _load_segmenter(pcfg: dict[str, Any]) -> phobert_align.SegmentFn:
+    name = pcfg.get("segmenter", "vncorenlp")
+    if name == "syllable":
+        return phobert_align.syllable_segmenter
+    if name == "vncorenlp":
+        return phobert_align.load_rdrsegmenter(
+            _resolve(pcfg.get("vncorenlp_dir", "outputs/cache/vncorenlp")))
+    raise ValueError(f"preprocess.segmenter không hỗ trợ: {name!r} (vncorenlp | syllable)")
 
 
 # ---------------------------------------------------------------- phụ trợ

@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 import pytest
-from transformers import AutoTokenizer, XLMRobertaConfig
+from transformers import AutoTokenizer, RobertaConfig, XLMRobertaConfig
 
 from viqa.qa.model import SpanQAModel
 from viqa.qa.train import run, run_eval, subsample
@@ -89,5 +89,39 @@ def test_run_eval_uses_val_threshold_on_test(tokenizer, tmp_path: Path) -> None:
     assert result["val_metrics"]["f1"] == result["val_metrics"]["best_f1"]  # τ tối ưu trên val
     assert "best_f1" not in result["metrics"]  # không có "τ tốt nhất trên test"
     assert "train_val_metrics" in result and "history" in result  # giữ thông tin huấn luyện
+    assert "null_threshold_used" not in result and "train_null_threshold" in result
+    assert result["eval_config"]["postprocess"]["null_threshold"] == "auto"
     for name in ("predictions_test.json", "null_odds_test.json", "nbest_test.jsonl"):
         assert (tmp_path / "out" / name).exists()
+
+
+def test_run_and_eval_phobert_without_java(tmp_path: Path) -> None:
+    # PhoBERT: tokenizer thật (chậm, không offset) + bộ tách âm tiết (không cần Java/VnCoreNLP).
+    try:
+        pho_tok = AutoTokenizer.from_pretrained("vinai/phobert-base-v2")
+    except Exception as exc:  # noqa: BLE001 — offline
+        pytest.skip(f"Không tải được tokenizer PhoBERT: {exc}")
+    config = RobertaConfig(
+        vocab_size=len(pho_tok), hidden_size=16, num_hidden_layers=1, num_attention_heads=2,
+        intermediate_size=32, max_position_embeddings=258, pad_token_id=pho_tok.pad_token_id,
+    )
+    cfg = {
+        "exp_id": "E_pho", "seed": 42,
+        "output_dir": str(tmp_path / "out"), "results_dir": str(tmp_path / "results"),
+        "model": {"name": "vinai/phobert-base-v2", "type": "phobert"},
+        "data": {"train": str(SAMPLES), "val": str(SAMPLES), "test": str(SAMPLES),
+                 "train_fraction": 0.5},
+        "preprocess": {"max_length": 128, "doc_stride": 32, "max_question_tokens": 32,
+                       "segmenter": "syllable"},
+        "train": {"learning_rate": 1e-3, "num_epochs": 1, "batch_size": 8,
+                  "eval_batch_size": 16, "log_every": 1000},
+        "postprocess": {"null_threshold": "auto"},
+        "wandb": {"enabled": False},
+        "_model": SpanQAModel.from_config(config),
+    }
+    result = run(cfg)
+    assert result["n_examples"] == 50
+    preds = json.loads((tmp_path / "out" / "predictions_val.json").read_text(encoding="utf-8"))
+    assert not any("_" in text for text in preds.values())  # đáp án cắt từ văn bản gốc
+    del cfg["_model"]
+    assert run_eval(cfg, split="test")["split"] == "test"
