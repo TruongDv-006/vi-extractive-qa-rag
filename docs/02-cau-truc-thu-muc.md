@@ -37,7 +37,7 @@ viqa-rag/
 │   ├── rag/                           [có]   closed_book, rag_bm25, rag_dense, rag_hybrid, rag_oracle,
 │   │   │                                     reader_hybrid, rag_hybrid_lora, rag_quyche (.yaml)              T1–T3·TV3
 │   │   └── subsets/test1000_qids.txt  T2·TV3 danh sách 1.000 qid test dùng chung cho mọi thí nghiệm RAG
-│   ├── lora/                          [có]   qwen2.5-1.5b_qlora.yaml                                          T2–T3·TV1
+│   ├── lora/                          [có]   sft_data (T2), qwen2.5-1.5b_qlora (.yaml)                        T2–T3·TV1
 │   └── demo/                          [có]   demo.yaml                                                        T2·TV3
 │
 ├── data/                              [có]
@@ -71,7 +71,7 @@ viqa-rag/
 │   ├── data/                          [có]   download_viquad, prepare_viquad (TV1), build_corpus, prepare_quyche (TV2)
 │   ├── qa/                            [có]   train_qa, eval_qa, predict_qa, merge_sweep                       TV1
 │   ├── retrieval/                     [có]   build_index, search, eval_retrieval                              TV2
-│   ├── rag/                           [có]   run_rag, eval_rag, sample_for_annotation                         TV3
+│   ├── rag/                           [có]   run_rag, eval_rag, sample_for_annotation (TV3), run_reader (TV1)
 │   ├── lora/                          [có]   build_sft_data, train_lora                                       TV1
 │   ├── eval/                          [có]   eval_hallucination (TV3), error_analysis (TV1)
 │   └── report/                        [có]   make_tables, make_figures                                        TV2
@@ -106,7 +106,7 @@ viqa-rag/
 │   ├── README.md                      [có]
 │   ├── shared/                        [có]   acl.sty, acl_natbib.bst, references.bib, figures/, tables/
 │   ├── proposal/                      [có]   main.tex, latexmkrc (XeLaTeX), NhomXX_DeTai10_Proposal.pdf     T1·TV1
-│   ├── milestone/                     [có]   main.tex, NhomXX_DeTai10_Milestone.pdf                         T3·TV1
+│   ├── milestone/                     [có]   main.tex, NhomXX_DeTai10_Milestone.pdf; section_*_draft.tex     T3·TV1
 │   └── final/                         [có]   main.tex, sections/*.tex, NhomXX_DeTai10.pdf                    T4·TV1
 │
 ├── slides/                            [có]   README.md, NhomXX_DeTai10_slides.pdf (T4·TV3)
@@ -194,6 +194,8 @@ YAML cho từng thí nghiệm. Mỗi file có `exp_id` và kế thừa `base.yam
 | `test_chunking.py` | Regex Chương/Điều/Khoản, độ dài chunk, tiêu đề được gắn vào chunk | TV2 |
 | `test_prompts.py`, `test_generation_postprocess.py` | Định dạng prompt, tách `[i]`, nhận diện từ chối | TV3 |
 | `test_rag_pipeline.py` | Mock retriever/generator, output đúng schema, chế độ oracle, chạy tiếp được sau khi ngắt | TV3 |
+| `test_reader_pipeline.py` | Retriever giả + reader: schema 3.7 `mode = reader`, từ chối khi mọi đoạn null, top-k, chạy tiếp sau khi ngắt | TV1 |
+| `test_lora_data.py` | Mẫu SFT đúng schema 3.8, không rò rỉ qid val/test, `[i]` khớp vị trí đoạn đúng, câu từ chối chuẩn, tất định theo seed | TV1 |
 | `test_rag_metrics.py`, `test_hallucination.py`, `test_stats.py` | Contain, metric từ chối, κ trên ma trận đồ chơi, bootstrap | TV3, TV2 |
 | `test_error_analysis.py` | Phân loại câu hỏi theo âm tiết (không nhầm "ai" trong "hai"), biên khi chia nhóm | TV1 |
 | `test_sft_data.py` | Không lọt qid của val/test, câu từ chối đúng chuẩn, chỉ số trích dẫn đúng | TV1 |
