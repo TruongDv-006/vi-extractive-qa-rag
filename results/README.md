@@ -20,7 +20,7 @@ Mỗi lần chạy có kết quả đưa vào báo cáo phải có một dòng �
 | exp_id | Mô tả | Người | Tuần | Config | Trạng thái | Metric chính | W&B / link | File kết quả |
 |---|---|---|---|---|---|---|---|---|
 | E1.0 | Smoke XLM-R-base, 20% train, 1 epoch | TV1 | T1 | `qa/xlmr_base.yaml` + `--set` | xong | F1 (val) = 35,61 (EM 33,42; HasAns F1 11,10; NoAns 85,59). Chỉ kiểm tra pipeline: gần bằng baseline luôn trả rỗng (32,91) | W&B tắt (Kaggle T4, 2,7 phút, commit `04ac678`) | `qa/E1.0.json` |
-| E1.1 | XLM-R-base, huấn luyện đầy đủ | TV1 | T2 | `qa/xlmr_base.yaml` | chưa | EM/F1 (test) | | `qa/E1.1.json` |
+| E1.1 | XLM-R-base, huấn luyện đầy đủ | TV1 | T2 | `qa/xlmr_base.yaml` | đang | Mới có val (τ = 0, epoch 3 tốt nhất): F1 = 64,23 (EM 50,60; HasAns F1 67,84; NoAns 56,86). Chưa có test: chờ `eval_qa.py` (tune τ trên val) | [W&B](https://wandb.ai/truongdinh06-i-h-c-qu-c-gia-tp-hcm/viqa-rag/runs/ulhnepmg) (Kaggle T4, 33,2 phút, commit `d90bf28`) | `qa/E1.1.json` |
 | E1.2 | PhoBERT-base (tách từ RDRSegmenter) | TV1 | T2 | `qa/phobert_base.yaml` | chưa | EM/F1 (test) | | `qa/E1.2.json` |
 | E1.3 | XLM-R-large | TV1 | T2 | `qa/xlmr_large.yaml` | chưa | EM/F1 (test) | | `qa/E1.3.json` |
 | E1.4 | PhoBERT-large (tùy chọn) | TV1 | T2–T3 | `qa/phobert_large.yaml` | chưa | EM/F1 (test) | | `qa/E1.4.json` |
