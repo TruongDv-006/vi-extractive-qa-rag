@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from itertools import pairwise
+
 import pytest
 
 from viqa.qa.preprocess import (
@@ -180,7 +182,7 @@ def test_window_starts():
     for n in range(1, 50):
         starts = window_starts(n, budget=7, doc_stride=3)
         assert starts[-1] + 7 >= n  # phủ hết
-        assert all(b - a == 4 for a, b in zip(starts, starts[1:]))
+        assert all(b - a == 4 for a, b in pairwise(starts))
 
 
 def test_single_window_matches_library(tokenizer):

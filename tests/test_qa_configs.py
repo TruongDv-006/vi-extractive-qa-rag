@@ -15,9 +15,9 @@ from transformers import XLMRobertaConfig
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "scripts" / "qa"))
 
-from train_qa import load_config
+from train_qa import load_config  # noqa: E402
 
-from viqa.qa.model import SpanQAModel
+from viqa.qa.model import SpanQAModel  # noqa: E402
 
 CONFIGS = sorted((REPO_ROOT / "configs" / "qa").glob("*.yaml"))
 

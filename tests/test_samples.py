@@ -40,7 +40,7 @@ def _check_span_obj(obj: dict, context: str) -> None:
     """Một object đáp án phải có 2 danh sách cùng độ dài và mọi span khớp nguyên văn context."""
     assert set(obj) == {"text", "answer_start"}
     assert len(obj["text"]) == len(obj["answer_start"])
-    for text, start in zip(obj["text"], obj["answer_start"]):
+    for text, start in zip(obj["text"], obj["answer_start"], strict=True):
         assert isinstance(text, str) and text
         assert isinstance(start, int) and start >= 0
         assert context[start : start + len(text)] == text
