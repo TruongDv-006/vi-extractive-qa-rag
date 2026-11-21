@@ -16,6 +16,12 @@ File này là hướng dẫn chung cho **Claude Code và cả nhóm** khi làm v
 ### Trạng thái hiện tại (cập nhật mỗi cuối tuần)
 
 - **Tuần 0 (05/11/2026):** mới có khung thư mục (`.gitkeep`, README) và tài liệu `docs/`. **Chưa có code**, chưa có `requirements.txt`, `pyproject.toml` hay config YAML. Task đầu tiên: `T1-TV2-01` (môi trường), `T1-TV1-01` (dữ liệu), `T1-TV3-01` (smoke test LLM).
+- **Tuần 2 (21/11/2026), phần TV1** (nhánh `tv1/qa-xlmr-full`):
+  - Xong E1.1–E1.4 và E1.7. Tốt nhất trên test là XLM-R-large (E1.3, F1 72,07). PhoBERT-base hơn XLM-R-base 8,3 F1. Checkpoint ở HF Hub `truongdinh/viqa-*` (private), kèm `null_threshold.json`. Bảng ở [results/README.md](results/README.md).
+  - Đã có: n-best và tune τ trên val (`eval_qa.py`), căn chỉnh PhoBERT (`phobert_align`, 98,95% đáp án khôi phục đúng), `QAPredictor`, `ReaderPipeline` (E3.8), code tạo dữ liệu SFT (`lora/data.py`).
+  - Notebook `notebooks/colab/run_qa.ipynb` chạy nhiều thí nghiệm song song trên 2 GPU T4.
+  - Phụ thuộc nhánh `origin/tv2/bm25-inverted-index` (retrieval, prompts, RAG pipeline): cần merge vào nhánh TV1 trước khi chạy E3.8 và tạo dữ liệu SFT; đã kiểm tra là không xung đột.
+  - Còn mở: chạy E3.8 (chờ index hybrid), câu hỏi quy chế của TV1 (chờ file quy chế), chốt `max_seq_len`/`few_shot` của SFT với TV3.
 
 ## 2. Thành viên và phân công
 
