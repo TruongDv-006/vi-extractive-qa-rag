@@ -45,7 +45,7 @@ Mỗi lần chạy có kết quả đưa vào báo cáo phải có một dòng �
 | E3.5 | RAG + Oracle (đoạn đúng, làm cận trên) | TV3 | T2 | `rag/rag_oracle.yaml` | chưa | EM/F1, Contain | | `rag/E3.5.json` |
 | E3.6 | Ablation top-k {1, 3, 5} | TV3 | T2 | `rag/rag_hybrid.yaml` + `--set` | chưa | F1, Contain | | `rag/E3.6.json` |
 | E3.7 | LLM chính so với LLM dự phòng (tùy chọn) | TV3 | T2–T3 | `rag/rag_hybrid.yaml` + `--set` | chưa | F1, Contain | | `rag/E3.7.json` |
-| E3.8 | Retriever + extractive reader | TV1, TV2 | T2 | `rag/reader_hybrid.yaml` | chưa | EM/F1 | | `rag/E3.8.json` |
+| E3.8 | Retriever + extractive reader | TV1, TV2 | T2 | `rag/reader_hybrid.yaml` | xong | **Test1000: F1 = 63,72, EM 54,50** (HasAns F1 65,68; NoAns 59,21; refusal F1 59,90; trích nguồn đúng 71,84%). Hybrid RRF (BM25 từ + e5-base) top-5 + reader XLM-R-large (E1.3, τ từ val). Retriever trúng: F1 71,47; trượt: 9,48. Độ trễ 133 ms/câu | Kaggle T4; reader [HF](https://huggingface.co/truongdinh/viqa-xlmr-large-E1.3) | `rag/E3.8.json` |
 | E4.1 | Gán nhãn ảo giác bằng tay (180 mẫu, κ) | TV3 + cả nhóm | T3 | — | chưa | % ảo giác, κ | | `hallucination/E4.1.json` |
 | E4.2 | Bộ chấm tự động (NLI / LLM-judge) so với nhãn tay | TV3 | T3 | — | chưa | Độ khớp, κ | | `hallucination/E4.2.json` |
 | E4.3 | Khả năng từ chối trên câu không có đáp án | TV3 | T2–T3 | (dùng output E3.x) | chưa | Refusal P/R/F1 | | `hallucination/E4.3.json` |

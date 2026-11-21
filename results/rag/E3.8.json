@@ -1,0 +1,36 @@
+{
+  "exp_id": "E3.8",
+  "module": "rag",
+  "description": "Hybrid RRF + extractive reader XLM-R-large (E1.3)",
+  "owner": "tv1",
+  "date": "2026-11-21",
+  "config_path": "configs/rag/reader_hybrid.yaml",
+  "split": "test",
+  "n_examples": 1000,
+  "metrics": {
+    "exact": 54.5,
+    "f1": 63.72,
+    "contain": 60.4,
+    "has_ans_exact": 52.44,
+    "has_ans_f1": 65.68,
+    "has_ans_contain": 60.92,
+    "no_ans_exact": 59.21,
+    "no_ans_f1": 59.21,
+    "refusal_precision": 60.61,
+    "refusal_recall": 59.21,
+    "refusal_f1": 59.9,
+    "false_refusal_rate": 16.81,
+    "citation_acc": 71.84,
+    "latency_retrieve_ms": 35.25,
+    "latency_generate_ms": 98.13,
+    "latency_total_ms": 133.38,
+    "n_total": 1000,
+    "n_has_ans": 696,
+    "n_no_ans": 304,
+    "retrieval_hit_f1": 71.47,
+    "retrieval_miss_f1": 9.48
+  },
+  "artifacts": {
+    "predictions": "outputs/rag/E3.8/test.jsonl"
+  }
+}
