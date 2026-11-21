@@ -94,11 +94,11 @@ viqa-rag/
 │
 ├── results/                           [có]   kết quả NHỎ có commit + sổ đăng ký thí nghiệm
 │   ├── README.md                      [có]   sổ đăng ký thí nghiệm
-│   ├── qa/ retrieval/ rag/ lora/      [có]   E*.json, llm_smoke_test.md
+│   ├── qa/ retrieval/ rag/ lora/      [có]   E*.json, llm_smoke_test.md, lora/sft_data_v1.md
 │   ├── hallucination/                 [có]   guideline.md, sample_qids.txt, E4.*.json
 │   │   └── annotations/               [có]   batch*_tv*.csv (nhãn tay), key_batch*.csv
 │   ├── figures/                       [có]   *.pdf / *.png cho báo cáo
-│   └── tables/                        [có]   *.tex / *.csv cho báo cáo
+│   └── tables/                        [có]   *.tex / *.csv cho báo cáo; v1_summary.md (bảng v1 điền tay, T2·TV1)
 │
 ├── outputs/                           (ignore, tự sinh) qa/, retrieval/, rag/, lora/, cache/
 │
