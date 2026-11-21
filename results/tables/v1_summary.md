@@ -9,6 +9,7 @@
 | QA (TV1) | `tv1/qa-xlmr-full` (working tree) | `3a16800` | `results/qa/E1.0.json` … `E1.4.json`, `E1.7.json` |
 | Retrieval (TV2) | `origin/tv2/bm25-inverted-index` | `45748b5` | `results/retrieval/E2.1.json`, `E2.1_test.json`, `E2.2.json`, `E2.2_test.json`, `E2.3.json` |
 | RAG (TV3) | `origin/tv2/bm25-inverted-index` | `45748b5` | `results/rag/E3.1.json`, `E3.2.json`, `E3.5.json` |
+| E3.8 (TV1) | `tv1/qa-xlmr-full` (working tree) | `6723442` + notebook `run_reader.ipynb` | `results/rag/E3.8.json` |
 | Model LLM, `prompt_version` của RAG | `origin/tv3/rag-pipeline` | `9c6b92d` | `configs/rag/{closed_book,rag_bm25,rag_oracle}.yaml` (JSON của E3.x chưa ghi hai trường này) |
 
 Các file trong `results/` trên `origin/tv3/rag-pipeline` (`9c6b92d`) giống hệt bản trên nhánh TV2. Nhánh `origin/tv3/llm-smoke-test` (`18dca47`) cũ hơn: chỉ có `E3.1.json` và `llm_smoke_test.md`, không có số nào mới.
@@ -88,16 +89,18 @@ LLM: `Qwen/Qwen2.5-7B-Instruct` 4-bit NF4, `max_new_tokens` 128 (theo config). M
 | exp_id | Cấu hình | Tập đánh giá | prompt | top-k | EM | F1 | Contain | HasAns EM | HasAns F1 | HasAns Contain | NoAns EM |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | E3.1 | Closed-book | **val_smoke_200** (134 HasAns / 66 NoAns) | v0 | 0 | 0,50 | 5,23 | 4,48 | 0,75 | 7,81 | — | 0,00 |
-| E3.2 | RAG + BM25 âm tiết (E2.1) | test1000 (696 / 304) | v1 | 5 | **35,00** | **52,92** | **44,30** | **31,03** | **56,78** | **44,40** | 44,08 |
+| E3.2 | RAG + BM25 âm tiết (E2.1) | test1000 (696 / 304) | v1 | 5 | 35,00 | 52,92 | 44,30 | 31,03 | 56,78 | 44,40 | 44,08 |
 | E3.5 | RAG + Oracle (đoạn đúng) | test1000 (696 / 304) | v1 | 1 | 29,90 | 30,35 | 30,00 | 0,86 | 1,51 | 1,01 | **96,38** |
+| E3.8 | Hybrid RRF + reader XLM-R-large (E1.3) | test1000 (696 / 304) | none | 5 | **54,50** | **63,72** | **60,40** | **52,44** | **65,68** | **60,92** | 59,21 |
 
 ### 3.2 Từ chối, trích nguồn, độ trễ
 
 | exp_id | Refusal P | Refusal R | Refusal F1 | Từ chối nhầm | Tỉ lệ từ chối | Citation acc. | Truy hồi (ms) | Sinh (ms) | Tổng (ms) |
 |---|---|---|---|---|---|---|---|---|---|
 | E3.1 | — | — | — | — | 0,00 | — | — | — | — |
-| E3.2 | **59,56** | 44,08 | **50,66** | **13,07** | — | 0,00 | 15,97 | 4.434,44 | 4.450,42 |
+| E3.2 | 59,56 | 44,08 | 50,66 | **13,07** | — | 0,00 | 15,97 | 4.434,44 | 4.450,42 |
 | E3.5 | 31,04 | **96,38** | 46,96 | 93,53 | — | 0,00 | 0,00 | 597,21 | 597,21 |
+| E3.8 | **60,61** | 59,21 | **59,90** | 16,81 | — | **71,84** | 35,25 | **98,13** | **133,38** |
 
 Khóa JSON: `exact`, `f1`, `contain`, `has_ans_exact`, `has_ans_f1`, `has_ans_contain`, `no_ans_exact`, `refusal_precision`, `refusal_recall`, `refusal_f1`, `false_refusal_rate` (từ chối nhầm trên câu HasAns), `refusal_rate` (chỉ có ở E3.1), `citation_acc`, `latency_retrieve_ms`, `latency_generate_ms`, `latency_total_ms`. Độ trễ tính trung bình mỗi câu, `batch_size` 8 (theo config). Phần cứng E3.1: Kaggle T4 x1; E3.2 và E3.5 không ghi phần cứng.
 
@@ -118,7 +121,6 @@ Khóa JSON: `exact`, `f1`, `contain`, `has_ans_exact`, `has_ans_f1`, `has_ans_co
 | E3.3 | RAG + Dense | BB | TV3 |
 | E3.4 | RAG + Hybrid | MR | TV3 |
 | E3.6 | Ablation top-k {1, 3, 5} | MR | TV3 |
-| E3.8 | Retriever + extractive reader (Hybrid + E1.1) | MR | TV1, TV2 |
 
 Các mục có lịch T2–T3 (E3.7, E4.3) chưa bắt buộc cho v1. Tất cả file JSON hiện có đều chưa có trường `ci95` (bootstrap CI, docs/04 nguyên tắc 6). Ngoài ra, sổ đăng ký trong `results/README.md` trên nhánh TV2 vẫn ghi trạng thái `chưa` cho E2.1–E2.3, E3.1, E3.2 và E3.5, dù các thí nghiệm này đã có file.
 
