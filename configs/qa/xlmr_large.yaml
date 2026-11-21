@@ -1,0 +1,52 @@
+# XLM-R-large cho Extractive QA trên UIT-ViQuAD 2.0 (E1.3, docs/modules/03 §6).
+# 560M tham số: trên T4 (16 GB) cần batch nhỏ + gradient accumulation + gradient checkpointing.
+#   python scripts/qa/train_qa.py --config configs/qa/xlmr_large.yaml
+#   python scripts/qa/eval_qa.py  --config configs/qa/xlmr_large.yaml --split test
+# TODO(TV1): thêm `base: configs/base.yaml` khi TV2 có viqa.common.config (T1-TV2-03).
+
+exp_id: E1.3
+description: XLM-R-large
+seed: 42
+output_dir: outputs/qa/${exp_id}
+results_dir: results/qa
+save_checkpoint: true
+
+model:
+  name: FacebookAI/xlm-roberta-large
+  type: xlmr
+  dropout: 0.1
+
+data:
+  train: data/processed/viquad/train.jsonl
+  val: data/processed/viquad/val.jsonl
+  test: data/processed/viquad/test.jsonl
+  train_fraction: 1.0
+  val_limit: null
+
+preprocess:
+  max_length: 384
+  doc_stride: 128
+  max_question_tokens: 64
+
+train:
+  learning_rate: 1.5e-5   # model large dễ mất ổn định với lr của bản base (3e-5)
+  num_epochs: 2
+  batch_size: 4
+  grad_accum: 8           # batch hiệu dụng 32
+  eval_batch_size: 32
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  fp16: true              # T4 không có bf16
+  gradient_checkpointing: true   # đổi thời gian lấy bộ nhớ (tính lại activation khi backward)
+  log_every: 200
+
+postprocess:
+  n_best: 20
+  max_answer_tokens: 30
+  null_threshold: auto    # tune τ cho F1 lớn nhất trên val, rồi dùng nguyên τ cho test
+
+wandb:
+  enabled: true
+  project: viqa-rag
+  entity: null
