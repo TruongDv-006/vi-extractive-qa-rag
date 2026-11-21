@@ -18,7 +18,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 # TODO(TV1): bỏ dòng này khi đã có pyproject.toml và `pip install -e .` (T1-TV2-01).
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from viqa.qa.sweep import merge_sweep
+from viqa.qa.sweep import merge_sweep  # noqa: E402
 
 
 def main() -> None:
@@ -37,7 +37,8 @@ def main() -> None:
     for row in merged["runs"]:
         mark = "  ← tốt nhất" if row["exp_id"] == merged["best"]["exp_id"] else ""
         print(f"{args.param}={row[args.param]:g}: F1 val = {row['f1']} "
-              f"(EM {row['exact']}, HasAns F1 {row['HasAns_f1']}, NoAns {row['NoAns_exact']}){mark}")
+              f"(EM {row['exact']}, HasAns F1 {row['HasAns_f1']}, "
+              f"NoAns {row['NoAns_exact']}){mark}")
     print("Đã ghi", out)
 
 
