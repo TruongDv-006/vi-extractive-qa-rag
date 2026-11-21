@@ -1,0 +1,45 @@
+"""Gộp các file kết quả của một sweep thành `results/qa/<sweep_id>.json`.
+
+Task: T2-TV1-06 (TV1). Logic nằm trong `viqa.qa.sweep.merge_sweep`.
+
+Cách chạy (sau khi đã chạy train_qa.py cho từng giá trị, KHÔNG chạy eval_qa.py):
+    python scripts/qa/merge_sweep.py --sweep-id E1.7 --param train.learning_rate \
+        results/qa/E1.7-lr2e-5.json results/qa/E1.7-lr3e-5.json results/qa/E1.7-lr5e-5.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+# TODO(TV1): bỏ dòng này khi đã có pyproject.toml và `pip install -e .` (T1-TV2-01).
+sys.path.insert(0, str(REPO_ROOT / "src"))
+
+from viqa.qa.sweep import merge_sweep
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("files", nargs="+", type=Path, help="file kết quả của từng lần chạy")
+    parser.add_argument("--sweep-id", required=True, help="exp_id của sweep, vd. E1.7")
+    parser.add_argument("--param", required=True, help="khóa tham số, vd. train.learning_rate")
+    parser.add_argument("--out", type=Path, default=None,
+                        help="file đầu ra (mặc định results/qa/<sweep_id>.json)")
+    args = parser.parse_args()
+
+    results = [json.loads(p.read_text(encoding="utf-8")) for p in args.files]
+    merged = merge_sweep(results, args.sweep_id, args.param)
+    out = args.out or REPO_ROOT / "results" / "qa" / f"{args.sweep_id}.json"
+    out.write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
+    for row in merged["runs"]:
+        mark = "  ← tốt nhất" if row["exp_id"] == merged["best"]["exp_id"] else ""
+        print(f"{args.param}={row[args.param]:g}: F1 val = {row['f1']} "
+              f"(EM {row['exact']}, HasAns F1 {row['HasAns_f1']}, NoAns {row['NoAns_exact']}){mark}")
+    print("Đã ghi", out)
+
+
+if __name__ == "__main__":
+    main()
