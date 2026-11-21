@@ -118,7 +118,7 @@
   ],
   "artifacts": {
     "predictions": "outputs/qa/E1.2/predictions_test.json",
-    "checkpoint": "outputs/qa/E1.2/checkpoint-best"
+    "checkpoint": "truongdinh/viqa-phobert-base-E1.2"
   },
   "train_val_metrics": {
     "exact": 55.93,

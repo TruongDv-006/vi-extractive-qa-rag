@@ -185,6 +185,7 @@ YAML cho từng thí nghiệm. Mỗi file có `exp_id` và kế thừa `base.yam
 | `test_viquad.py`, `test_samples.py`, `test_corpus.py` | Không trùng title giữa train và val, `answer_start` hợp lệ, `pid` duy nhất, qrels khớp kho | TV1, TV2 |
 | `test_qa_preprocess.py`, `test_phobert_align.py`, `test_qa_postprocess.py` | Nhãn span, round-trip ký tự ↔ token, n-best, ngưỡng null | TV1 |
 | `test_qa_predictor.py` | API suy luận `QAPredictor` (τ, nhiều đoạn, XLM-R và PhoBERT) | TV1 |
+| `test_qa_configs.py` | Mọi `configs/qa/*.yaml` đọc được và nhất quán (giới hạn 256 của PhoBERT, `doc_stride`, τ = auto, fp16); gradient checkpointing chạy được với `SpanQAModel` | TV1 |
 | `test_qa_model.py` | Shape đầu ra, mask padding, loss giảm trên batch nhỏ, khớp với `AutoModelForQuestionAnswering` (encoder tí hon, CPU) | TV1 |
 | `test_qa_train.py` | Chạy `train.run` và `train.run_eval` end-to-end trên `data/samples` với encoder tí hon (XLM-R và PhoBERT), ghi đúng file kết quả | TV1 |
 | `test_qa_metrics.py` | EM/F1 trên ví dụ tiếng Việt, câu không có đáp án | TV1 |
