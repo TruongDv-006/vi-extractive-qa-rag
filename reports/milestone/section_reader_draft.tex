@@ -1,0 +1,95 @@
+% =====================================================================
+% BẢN NHÁP PHẦN RETRIEVER + EXTRACTIVE READER (E3.8) CHO BÁO CÁO MILESTONE
+% Task: T2-ALL-03 (TV1 cùng TV2). Người viết và biên tập: Trường (TV1).
+% Dùng: \input{section_reader_draft} trong reports/milestone/main.tex.
+% Số liệu lấy từ results/rag/E3.8.json, results/qa/E1.3.json và configs/rag/reader_hybrid.yaml,
+% configs/retrieval/hybrid_rrf.yaml. Định nghĩa metric: src/viqa/evaluation/rag_metrics.py.
+% =====================================================================
+
+\subsection{Retriever kết hợp extractive reader}
+\label{sec:reader}
+
+\paragraph{Phương pháp.}
+Để nối hai hệ thống, nhóm đặt mô hình QA tốt nhất (XLM-R-large, E1.3) sau retriever, thay cho
+LLM. Với câu hỏi $q$, retriever hybrid trả về 5 đoạn từ kho 4.658 đoạn ViQuAD. Retriever này
+trộn BM25 tự cài trên token từ \citep{robertson2009bm25} và multilingual-e5-base
+\citep{wang2024me5} bằng Reciprocal Rank Fusion \citep{cormack2009rrf}: mỗi hệ lấy 100 ứng
+viên, và đoạn $d$ có điểm $\sum_{r} 1/(60 + \mathrm{rank}_r(d))$, với $\mathrm{rank}_r$ bắt đầu
+từ 1. Reader đọc \emph{độc lập} từng đoạn với đúng tiền xử lý, hậu xử lý và ngưỡng
+$\tau = -1{,}28$ đã tune trên val ở Mục~\ref{sec:method_qa}. Trong các đoạn không bị coi là
+null, reader chọn span có điểm $s_i + e_j$ cao nhất, và đoạn chứa span đó là nguồn trích dẫn.
+Nếu đoạn nào cũng null thì hệ thống từ chối và trả chuỗi rỗng. Điểm logit được so trực tiếp giữa
+các đoạn mà không chuẩn hóa, nên đây chỉ là cách chọn xấp xỉ.
+
+Pipeline (\texttt{ReaderPipeline}) do nhóm tự viết: chạy theo lô, ghi dần ra JSONL và chạy
+tiếp được từ chỗ dừng nếu phiên Kaggle bị ngắt. Retriever và metric RAG là phần của TV2 và TV3.
+
+\paragraph{Thiết lập và metric.}
+Nhóm đánh giá trên \texttt{test1000}, gồm 1.000 câu lấy ngẫu nhiên có phân tầng (seed 42) từ
+test, trong đó 696 câu có đáp án và 304 câu không có. Đây cũng là tập mà các thí nghiệm RAG
+dùng LLM đánh giá. Ngoài EM/F1, nhóm báo cáo:
+\emph{Contain}, tức đáp án chuẩn (đã chuẩn hóa) có nằm trong câu trả lời hay không;
+\emph{F1 từ chối}, coi ``từ chối trên câu NoAns'' là lớp dương;
+\emph{từ chối nhầm}, tức tỉ lệ câu HasAns bị từ chối;
+\emph{trích nguồn đúng}, tức tỉ lệ câu HasAns có đoạn được trích nằm trong các đoạn gốc (câu
+bị từ chối tính là sai);
+và độ trễ trung bình mỗi câu trên một GPU T4 (Kaggle).
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Metric & E3.8 \\
+\midrule
+EM / F1 & 54,50 / 63,72 \\
+Contain & 60,40 \\
+HasAns F1 & 65,68 \\
+NoAns (EM) & 59,21 \\
+F1 từ chối (P / R) & 59,90 (60,61 / 59,21) \\
+Từ chối nhầm & 16,81 \\
+Trích nguồn đúng & 71,84 \\
+\midrule
+HasAns F1, retriever trúng & 71,47 \\
+HasAns F1, retriever trượt & 9,48 \\
+\midrule
+Độ trễ: truy hồi + đọc (ms) & 35,25 + 98,13 = 133,38 \\
+\bottomrule
+\end{tabular}
+\caption{Hybrid RRF (top-5) kết hợp reader XLM-R-large (E1.3) trên \texttt{test1000} (696
+HasAns, 304 NoAns). ``Trúng'' nghĩa là đoạn gốc nằm trong top-5. Một seed (42).}
+\label{tab:reader_results}
+\end{table}
+% TODO(TV1): ghi vào E3.8.json số câu HasAns có retriever trúng/trượt (hiện chỉ có F1 hai nhóm),
+% để biết phần sụt F1 do truy hồi chiếm bao nhiêu.
+% TODO(TV2): thêm R@5 của hybrid RRF (E2.7) trên test1000 để đối chiếu với dòng "trúng/trượt".
+
+\paragraph{Kết quả và nhận xét.}
+Bảng~\ref{tab:reader_results} cho kết quả. Khi phải tự tìm đoạn văn, hệ thống đạt F1~63,72,
+thấp hơn khoảng 8 điểm so với khi reader được đưa sẵn đoạn đúng (E1.3, F1~72,07). Hai con số
+này tính trên hai tập khác nhau (\texttt{test1000} và toàn bộ test), nên đây mới là ước lượng.
+% TODO(TV1): chạy E1.3 trên đúng 1.000 qid của test1000 để có mốc oracle cùng tập.
+Phần sụt đến từ hai nguồn:
+
+\emph{Truy hồi trượt.} Khi đoạn gốc nằm trong top-5, HasAns F1 là 71,47, gần mức của E1.3 trên
+đoạn đúng (HasAns F1~72,32). Khi đoạn gốc bị trượt, F1 chỉ còn 9,48. Phần điểm nhỏ còn lại có
+thể đến từ việc đáp án, hoặc một phần của nó, cũng xuất hiện ở đoạn khác. Nhóm chưa kiểm tra
+giả thuyết này.
+
+\emph{Từ chối kém hơn khi có nhiều đoạn.} NoAns giảm từ 71,49 (E1.3, một đoạn) xuống 59,21.
+Ngưỡng $\tau$ được tune khi mỗi câu chỉ có một đoạn. Nhưng hệ thống chỉ từ chối khi \emph{cả
+5} đoạn đều null, nên chỉ cần một đoạn nhiễu có span đủ điểm là câu NoAns đã bị trả lời. Cũng vì
+vậy, $\tau$ tune cho từng đoạn trở nên quá ``dễ dãi'' khi có 5 đoạn. Ngược lại, 16,81\% câu
+HasAns vẫn bị từ chối nhầm. Hướng xử lý dự kiến là tune lại $\tau$ trên val \emph{trong chính
+thiết lập top-5}.
+
+\emph{Trích nguồn.} Câu bị từ chối nhầm được tính là trích sai, nên trích nguồn đúng không thể
+vượt $100 - 16{,}81 = 83{,}19\%$. Như vậy, trong các câu HasAns mà hệ thống có trả lời, khoảng
+86\% ($71{,}84/83{,}19$) trích đúng đoạn gốc. Vì reader chỉ trích span có sẵn, mọi câu trả lời
+đều nằm nguyên văn trong đoạn được trích. Reader có thể chọn sai span, nhưng không thể bịa ra
+nội dung ngoài tài liệu.
+
+\emph{Tham khảo với RAG dùng LLM.} Trên cùng \texttt{test1000}, RAG sinh bằng
+Qwen2.5-7B-Instruct 4-bit \citep{qwen2025qwen25} với BM25 âm tiết (E3.2, phần của TV3) đạt
+F1~52,92 và mất khoảng 4.450~ms/câu, so với 133~ms/câu của reader. Hai hệ thống khác cả
+retriever lẫn bộ sinh, và số của E3.2 còn đang được kiểm tra lại, nên nhóm \textbf{chưa} rút ra
+kết luận. Phép so sánh công bằng sẽ là E3.4 (cùng retriever hybrid, sinh bằng LLM).

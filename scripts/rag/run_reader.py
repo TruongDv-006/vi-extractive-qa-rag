@@ -21,13 +21,12 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 # TODO(TV1): bỏ dòng này khi đã có pyproject.toml và `pip install -e .` (T1-TV2-01).
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-# Thứ tự import theo tên module; ruff hiện coi viqa.common/viqa.retrieval là bên thứ ba vì chưa
-# merge nhánh TV2, nên tạm tắt I001 tại đây.
-from viqa.common.config import load_config, save_config  # noqa: I001
-from viqa.common.io import read_jsonl
-from viqa.qa.predictor import QAPredictor, load_null_threshold_from_results
-from viqa.rag.reader_pipeline import ReaderPipeline
-from viqa.retrieval.factory import build_retriever
+# Import sau khi thêm src/ vào sys.path (chạy được cả khi chưa `pip install -e .`), nên tắt E402.
+from viqa.common.config import load_config, save_config  # noqa: E402
+from viqa.common.io import read_jsonl  # noqa: E402
+from viqa.qa.predictor import QAPredictor, load_null_threshold_from_results  # noqa: E402
+from viqa.rag.reader_pipeline import ReaderPipeline  # noqa: E402
+from viqa.retrieval.factory import build_retriever  # noqa: E402
 
 
 def _path(value: str | Path) -> Path:

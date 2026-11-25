@@ -153,7 +153,7 @@ def test_load_raw_every_answer_matches_context(tmp_path):
         for i in range(-2, 3)
     ]
     for r in load_raw(_write(tmp_path / "t.jsonl", rows), "dev"):
-        for text, start in zip(r["answers"]["text"], r["answers"]["answer_start"]):
+        for text, start in zip(r["answers"]["text"], r["answers"]["answer_start"], strict=True):
             assert r["context"][start : start + len(text)] == text
 
 
