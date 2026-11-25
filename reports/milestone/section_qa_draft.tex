@@ -77,9 +77,11 @@ chuẩn hóa NFC, thống nhất dấu thanh, chữ thường, bỏ dấu câu; 
 (EM). Mốc dưới là baseline \emph{luôn trả rỗng} (EM~=~F1~=~30,44 trên test). Siêu tham số ở
 Bảng~\ref{tab:qa_hparams}; chung cho mọi lần chạy: AdamW, warmup 10\% rồi giảm tuyến tính,
 weight decay 0,01, cắt gradient 1,0, fp16 (T4 không hỗ trợ bf16), seed 42, một GPU T4 trên
-Kaggle. Mỗi epoch đánh giá trên val và giữ checkpoint có F1 val cao nhất.
-% TODO(TV1): E1.1 chọn checkpoint theo F1 val với τ = 0 (train_null_threshold = 0), còn
-% E1.2–E1.4 theo F1 val với τ đã tune; cả bốn đều chọn epoch cuối nên kết quả không đổi.
+Kaggle. Mỗi epoch đánh giá trên val và giữ checkpoint có F1 val cao nhất. E1.2--E1.4 so sánh
+các epoch bằng F1 val ở $\tau$ tune riêng cho từng epoch; E1.1 (chạy trước khi có bước này)
+so sánh ở $\tau = 0$. Cách chọn không ảnh hưởng kết quả: F1 val tăng đều qua các epoch ở mọi
+lần chạy (với E1.1, kể cả khi tune $\tau$: 54,61 $\to$ 61,02 $\to$ 64,27), nên cả bốn đều chọn
+epoch cuối.
 
 \begin{table}[t]
 \centering\small
