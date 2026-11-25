@@ -33,7 +33,7 @@ SPLIT_ORIGINS = ("train", "dev")
 def _normalize_unicode(text: str) -> str:
     """NFC và bỏ ký tự ẩn. **Không** gộp khoảng trắng.
 
-    TODO(TV1): chuyển sang `viqa.text.normalize_unicode` khi TV2 merge T1-TV2-04.
+    Không dùng `viqa.text.normalize_unicode` (TV2), vì hàm đó gộp khoảng trắng; lý do dưới đây.
 
     Vì sao không gộp khoảng trắng ở đây: hàm này dùng cho `context`, nơi `answer_start` là
     offset ký tự. Gộp khoảng trắng làm dịch offset ở mọi vị trí phía sau, và nếu `context` và

@@ -48,8 +48,12 @@ def _normalize_tone_syllable(syllable: str) -> str:
 def _normalize_for_match(text: str) -> str:
     """Chuẩn hóa chuỗi để so khớp: NFC → dấu thanh → lowercase → bỏ dấu câu → gộp khoảng trắng.
 
-    TODO(TV1): khi TV2 merge `viqa.text.normalize` (T1-TV2-04), thay bằng
-    `viqa.text.normalize_for_match` để mọi module dùng chung một hàm.
+    Chưa thay bằng `viqa.text.normalize_for_match` (TV2) vì hai hàm cho kết quả khác nhau:
+    - Bản của TV2 đổi chuỗi con "oà", "uý"... ở mọi vị trí, nên làm hỏng cả âm tiết có phụ âm
+      cuối hoặc có "qu" ("Hoàng" → "hòang", "khoảng" → "khỏang", "quý" → "qúy").
+    - Bản của TV2 thay dấu câu bằng khoảng trắng ("1.000" → "1 000", thành 2 token), còn ở đây
+      xóa hẳn ("1000") theo docs/04 §2.1.
+    Khi TV2 sửa được hai điểm trên thì đổi sang dùng chung, và kiểm tra EM/F1 của E1.x không đổi.
     """
     text = unicodedata.normalize("NFC", text).lower()
     # Bỏ dấu câu (P*), ký hiệu (S*: $, %, “ ”...) và ký tự ẩn (Cf: zero-width...). Giống SQuAD,
