@@ -21,8 +21,8 @@ File này là hướng dẫn chung cho **Claude Code và cả nhóm** khi làm v
   - Đã có: n-best và tune τ trên val (`eval_qa.py`), căn chỉnh PhoBERT (`phobert_align`, 98,95% đáp án khôi phục đúng), `QAPredictor`, `ReaderPipeline` (E3.8), code tạo dữ liệu SFT (`lora/data.py`).
   - Notebook `notebooks/colab/run_qa.ipynb` chạy nhiều thí nghiệm song song trên 2 GPU T4.
   - Nhánh TV2/TV3 (retrieval, prompts, RAG pipeline) đã merge vào nhánh TV1; toàn bộ vào `main` qua PR #2 (25/11, TV1 merge, không qua TV2 review).
-  - E3.8 (hybrid RRF + reader E1.3) xong trên test1000: F1 63,72, trích nguồn đúng 71,84%, 133 ms/câu. Retriever trúng 631/696 câu HasAns (R@5 90,66%); truy hồi trượt làm mất khoảng 4,0 F1, từ chối NoAns kém đi làm mất khoảng 3,7 F1.
-  - Còn mở: câu hỏi quy chế của TV1 (chờ file quy chế), chốt `max_seq_len`/`few_shot` của SFT với TV3, tag `v0.2-tuan2`, mốc E1.3 trên test1000, TODO(TV1) trong `reports/milestone/section_qa_draft.tex`.
+  - E3.8 (hybrid RRF + reader E1.3) xong trên test1000: F1 63,72, trích nguồn đúng 71,84%, 133 ms/câu. Retriever trúng 631/696 câu HasAns (R@5 90,66%); so với oracle E1.3 trên cùng test1000 (F1 71,58), khoảng cách 7,86 F1 = truy hồi trượt 3,19 + đoạn nhiễu 0,87 + từ chối NoAns kém đi 3,80.
+  - Còn mở: câu hỏi quy chế của TV1 (chờ file quy chế), chốt `max_seq_len`/`few_shot` của SFT với TV3, tag `v0.2-tuan2`, TODO(TV1) trong `reports/milestone/section_qa_draft.tex`.
 
 ## 2. Thành viên và phân công
 
