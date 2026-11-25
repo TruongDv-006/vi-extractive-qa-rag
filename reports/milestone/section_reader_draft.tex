@@ -49,8 +49,8 @@ F1 từ chối (P / R) & 59,90 (60,61 / 59,21) \\
 Từ chối nhầm & 16,81 \\
 Trích nguồn đúng & 71,84 \\
 \midrule
-HasAns F1, retriever trúng & 71,47 \\
-HasAns F1, retriever trượt & 9,48 \\
+HasAns F1, retriever trúng (631 câu) & 71,47 \\
+HasAns F1, retriever trượt (65 câu) & 9,48 \\
 \midrule
 Độ trễ: truy hồi + đọc (ms) & 35,25 + 98,13 = 133,38 \\
 \bottomrule
@@ -59,8 +59,6 @@ HasAns F1, retriever trượt & 9,48 \\
 HasAns, 304 NoAns). ``Trúng'' nghĩa là đoạn gốc nằm trong top-5. Một seed (42).}
 \label{tab:reader_results}
 \end{table}
-% TODO(TV1): ghi vào E3.8.json số câu HasAns có retriever trúng/trượt (hiện chỉ có F1 hai nhóm),
-% để biết phần sụt F1 do truy hồi chiếm bao nhiêu.
 % TODO(TV2): thêm R@5 của hybrid RRF (E2.7) trên test1000 để đối chiếu với dòng "trúng/trượt".
 
 \paragraph{Kết quả và nhận xét.}
@@ -70,8 +68,12 @@ này tính trên hai tập khác nhau (\texttt{test1000} và toàn bộ test), n
 % TODO(TV1): chạy E1.3 trên đúng 1.000 qid của test1000 để có mốc oracle cùng tập.
 Phần sụt đến từ hai nguồn:
 
-\emph{Truy hồi trượt.} Khi đoạn gốc nằm trong top-5, HasAns F1 là 71,47, gần mức của E1.3 trên
-đoạn đúng (HasAns F1~72,32). Khi đoạn gốc bị trượt, F1 chỉ còn 9,48. Phần điểm nhỏ còn lại có
+\emph{Truy hồi trượt.} Đoạn gốc nằm trong top-5 ở 631/696 câu HasAns (90,66\%). Với các câu
+này, HasAns F1 là 71,47, gần mức của E1.3 trên đoạn đúng (HasAns F1~72,32). Với 65 câu bị trượt,
+F1 chỉ còn 9,48. Nếu cả 65 câu đó đều trúng, HasAns F1 sẽ tăng khoảng
+$65 \times (71{,}47 - 9{,}48) / 696 \approx 5{,}8$ điểm, tương đương khoảng 4,0 điểm F1 tổng.
+Phần sụt do NoAns (mục dưới) đóng góp khoảng $(71{,}49 - 59{,}21) \times 304/1000 \approx 3{,}7$
+điểm. Hai nguồn này giải thích gần hết khoảng cách 8 điểm. Phần điểm nhỏ còn lại có
 thể đến từ việc đáp án, hoặc một phần của nó, cũng xuất hiện ở đoạn khác. Nhóm chưa kiểm tra
 giả thuyết này.
 
