@@ -282,3 +282,7 @@ kaggle.json
 .DS_Store
 Thumbs.db
 .idea/
+
+# Tài liệu cá nhân (đề bài, bài luận mẫu), không đưa lên repo
+/Bài luận nghiên cứu về AI trong y tế.docx
+/Đề tài bài tập lớn môn Học sâu.docx

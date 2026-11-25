@@ -1,0 +1,130 @@
+% Milestone (bản nháp) -- Đề tài 10: Hỏi đáp tiếng Việt bằng extractive QA và RAG
+% Biên dịch bằng XeLaTeX:  cd reports/milestone && latexmk main.tex
+% (Overleaf: Menu -> Compiler -> XeLaTeX, upload kèm acl.sty, acl_natbib.bst, references.bib
+%  và các file section_*.tex)
+%
+% TRẠNG THÁI (21/11/2026): mới có phần của TV1 (Extractive QA, retriever + reader E3.8, tiến độ
+% và kế hoạch của TV1). Phần retrieval (TV2) và RAG dùng LLM (TV3) đánh dấu TODO bên dưới.
+% Giới hạn milestone: 4 trang nội dung, nên phần TV1 sẽ phải rút gọn khi ghép đủ ba phần.
+\documentclass[11pt]{article}
+
+\usepackage[final]{acl}
+
+% Tiếng Việt với XeLaTeX (giống proposal): TeX Gyre Termes là bản Times có đủ dấu tiếng Việt.
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setmonofont{Inconsolatazi4}[Scale=MatchLowercase]
+\usepackage[vietnamese]{babel}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+
+\title{Hỏi đáp tiếng Việt: trích xuất câu trả lời và truy hồi kết hợp sinh\\
+\large Báo cáo giữa kỳ (bản nháp) -- Đề tài 10}
+
+\author{Đinh Văn Trường \\ 24022478 \And
+  Đỗ Duy Hưng \\ 24022346 \And
+  Nguyễn Tiến Hoan \\ 24022334 \AND
+  Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội}
+
+\begin{document}
+\maketitle
+
+% =====================================================================
+\section{Tóm tắt bài toán và thay đổi so với proposal}
+\label{sec:intro}
+
+Nhóm xây hai hệ thống hỏi đáp tiếng Việt. \textbf{Extractive QA} nhận một câu hỏi và một đoạn
+văn, rồi trả về một span trong đoạn, hoặc chuỗi rỗng nếu đoạn không chứa đáp án. \textbf{RAG}
+nhận một câu hỏi và một kho tài liệu: retriever lấy $k$ đoạn liên quan, sau đó bộ sinh trả lời
+kèm nguồn. Hai hệ thống gặp nhau ở thí nghiệm E3.8, trong đó mô hình QA đóng vai trò
+\emph{reader} sau retriever.
+
+Phần QA có hai thay đổi so với proposal. (i) Ngoài hai mô hình base, nhóm chạy thêm
+XLM-R-large và PhoBERT-large, vì XLM-R-base kém PhoBERT-base-v2 khá xa. (ii) Reader trong E3.8
+là XLM-R-large, mô hình có F1 test cao nhất, thay cho XLM-R-base như dự kiến ban đầu.
+% TODO(TV2): thay đổi về retrieval (dense đã chốt, hybrid) và kho quy chế.
+% TODO(TV3): LLM đã chốt (Qwen2.5-7B-Instruct 4-bit), prompt v1.
+
+% =====================================================================
+\section{Phương pháp và kết quả hiện tại}
+\label{sec:results}
+
+\input{section_qa_draft}
+
+\input{section_reader_draft}
+
+% TODO(TV2): \input{section_retrieval_draft} -- BM25 (E2.1--E2.3), dense (E2.4--E2.6),
+%            hybrid (E2.7--E2.8).
+% TODO(TV3): \input{section_rag_draft} -- closed-book, RAG + BM25, oracle (E3.1, E3.2, E3.5).
+%            Kiểm tra lại E3.5 và citation_acc = 0 trước khi đưa vào (results/tables/v1_summary.md §5).
+
+% =====================================================================
+\section{Tiến độ so với kế hoạch}
+\label{sec:progress}
+
+\paragraph{Đã xong (phần TV1).}
+\begin{itemize}
+  \setlength\itemsep{0pt}
+  \item Huấn luyện đầy đủ bốn mô hình QA (E1.1--E1.4) và sweep learning rate (E1.7). Checkpoint
+        cùng ngưỡng $\tau$ được lưu trên Hugging Face Hub, log trên W\&B.
+  \item Hậu xử lý n-best, tune $\tau$ trên val, và căn chỉnh span cho PhoBERT (khôi phục đúng
+        98,95\% đáp án).
+  \item Pipeline retriever~+ reader và thí nghiệm E3.8 trên \texttt{test1000}.
+  \item Dữ liệu SFT v1 cho QLoRA, dựng từ ViQuAD train. Mỗi mẫu gồm đoạn gốc và 2--4 đoạn nhiễu
+        do BM25 tìm. Bộ dữ liệu có 8.000 mẫu train và 500 mẫu val, 32,15\% mẫu train không có
+        đáp án. Nhóm đã kiểm tra: không mẫu nào lấy câu hỏi hay đoạn văn từ val/test.
+\end{itemize}
+
+\paragraph{Chưa xong.}
+Ablation E1.5 (\texttt{max\_length}/stride) và E1.6 (PhoBERT có/không tách từ) được dời sang
+tuần 3 để ưu tiên E1.3, E1.4 và E3.8. Khoảng tin cậy bootstrap chưa có, vì module thống kê dùng
+chung chưa được merge. Câu hỏi quy chế phần TV1 đang chờ bản quy chế đã chia chunk.
+% TODO(TV2): tiến độ chung của cả nhóm (tổng hợp từ docs/01).
+
+% =====================================================================
+\section{Khó khăn và cách xử lý}
+\label{sec:issues}
+
+\paragraph{PhoBERT không có \texttt{offset\_mapping}.}
+Nhóm tự căn chỉnh ký tự $\leftrightarrow$ từ $\leftrightarrow$ subword
+(Mục~\ref{sec:method_qa}). Trong quá trình này, nhóm phát hiện hai nguồn lệch phải xử lý
+riêng: RDRSegmenter đổi vị trí dấu thanh, và dấu câu dính liền vào chữ.
+
+\paragraph{Cửa sổ trượt bị mất dữ liệu mà không báo lỗi.}
+Với \texttt{tokenizers}~0.23, khi tokenize cặp (câu hỏi, đoạn văn) với
+\texttt{return\_overflowing\_tokens}, thư viện chỉ trả về một phần overflow, nên phần cuối của
+đoạn dài bị bỏ mà không có cảnh báo. Nhóm tự chia cửa sổ trên token của đoạn văn, nhờ vậy kết
+quả không phụ thuộc phiên bản thư viện và kiểm thử được.
+
+\paragraph{Giới hạn GPU.}
+Bản large chỉ chạy được trên T4 khi dùng gradient checkpointing, fp16 và gradient
+accumulation. E1.3 và E1.4 chạy song song trên hai GPU T4 của cùng một phiên Kaggle. Checkpoint
+được đẩy lên Hugging Face Hub sau mỗi lần chạy, và pipeline reader có thể chạy tiếp từ chỗ dừng
+khi phiên bị ngắt.
+
+\paragraph{Mẫu SFT dài.}
+Với 2--4 đoạn nhiễu, trung vị độ dài một mẫu là 1.237 token (tokenizer Qwen2.5). Nếu giới hạn
+1.536 token thì 18,2\% mẫu bị vượt. Nhóm đang cùng TV3 chốt độ dài tối đa và việc có dùng
+few-shot hay không, sao cho không phải cắt mất câu hỏi hoặc câu trả lời.
+
+% =====================================================================
+\section{Kế hoạch còn lại}
+\label{sec:plan}
+
+\paragraph{Tuần 3 (TV1).}
+(i) QLoRA cho Qwen2.5-1.5B-Instruct \citep{hu2022lora,dettmers2023qlora} trên dữ liệu SFT v1
+(E5.1), rồi so sánh mô hình base với mô hình đã fine-tune trên \texttt{test1000}.
+(ii) Ablation E1.5, E1.6 và phân tích lỗi QA theo loại câu hỏi.
+(iii) Tune lại $\tau$ cho reader trong thiết lập top-5 trên val, và chạy E1.3 trên đúng
+\texttt{test1000} để có mốc so sánh cùng tập.
+(iv) Thêm khoảng tin cậy bootstrap 95\% cho các bảng.
+
+\paragraph{Tuần 4--6.}
+Ghép kết quả của cả nhóm, viết báo cáo cuối, và rà lại mọi số liệu với \texttt{results/}.
+% TODO(TV2, TV3): kế hoạch phần retrieval, RAG, ảo giác, demo.
+
+\bibliography{references}
+
+\end{document}
