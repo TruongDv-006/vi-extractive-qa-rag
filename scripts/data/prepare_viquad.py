@@ -21,23 +21,16 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-# TODO(TV1): bỏ dòng này khi đã có pyproject.toml và `pip install -e .` (T1-TV2-01).
+# Giữ để script chạy được trên Kaggle/Colab mà không cần `pip install -e .` (như các script khác).
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
+from viqa.common.io import write_jsonl  # noqa: E402
 from viqa.data.viquad import (  # noqa: E402
     assign_ids,
     compute_stats,
     load_raw,
     split_by_title,
 )
-
-
-def _write_jsonl(path: Path, records: list[dict]) -> None:
-    """Ghi JSONL UTF-8. TODO(TV1): thay bằng `viqa.common.io.write_jsonl` khi TV2 merge."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as f:
-        for rec in records:
-            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
 def main() -> None:
@@ -73,7 +66,7 @@ def main() -> None:
 
     stats = {name: compute_stats(recs) for name, recs in splits.items()}
     for name, recs in splits.items():
-        _write_jsonl(args.out_dir / f"{name}.jsonl", recs)
+        write_jsonl(recs, args.out_dir / f"{name}.jsonl")
     summary = {
         "val_ratio": args.val_ratio,
         "seed": args.seed,
