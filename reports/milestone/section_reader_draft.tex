@@ -62,22 +62,26 @@ HasAns, 304 NoAns). ``Trúng'' nghĩa là đoạn gốc nằm trong top-5. Một
 % TODO(TV2): thêm R@5 của hybrid RRF (E2.7) trên test1000 để đối chiếu với dòng "trúng/trượt".
 
 \paragraph{Kết quả và nhận xét.}
-Bảng~\ref{tab:reader_results} cho kết quả. Khi phải tự tìm đoạn văn, hệ thống đạt F1~63,72,
-thấp hơn khoảng 8 điểm so với khi reader được đưa sẵn đoạn đúng (E1.3, F1~72,07). Hai con số
-này tính trên hai tập khác nhau (\texttt{test1000} và toàn bộ test), nên đây mới là ước lượng.
-% TODO(TV1): chạy E1.3 trên đúng 1.000 qid của test1000 để có mốc oracle cùng tập.
-Phần sụt đến từ hai nguồn:
+Bảng~\ref{tab:reader_results} cho kết quả. Mốc so sánh là cùng reader E1.3 được đưa sẵn đoạn
+đúng (``oracle''), chấm trên đúng 1.000 câu của \texttt{test1000}: F1~71,58 (HasAns 71,52;
+NoAns 71,71), gần với số trên toàn bộ test (72,07). Khi phải tự tìm đoạn văn, hệ thống đạt
+F1~63,72, tức thấp hơn oracle 7,86 điểm. Vì mỗi câu đóng góp $1/1000$ vào F1 tổng, khoảng cách
+này tách được chính xác thành ba phần:
 
-\emph{Truy hồi trượt.} Đoạn gốc nằm trong top-5 ở 631/696 câu HasAns (90,66\%). Với các câu
-này, HasAns F1 là 71,47, gần mức của E1.3 trên đoạn đúng (HasAns F1~72,32). Với 65 câu bị trượt,
-F1 chỉ còn 9,48. Nếu cả 65 câu đó đều trúng, HasAns F1 sẽ tăng khoảng
-$65 \times (71{,}47 - 9{,}48) / 696 \approx 5{,}8$ điểm, tương đương khoảng 4,0 điểm F1 tổng.
-Phần sụt do NoAns (mục dưới) đóng góp khoảng $(71{,}49 - 59{,}21) \times 304/1000 \approx 3{,}7$
-điểm. Hai nguồn này giải thích gần hết khoảng cách 8 điểm. Phần điểm nhỏ còn lại có
-thể đến từ việc đáp án, hoặc một phần của nó, cũng xuất hiện ở đoạn khác. Nhóm chưa kiểm tra
-giả thuyết này.
+\emph{Truy hồi trượt (khoảng 3,2 điểm).} Đoạn gốc nằm trong top-5 ở 631/696 câu HasAns
+(90,66\%). Với 65 câu bị trượt, F1 chỉ còn 9,48, trong khi oracle đạt 58,63 trên chính 65 câu
+này. Mất $65 \times (58{,}63 - 9{,}48)/1000 \approx 3{,}19$ điểm. Lưu ý là các câu bị trượt
+vốn đã khó hơn với reader (58,63 so với 72,85 ở nhóm trúng): câu khó tìm đoạn thường cũng khó
+trích đáp án. Số F1 9,48 còn lớn hơn 0 có thể vì đáp án, hoặc một phần của nó, cũng xuất hiện ở
+đoạn khác. Nhóm chưa kiểm tra giả thuyết này.
 
-\emph{Từ chối kém hơn khi có nhiều đoạn.} NoAns giảm từ 71,49 (E1.3, một đoạn) xuống 59,21.
+\emph{Đoạn nhiễu khi đã trúng (khoảng 0,9 điểm).} Với 631 câu trúng, F1 là 71,47 so với 72,85
+của oracle: mất $631 \times (72{,}85 - 71{,}47)/1000 \approx 0{,}87$ điểm, do reader đôi khi
+chọn span điểm cao hơn ở một trong 4 đoạn nhiễu.
+
+\emph{Từ chối kém hơn khi có nhiều đoạn (khoảng 3,8 điểm).} NoAns giảm từ 71,71 (oracle) xuống
+59,21: mất $304 \times (71{,}71 - 59{,}21)/1000 \approx 3{,}80$ điểm. Ba phần cộng lại
+$3{,}19 + 0{,}87 + 3{,}80 = 7{,}86$, đúng bằng khoảng cách. Đây là nguồn sụt lớn nhất.
 Ngưỡng $\tau$ được tune khi mỗi câu chỉ có một đoạn. Nhưng hệ thống chỉ từ chối khi \emph{cả
 5} đoạn đều null, nên chỉ cần một đoạn nhiễu có span đủ điểm là câu NoAns đã bị trả lời. Cũng vì
 vậy, $\tau$ tune cho từng đoạn trở nên quá ``dễ dãi'' khi có 5 đoạn. Ngược lại, 16,81\% câu
