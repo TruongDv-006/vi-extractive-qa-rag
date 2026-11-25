@@ -136,16 +136,20 @@ cấp base, mô hình đơn ngữ với input tách từ thắng mô hình đa n
 \emph{Tăng kích thước có lợi cho XLM-R} (+9,5 F1), nhưng HasAns F1 của XLM-R-large vẫn thấp
 hơn PhoBERT-base-v2; lợi thế của nó chủ yếu đến từ NoAns.
 
-\emph{PhoBERT-large thấp hơn PhoBERT-base-v2 1,5 F1.} Nhóm có hai giả thuyết, \textbf{chưa
-kiểm chứng}. (a) Huấn luyện chưa đủ: với cùng số cửa sổ, 2 epoch $\times$ batch 32 cho số
-bước cập nhật ít hơn khoảng 3 lần so với 3 epoch $\times$ batch 16 (lr cũng chỉ bằng một
-nửa), và F1 val của E1.4 vẫn tăng ở epoch cuối (66,36 $\to$ 70,42), giống XLM-R-large
-(68,70 $\to$ 74,59). (b) \texttt{phobert-base-v2} là phiên bản ra sau và có thể được
-pretrain trên dữ liệu khác \texttt{phobert-large}; nếu vậy, so sánh này không chỉ khác về
-kích thước.
-% TODO(TV1): kiểm tra model card vinai/phobert-base-v2 và vinai/phobert-large (dữ liệu
-% pretrain) trước khi giữ giả thuyết (b); nếu đúng thì cite nguồn. Kiểm chứng (a) bằng cách
-% chạy E1.4 cùng số bước với E1.2 nếu còn quota GPU.
+\emph{PhoBERT-large thấp hơn PhoBERT-base-v2 1,5 F1.} Có hai nguyên nhân khả dĩ.
+(a) \emph{Dữ liệu pretrain khác nhau} (đã kiểm chứng): theo model card,
+\texttt{phobert-large} (370M tham số) chỉ được pretrain trên 20GB văn bản Wikipedia và tin
+tức như bản \texttt{phobert-base} gốc \citep{nguyen-tuan-nguyen-2020-phobert}, còn
+\texttt{phobert-base-v2} (135M) được pretrain thêm 120GB văn bản OSCAR-2301, tổng cộng
+khoảng 140GB, gấp 7 lần \citep{vinai-phobert-repo}. Vì vậy E1.2 và E1.4 khác nhau cả về kích
+thước lẫn dữ liệu pretrain, nên kết quả này \textbf{không} cho thấy mô hình lớn hơn kém hơn.
+Phép so sánh chỉ khác kích thước phải là \texttt{phobert-base} (v1) với \texttt{phobert-large}.
+(b) \emph{Huấn luyện chưa đủ} (chưa kiểm chứng): với cùng số cửa sổ, 2 epoch $\times$ batch 32
+cho số bước cập nhật ít hơn khoảng 3 lần so với 3 epoch $\times$ batch 16 (lr cũng chỉ bằng
+một nửa), và F1 val của E1.4 vẫn tăng ở epoch cuối (66,36 $\to$ 70,42), giống XLM-R-large
+(68,70 $\to$ 74,59).
+% TODO(TV1): nếu còn quota GPU, chạy phobert-base (v1) với cấu hình E1.2 để tách hiệu ứng
+% dữ liệu pretrain khỏi kích thước; kiểm chứng (b) bằng cách chạy E1.4 cùng số bước với E1.2.
 Chênh lệch 1,5 F1 lại từ một seed, chưa có khoảng tin cậy, nên có thể một phần là nhiễu.
 
 \emph{NoAns là điểm yếu chung} (56,59--71,49 trên test). Ở epoch 1 của E1.1, với $\tau = 0$,
