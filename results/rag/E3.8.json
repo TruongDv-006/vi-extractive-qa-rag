@@ -28,8 +28,12 @@
     "n_has_ans": 696,
     "n_no_ans": 304,
     "retrieval_hit_f1": 71.47,
-    "retrieval_miss_f1": 9.48
+    "retrieval_miss_f1": 9.48,
+    "n_retrieval_hit": 631,
+    "n_retrieval_miss": 65,
+    "recall_at_5_has_ans": 90.66
   },
+  "notes": "n_retrieval_hit/miss và recall_at_5_has_ans tính lại ngày 2026-11-25 từ outputs/rag/E3.8/test.jsonl, gold pid lấy từ trường pid của data/processed/viquad/test.jsonl (chỉ câu HasAns); evaluate_rag với qrels này tái tạo đúng retrieval_hit_f1 = 71.47, retrieval_miss_f1 = 9.48.",
   "artifacts": {
     "predictions": "outputs/rag/E3.8/test.jsonl"
   }
