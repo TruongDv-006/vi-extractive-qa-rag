@@ -33,6 +33,22 @@
     "n_retrieval_miss": 65,
     "recall_at_5_has_ans": 90.66
   },
+  "oracle_reference": {
+    "source": "E1.3 (reader XLM-R-large, đoạn đúng, τ tune trên val) chấm lại trên đúng 1000 qid của configs/rag/subsets/test1000_qids.txt từ outputs/qa/E1.3/predictions_test.json",
+    "exact": 62.2,
+    "f1": 71.58,
+    "has_ans_exact": 58.05,
+    "has_ans_f1": 71.52,
+    "no_ans_exact": 71.71,
+    "has_ans_f1_on_retrieval_hit": 72.85,
+    "has_ans_f1_on_retrieval_miss": 58.63,
+    "gap_f1": 7.86,
+    "gap_breakdown_f1": {
+      "retrieval_miss": 3.19,
+      "distractors_when_hit": 0.87,
+      "no_ans_refusal": 3.8
+    }
+  },
   "notes": "n_retrieval_hit/miss và recall_at_5_has_ans tính lại ngày 2026-11-25 từ outputs/rag/E3.8/test.jsonl, gold pid lấy từ trường pid của data/processed/viquad/test.jsonl (chỉ câu HasAns); evaluate_rag với qrels này tái tạo đúng retrieval_hit_f1 = 71.47, retrieval_miss_f1 = 9.48.",
   "artifacts": {
     "predictions": "outputs/rag/E3.8/test.jsonl"
