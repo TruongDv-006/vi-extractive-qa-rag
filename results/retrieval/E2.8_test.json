@@ -1,0 +1,107 @@
+{
+  "exp_id": "E2.8",
+  "module": "retrieval",
+  "run_fingerprint": "f98b81ab91f3e171c746204522ee27c059c7e1a94a86e82843faa9bfd44f7542",
+  "description": "hybrid_weighted",
+  "owner": "tv2",
+  "date": "2026-11-26",
+  "config_path": "/kaggle/working/viqa-tv2-week2/outputs/retrieval/selected_configs/hybrid_weighted.yaml",
+  "split": "test",
+  "n_examples": 3814,
+  "n_answerable": 2653,
+  "hardware": "x86_64",
+  "encoder_devices": [
+    "cuda:0"
+  ],
+  "search_device": "CPU (FAISS IndexFlatIP/BM25)",
+  "warmup_queries": 1,
+  "resolved_config": {
+    "seed": 42,
+    "paths": {
+      "data_dir": "data",
+      "processed_dir": "data/processed",
+      "outputs_dir": "outputs",
+      "results_dir": "results"
+    },
+    "wandb": {
+      "project": "viqa-rag",
+      "entity": "",
+      "mode": "online"
+    },
+    "device": "auto",
+    "fp16": true,
+    "num_workers": 2,
+    "text": {
+      "segmenter": "vncorenlp",
+      "tone_normalization": true
+    },
+    "data": {
+      "quyche": {
+        "files": [
+          "3626_21.10.2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022.pdf"
+        ],
+        "chunk": {
+          "mode": "structure",
+          "max_words": 300,
+          "window": 200,
+          "stride": 100
+        }
+      }
+    },
+    "exp_id": "E2.8",
+    "corpus": "data/processed/corpus/viquad_corpus.jsonl",
+    "qrels": "data/processed/qrels/viquad_val.jsonl",
+    "qrels_test": "data/processed/qrels/viquad_test.jsonl",
+    "index_dir": "/kaggle/working/viqa-tv2-week2/outputs/retrieval/hybrid_weighted",
+    "retriever": {
+      "type": "hybrid",
+      "name": "hybrid_weighted"
+    },
+    "hybrid": {
+      "components": [
+        "configs/retrieval/bm25_word.yaml",
+        "configs/retrieval/dense_bge_m3.yaml"
+      ],
+      "method": "weighted",
+      "alpha": 0.5,
+      "candidates": 100
+    },
+    "eval": {
+      "ks": [
+        1,
+        5,
+        10,
+        20,
+        100
+      ]
+    }
+  },
+  "git_commit": null,
+  "git_dirty": false,
+  "wandb_url": null,
+  "metrics": {
+    "n_examples": 3814,
+    "recall@1": 74.28,
+    "recall@5": 91.06,
+    "recall@10": 94.55,
+    "recall@20": 96.7,
+    "recall@100": 98.98,
+    "answer_recall@1": 79.46,
+    "answer_recall@5": 94.57,
+    "answer_recall@10": 97.17,
+    "answer_recall@20": 98.19,
+    "answer_recall@100": 99.59,
+    "mrr@10": 81.61,
+    "ndcg@10": 84.78,
+    "latency_p50_ms": 35.45,
+    "latency_p95_ms": 46.18
+  },
+  "packaged_source_sha256": "8b7787ef90d8c25f67e016f6da879f080d339a20423e4ebfb0c30a15afc5d2bf",
+  "import_provenance": {
+    "archive_sha256": "3d467e891227baa5845bbc1ef250d809d0eaaa358ab85f5ce689b9da0ee66b65",
+    "original_result_sha256": "2340c4448c673c67c60e444c834b357118fbdcd102e5828c267f47bd5921b966",
+    "original_n_answerable": 3814,
+    "all_recomputed_metrics_match": true
+  },
+  "n_queries_with_gold_pids": 3814
+}

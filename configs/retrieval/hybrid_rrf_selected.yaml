@@ -1,0 +1,6 @@
+# E2.7 đã chạy với dense BGE-M3 được chọn trên val.
+base: hybrid_rrf.yaml
+hybrid:
+  components:
+    - configs/retrieval/bm25_word.yaml
+    - configs/retrieval/dense_bge_m3.yaml

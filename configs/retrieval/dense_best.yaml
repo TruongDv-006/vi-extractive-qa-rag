@@ -1,0 +1,2 @@
+# Chọn trên val: E2.5, Recall@10 89.44, MRR@10 72.64.
+base: dense_bge_m3.yaml

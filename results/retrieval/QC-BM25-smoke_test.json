@@ -1,0 +1,102 @@
+{
+  "exp_id": "QC-BM25-smoke",
+  "module": "retrieval",
+  "run_fingerprint": "20bef04dc60a5e8ccec9ecb655584d4be6cfae14ca1983829f0dee8d422e0f05",
+  "description": "quyche_bm25",
+  "owner": "tv2",
+  "date": "2026-11-26",
+  "config_path": "configs/retrieval/quyche_bm25.yaml",
+  "split": "test",
+  "n_examples": 25,
+  "n_answerable": 18,
+  "hardware": "x86_64",
+  "encoder_devices": [],
+  "search_device": "CPU (FAISS IndexFlatIP/BM25)",
+  "warmup_queries": 1,
+  "resolved_config": {
+    "seed": 42,
+    "paths": {
+      "data_dir": "data",
+      "processed_dir": "data/processed",
+      "outputs_dir": "outputs",
+      "results_dir": "results"
+    },
+    "wandb": {
+      "project": "viqa-rag",
+      "entity": "",
+      "mode": "online"
+    },
+    "device": "auto",
+    "fp16": true,
+    "num_workers": 2,
+    "text": {
+      "segmenter": "vncorenlp",
+      "tone_normalization": true
+    },
+    "data": {
+      "quyche": {
+        "files": [
+          "3626_21.10.2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022.pdf"
+        ],
+        "chunk": {
+          "mode": "structure",
+          "max_words": 300,
+          "window": 200,
+          "stride": 100
+        }
+      }
+    },
+    "exp_id": "QC-BM25-smoke",
+    "corpus": "data/processed/corpus/quyche_corpus.jsonl",
+    "qrels": "data/processed/qrels/quyche_test.jsonl",
+    "qrels_test": "data/processed/qrels/quyche_test.jsonl",
+    "index_dir": "/kaggle/working/viqa-tv2-week2/outputs/retrieval/quyche_bm25",
+    "retriever": {
+      "type": "bm25",
+      "name": "quyche_bm25"
+    },
+    "bm25": {
+      "k1": 1.5,
+      "b": 0.75,
+      "tokenizer": "word",
+      "stopwords": false
+    },
+    "eval": {
+      "ks": [
+        1,
+        5,
+        10,
+        20,
+        100
+      ]
+    }
+  },
+  "git_commit": null,
+  "git_dirty": false,
+  "wandb_url": null,
+  "metrics": {
+    "n_examples": 25,
+    "recall@1": 52.0,
+    "recall@5": 68.0,
+    "recall@10": 72.0,
+    "recall@20": 72.0,
+    "recall@100": 72.0,
+    "answer_recall@1": 27.78,
+    "answer_recall@5": 33.33,
+    "answer_recall@10": 38.89,
+    "answer_recall@20": 38.89,
+    "answer_recall@100": 38.89,
+    "mrr@10": 59.9,
+    "ndcg@10": 61.04,
+    "latency_p50_ms": 1.17,
+    "latency_p95_ms": 1.55
+  },
+  "packaged_source_sha256": "8b7787ef90d8c25f67e016f6da879f080d339a20423e4ebfb0c30a15afc5d2bf",
+  "import_provenance": {
+    "archive_sha256": "3d467e891227baa5845bbc1ef250d809d0eaaa358ab85f5ce689b9da0ee66b65",
+    "original_result_sha256": "bba6d4b3b0e18e583c6ae2e8de2c54128932454153151fd7d1d4a6361105492d",
+    "original_n_answerable": 18,
+    "all_recomputed_metrics_match": true
+  },
+  "n_queries_with_gold_pids": 18
+}

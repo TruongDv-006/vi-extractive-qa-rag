@@ -1,0 +1,7 @@
+# Chọn trên val: E2.8; alpha=0.5, Recall@10 96.22, MRR@10 84.89.
+base: hybrid_weighted.yaml
+hybrid:
+  components:
+    - configs/retrieval/bm25_word.yaml
+    - configs/retrieval/dense_bge_m3.yaml
+  alpha: 0.5

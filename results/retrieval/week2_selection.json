@@ -1,0 +1,56 @@
+{
+  "selection_split": "val",
+  "metric": [
+    "recall@10",
+    "mrr@10"
+  ],
+  "dense": "configs/retrieval/dense_bge_m3.yaml",
+  "dense_candidates": [
+    "E2.4",
+    "E2.5",
+    "E2.6"
+  ],
+  "rrf": {
+    "config_path": "outputs/retrieval/selected_configs/hybrid_rrf.yaml",
+    "alpha": 0.5,
+    "val_metrics": {
+      "n_examples": 3522,
+      "recall@1": 73.37,
+      "recall@5": 90.63,
+      "recall@10": 94.63,
+      "recall@20": 97.19,
+      "recall@100": 99.55,
+      "answer_recall@1": 77.49,
+      "answer_recall@5": 93.1,
+      "answer_recall@10": 96.49,
+      "answer_recall@20": 98.26,
+      "answer_recall@100": 99.83,
+      "mrr@10": 80.84,
+      "ndcg@10": 84.21,
+      "latency_p50_ms": 37.06,
+      "latency_p95_ms": 48.29
+    }
+  },
+  "weighted": {
+    "config_path": "outputs/retrieval/selected_configs/hybrid_weighted.yaml",
+    "alpha": 0.5,
+    "val_metrics": {
+      "n_examples": 3522,
+      "recall@1": 78.48,
+      "recall@5": 93.41,
+      "recall@10": 96.22,
+      "recall@20": 97.81,
+      "recall@100": 99.49,
+      "answer_recall@1": 81.85,
+      "answer_recall@5": 95.81,
+      "answer_recall@10": 97.59,
+      "answer_recall@20": 98.69,
+      "answer_recall@100": 99.79,
+      "mrr@10": 84.89,
+      "ndcg@10": 87.67,
+      "latency_p50_ms": 37.04,
+      "latency_p95_ms": 48.74
+    }
+  },
+  "packaged_source_sha256": "8b7787ef90d8c25f67e016f6da879f080d339a20423e4ebfb0c30a15afc5d2bf"
+}

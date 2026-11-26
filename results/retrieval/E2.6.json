@@ -1,0 +1,111 @@
+{
+  "exp_id": "E2.6",
+  "module": "retrieval",
+  "run_fingerprint": "026d66188d3fc8f584e91a9a4d9f3ed638cc650219a74cd008659693dc6c4dc4",
+  "description": "dense_vi_biencoder",
+  "owner": "tv2",
+  "date": "2026-11-26",
+  "config_path": "configs/retrieval/dense_vi_biencoder.yaml",
+  "split": "val",
+  "n_examples": 3522,
+  "n_answerable": 2363,
+  "hardware": "x86_64",
+  "encoder_devices": [
+    "cuda:0"
+  ],
+  "search_device": "CPU (FAISS IndexFlatIP/BM25)",
+  "warmup_queries": 1,
+  "resolved_config": {
+    "seed": 42,
+    "paths": {
+      "data_dir": "data",
+      "processed_dir": "data/processed",
+      "outputs_dir": "outputs",
+      "results_dir": "results"
+    },
+    "wandb": {
+      "project": "viqa-rag",
+      "entity": "",
+      "mode": "online"
+    },
+    "device": "auto",
+    "fp16": true,
+    "num_workers": 2,
+    "text": {
+      "segmenter": "vncorenlp",
+      "tone_normalization": true
+    },
+    "data": {
+      "quyche": {
+        "files": [
+          "3626_21.10.2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022.pdf"
+        ],
+        "chunk": {
+          "mode": "structure",
+          "max_words": 300,
+          "window": 200,
+          "stride": 100
+        }
+      }
+    },
+    "exp_id": "E2.6",
+    "corpus": "data/processed/corpus/viquad_corpus.jsonl",
+    "qrels": "data/processed/qrels/viquad_val.jsonl",
+    "qrels_test": "data/processed/qrels/viquad_test.jsonl",
+    "index_dir": "/kaggle/working/viqa-tv2-week2/outputs/retrieval/dense_vi_biencoder",
+    "retriever": {
+      "type": "dense",
+      "name": "dense_vi_biencoder"
+    },
+    "dense": {
+      "model_name": "bkai-foundation-models/vietnamese-bi-encoder",
+      "query_prefix": "",
+      "passage_prefix": "",
+      "max_length": 256,
+      "batch_size": 4,
+      "segment_input": true,
+      "fp16": true
+    },
+    "eval": {
+      "ks": [
+        1,
+        5,
+        10,
+        20,
+        100
+      ]
+    }
+  },
+  "git_commit": null,
+  "git_dirty": false,
+  "wandb_url": null,
+  "metrics": {
+    "n_examples": 3522,
+    "recall@1": 50.88,
+    "recall@5": 71.21,
+    "recall@10": 77.34,
+    "recall@20": 83.28,
+    "recall@100": 92.67,
+    "answer_recall@1": 57.64,
+    "answer_recall@5": 77.57,
+    "answer_recall@10": 82.82,
+    "answer_recall@20": 88.11,
+    "answer_recall@100": 94.96,
+    "mrr@10": 59.57,
+    "ndcg@10": 63.86,
+    "latency_p50_ms": 13.18,
+    "latency_p95_ms": 15.47,
+    "encode_ms_p50": 11.594,
+    "encode_ms_p95": 13.556,
+    "search_ms_p50": 1.283,
+    "search_ms_p95": 1.553
+  },
+  "packaged_source_sha256": "8b7787ef90d8c25f67e016f6da879f080d339a20423e4ebfb0c30a15afc5d2bf",
+  "import_provenance": {
+    "archive_sha256": "3d467e891227baa5845bbc1ef250d809d0eaaa358ab85f5ce689b9da0ee66b65",
+    "original_result_sha256": "7ead3dfc754f5ae909f539f323fd1f899e589cf85cdb2d71ac47edf75be2772a",
+    "original_n_answerable": 3522,
+    "all_recomputed_metrics_match": true
+  },
+  "n_queries_with_gold_pids": 3522
+}
