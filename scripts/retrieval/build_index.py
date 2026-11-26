@@ -10,11 +10,11 @@ _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(_ROOT / "src"))
 
-from viqa.common.config import add_common_args, load_config
-from viqa.common.io import read_jsonl
-from viqa.common.paths import resolve
-from viqa.retrieval.bm25 import BM25Retriever
-from viqa.retrieval.dense import DenseRetriever
+from viqa.common.config import add_common_args, load_config  # noqa: E402
+from viqa.common.io import read_jsonl  # noqa: E402
+from viqa.common.paths import resolve  # noqa: E402
+from viqa.retrieval.bm25 import BM25Retriever  # noqa: E402
+from viqa.retrieval.dense import DenseRetriever  # noqa: E402
 
 
 def main() -> None:
@@ -31,8 +31,11 @@ def main() -> None:
         retriever = DenseRetriever(**cfg["dense"])
     else:
         raise ValueError(f"Không hỗ trợ retriever.type={cfg['retriever']['type']!r}")
-    retriever.build(corpus)
-    retriever.save(resolve(cfg["index_dir"]))
+    if isinstance(retriever, DenseRetriever):
+        retriever.build_and_save(corpus, resolve(cfg["index_dir"]))
+    else:
+        retriever.build(corpus)
+        retriever.save(resolve(cfg["index_dir"]))
     print(f"Đã index {len(corpus)} đoạn bằng {cfg['retriever']['type']}")
 
 

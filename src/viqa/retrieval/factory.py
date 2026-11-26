@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
 from viqa.common.config import load_config
+from viqa.common.paths import resolve
 
 from .base import Retriever
 from .bm25 import BM25Retriever
@@ -18,7 +18,9 @@ def build_retriever(cfg: dict[str, Any]) -> Retriever:
     kind = cfg["retriever"]["type"]
     if kind == "hybrid":
         hybrid_cfg = cfg["hybrid"]
-        components = [build_retriever(load_config(path)) for path in hybrid_cfg["components"]]
+        components = [
+            build_retriever(load_config(resolve(path))) for path in hybrid_cfg["components"]
+        ]
         return HybridRetriever(
             components=components,
             method=hybrid_cfg["method"],
@@ -26,7 +28,7 @@ def build_retriever(cfg: dict[str, Any]) -> Retriever:
             alpha=hybrid_cfg.get("alpha", 0.5),
             candidates=hybrid_cfg.get("candidates", 100),
         )
-    index_dir = Path(cfg["index_dir"])
+    index_dir = resolve(cfg["index_dir"])
     if not index_dir.exists():
         raise FileNotFoundError(
             f"Chưa có index tại {index_dir}; hãy chạy scripts/retrieval/build_index.py"

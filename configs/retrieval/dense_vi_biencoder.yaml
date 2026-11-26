@@ -12,7 +12,7 @@ dense:
   query_prefix: ""
   passage_prefix: ""
   max_length: 256
-  batch_size: 64
+  batch_size: 4
   segment_input: true
   fp16: true
 eval:
