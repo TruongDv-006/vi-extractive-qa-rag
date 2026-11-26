@@ -161,3 +161,34 @@ python scripts/retrieval/eval_retrieval.py --config configs/retrieval/bm25_sylla
 ## 11. Câu hỏi vấn đáp liên quan
 
 Xem [07 §5](../07-on-tap-van-dap.md#5-tv2-retrieval-và-hạ-tầng): công thức BM25, k1/b, IDF, inverted index, bi-encoder và cross-encoder, tiền tố e5, RRF, weighted fusion, Recall/MRR/nDCG.
+
+## Bổ sung TV2 tuần 2 (26/11/2026)
+
+- `python scripts/retrieval/run_week2.py`: build BM25 + E2.4–E2.6, đánh giá val, chọn dense theo Recall@10 rồi MRR@10. RRF k=60, top-100; weighted thử alpha 0,3/0,5/0,7 trên val. Chỉ cấu hình đã chọn được chạy test cho E2.7/E2.8.
+- Config hybrid đã chọn ở `outputs/retrieval/selected_configs/`; quyết định chọn ở `results/retrieval/week2_selection.json`. RAG/demo cần dùng config đã chọn này; các config mặc định vẫn dùng e5 và alpha=0,5 cho tới khi có kết quả thực.
+- `notebooks/colab/run_retrieval_week2.ipynb` cài môi trường, chạy ma trận GPU và đóng ZIP index/kết quả. Phải review/commit/push code TV2 trước khi clone trên GPU; có thể checkout commit cụ thể qua REF. Đã chạy E2.4–E2.8 trên Kaggle và nhập kết quả; xem phần chốt bên dưới.
+- Dense dùng fp16 khi encoder ở CUDA, float32 cho FAISS CPU. Eval warmup 1 truy vấn, ghi thiết bị encode thực, git hash, resolved config, p50/p95 encode và tìm kiếm riêng. Độ trễ tổng vẫn giữ schema cũ.
+- `quyche_bm25.yaml` và `quyche_dense.yaml` dùng kho quy chế, index riêng. Không dùng test quy chế để chọn siêu tham số.
+- `scripts/report/make_tables.py` sinh `results/tables/retrieval.csv` từ các JSON đã có; không thay bảng v1 đã đóng băng và không điền số chưa chạy.
+
+### Bản Kaggle v2 giảm bộ nhớ (26/11/2026)
+
+Dense batch mặc định 4; thử lại với 2 rồi 1 khi CUDA OOM, không đổi max_length/model/split. Nạp trọng số trực tiếp theo fp16 ở CPU trước khi chuyển sang CUDA (cần accelerate). Dựng index theo 64 passage, lưu `partial.faiss` nguyên tử; `resume.json` nhận diện corpus và encoder, `complete.json` xác nhận index hoàn tất. `build_and_save` chỉ bỏ qua hoặc chạy tiếp khi fingerprint khớp. Phần đã xong được dùng lại, không giữ toàn bộ embedding trong RAM.
+
+Eval ghi từng câu vào `.partial.jsonl`; `retrieval/checkpoints.py` kiểm tra thứ tự qid và xử lý dòng cuối ghi dở. Config, corpus, qrels và index/component đều được hash để không trộn checkpoint của hai thí nghiệm. `iter_jsonl` + metric hỗ trợ iterator giúp không giữ toàn bộ top-100 của hàng nghìn truy vấn trong RAM. Run hoàn tất cùng fingerprint được dùng lại.
+
+CLI `run_week2 --skip-dense` ghép hybrid từ các dense index đã dựng. Kaggle v2 tách ba encoder thành ba ô, log đầy đủ ghi file, notebook chỉ in trạng thái ngắn. Không nhúng ZIP/PDF trong ô code: dùng notebook nhỏ đi cùng `TV2_week2_bundle_v2.zip` dưới Kaggle Input. Snapshot ZIP sau mỗi subprocess kết thúc, kể cả lỗi; khi kernel bị dừng, chạy lại trong cùng working directory sẽ tiếp tục checkpoint còn trên đĩa. Khi reset hoàn toàn phiên, phải cung cấp ZIP đã tải qua Input và đặt RESUME_ARCHIVE.
+
+Đã kiểm tra CPU bằng OOM giả lập, ngắt index sau 64 passage, phục hồi run sau từng câu, invalidation corpus đổi và metric iterator. Chưa xác minh peak VRAM trên Kaggle thực.
+
+### Kết quả E2.4 và thống kê HasAns
+
+Đã kiểm tra và nhập ZIP E2.4 ngày 26/11/2026, gồm val/test, run top-100 và index e5-base. `results/retrieval/week2_import_validation.json` ghi kiểm tra metric và phần còn thiếu. Metadata `n_answerable` đếm cờ answerable; `n_queries_with_gold_pids` đếm câu có PID đúng. ViQuAD NoAns vẫn có đoạn nguồn, nên hai số này khác nhau. Eval cũng cập nhật metadata cache bản cũ, không cần chạy lại encoder.
+
+## Chốt ma trận tuần 2 — 26/11/2026
+
+Đã có đủ E2.4–E2.8 val/test và ba trial alpha trên val. Lựa chọn val: BGE-M3, weighted alpha=0,5; test weighted R@10=94,55%, MRR@10=81,61%. `dense_best.yaml`, `hybrid_best.yaml`, `hybrid_rrf_selected.yaml` là config có commit được, ghép đúng encoder/alpha đã chạy. Các config mặc định ban đầu và bảng v1 giữ nguyên để tái lập thí nghiệm cũ.
+
+Handoff TV3: khi chạy E3.3 dùng `--set retriever_config=configs/retrieval/dense_best.yaml`; E3.4 dùng `--set retriever_config=configs/retrieval/hybrid_best.yaml`. Các override này thay retriever ở lượt chạy mới; không viết lại kết quả RAG/reader cũ. Index thật đã có ở outputs/retrieval, factory chỉ nạp encoder khi search.
+
+Đã kiểm tra đủ 15 run/metric và 4 dense index. Xem results/retrieval/week2_import_validation.json. Quy chế đã có cả BM25/dense; bộ 25 câu là smoke chờ nhóm review/bổ sung, không ghi E6.1 chính thức.

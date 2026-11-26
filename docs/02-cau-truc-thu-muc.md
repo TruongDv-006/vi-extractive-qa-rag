@@ -238,3 +238,25 @@ Trước khi commit, chạy `git status` để kiểm tra không có file lớn.
 1. Kiểm tra xem đã có chỗ phù hợp trong cây ở trên chưa. Ưu tiên đặt vào module có sẵn.
 2. Nếu thực sự cần chỗ mới: thêm vào cây ở mục 2 và bảng ở mục 3, thêm mô tả vào doc module, cập nhật `.gitignore` nếu nội dung lớn.
 3. Thêm `.gitkeep` nếu thư mục còn rỗng. Ghi lý do trong mô tả PR.
+
+## File TV2 bổ sung tuần 2 (26/11/2026)
+
+- `src/viqa/data/quyche_qa.py`: kiểm tra nhãn và ánh xạ Điều/Khoản → PID.
+- `src/viqa/retrieval/week2.py`, `scripts/retrieval/run_week2.py`: điều phối E2.4–E2.8, chọn cấu hình trên val.
+- `scripts/report/make_tables.py`: CSV retrieval từ kết quả có thật.
+- `configs/retrieval/quyche_{bm25,dense}.yaml`: index riêng cho quy chế.
+- `notebooks/colab/run_retrieval_week2.ipynb`: runner GPU và xuất ZIP kết quả.
+- `tests/test_quyche_qa.py`, `tests/test_retrieval_week2.py`: kiểm tra dữ liệu quy chế và chọn cấu hình.
+- `results/data/quyche_{qa_validation,preparation,label_corrections}.json`: bằng chứng xử lý và nhật ký sửa nhãn nhỏ.
+- `Makefile`, `.github/workflows/ci.yml`: lệnh tái lập và CI CPU.
+
+### File bổ sung xử lý OOM / notebook v2
+
+- `src/viqa/retrieval/checkpoints.py`: hash theo khối, kiểm tra/phục hồi dòng run cuối ghi dở.
+- `tests/test_retrieval_memory.py`: OOM giả lập, nạp fp16, index/run resume và metric iterator.
+- `viqa.common.io.iter_jsonl`: đọc JSONL theo dòng, giữ read_jsonl tương thích.
+
+- `results/retrieval/week2_import_validation.json`: kiểm tra ZIP E2.4, metric, index và các thí nghiệm còn thiếu.
+
+- `configs/retrieval/dense_best.yaml`, `hybrid_best.yaml`, `hybrid_rrf_selected.yaml`: cấu hình chốt trên val.
+- `docs/tv2-week2-status.md`: trạng thái bàn giao TV2, kết quả và phần review còn lại.
