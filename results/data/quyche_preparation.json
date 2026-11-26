@@ -1,0 +1,25 @@
+{
+  "sources": [
+    {
+      "file": "3626_21.10.2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022.pdf",
+      "sha256": "244addf2f614dec7a8804264a5ac966c3785bc7a49d8f23daf1069df05298f93",
+      "pages": 52,
+      "text_characters": 96874
+    }
+  ],
+  "n_articles": 51,
+  "n_chunks": 145,
+  "qa": {
+    "n_questions": 25,
+    "n_answerable": 18,
+    "n_unanswerable": 7,
+    "authors": {
+      "tv3": 25
+    },
+    "ready_for_benchmark": false,
+    "warnings": [
+      "Chưa đủ bộ 60–90 câu theo kế hoạch T2"
+    ]
+  },
+  "label_review": "draft_for_team_review"
+}

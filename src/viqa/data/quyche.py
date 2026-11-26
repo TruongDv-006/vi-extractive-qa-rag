@@ -58,7 +58,10 @@ def clean(text: str) -> str:
     joined: list[str] = []
     for line in cleaned_lines:
         is_heading = bool(
-            _CHAPTER_RE.match(line) or _ARTICLE_RE.match(line) or _CLAUSE_RE.match(line)
+            _CHAPTER_RE.match(line)
+            or _ARTICLE_RE.match(line)
+            or _CLAUSE_RE.match(line)
+            or _POINT_RE.match(line)
         )
         if joined and not is_heading and not joined[-1].endswith((".", ";", ":", "?", "!")):
             joined[-1] = f"{joined[-1]} {line}"

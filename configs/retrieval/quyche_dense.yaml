@@ -1,0 +1,8 @@
+base: dense_me5_base.yaml
+exp_id: QC-DENSE-smoke
+corpus: data/processed/corpus/quyche_corpus.jsonl
+qrels: data/processed/qrels/quyche_test.jsonl
+qrels_test: data/processed/qrels/quyche_test.jsonl
+index_dir: outputs/retrieval/quyche_dense
+retriever:
+  name: quyche_dense

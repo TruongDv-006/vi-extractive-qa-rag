@@ -100,3 +100,9 @@ Thống kê thêm:
 | Ngày | Phiên bản | Thay đổi | Người |
 |---|---|---|---|
 | 15/11/2026 | v0 | Tạo split lần đầu bằng `scripts/data/prepare_viquad.py` (seed 42, val = 10% số bài của train gốc theo title; test = dev chính thức). train 24.932 câu / 124 bài, val 3.522 / 14, test 3.814 / 19. Sửa offset 260 span, bỏ 2 span không tìm thấy, không bỏ câu nào. `qid = {train\|dev}_{uit_id}` vì ID gốc trùng giữa hai file | TV1 |
+
+## Quy chế TV2 — 26/11/2026
+
+Dùng bản có lớp chữ `data/raw/quyche/3626_21.10.2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022.pdf` do người dùng cung cấp (52 trang). SHA-256, thống kê và cảnh báo nằm ở `results/data/quyche_preparation.json`. Đã sinh 51 Điều, 145 chunk, 25 qrels (18 HasAns/7 NoAns), dựng BM25 quy chế ở `outputs/retrieval/quyche_bm25`. Dense quy chế đã chạy trên Kaggle và index nằm ở `outputs/retrieval/quyche_dense`.
+
+Nhãn TV3 được đối chiếu PDF và sửa có nhật ký before/after `results/data/quyche_label_corrections.json` (bản chờ nhóm review). Bộ này chưa đủ 60–90 câu để đánh giá chính thức. Không dùng nó để tune retriever. Các file raw/processed/index tiếp tục không commit.

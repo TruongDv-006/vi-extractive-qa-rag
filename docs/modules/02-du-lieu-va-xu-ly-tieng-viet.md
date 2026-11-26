@@ -140,3 +140,13 @@ python scripts/data/prepare_quyche.py  --config configs/base.yaml --set data.quy
 ## 10. Câu hỏi vấn đáp liên quan
 
 NFC khác NFD thế nào? Vì sao chia split theo title? Vì sao PhoBERT cần RDRSegmenter? Chuẩn hóa dấu thanh ảnh hưởng thế nào đến BM25 và EM? Regex nhận diện Điều/Khoản xử lý những ngoại lệ nào? (xem thêm [07](../07-on-tap-van-dap.md))
+
+## Kiểm tra quy chế tuần 2 (26/11/2026)
+
+`prepare_quyche --config configs/base.yaml --validate-only` kiểm tra qid/nội dung trùng, kiểu dữ liệu, tác giả/loại câu hỏi và tính nhất quán answerable/answer/article_refs. Không tự bổ sung nhãn thiếu. Báo cáo ở `results/data/quyche_qa_validation.json`.
+
+Ánh xạ nhãn nằm trong `viqa.data.quyche_qa`; trường metadata bổ sung `clause_numbers` giúp ánh xạ một Khoản về chunk Điều ngắn. Khi nhiều văn bản cùng số Điều, script từ chối tham chiếu mơ hồ; có thể chỉ rõ `document_id`. Khi tách Điều dài, giữ phần dẫn nhập trong mỗi chunk. Parser giữ điểm a), b) dù dòng trước không có dấu chấm.
+
+Bản PDF có lớp chữ do người dùng cung cấp: `3626_21.10.2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022.pdf`, 52 trang; thay bản scan 53 trang. `quyche_preparation.json` ghi SHA-256, số trang, ký tự, Điều và chunk. Có 51 Điều, 145 chunk, 25 câu hỏi (18 có đáp án, 7 không có).
+
+Đã đối chiếu và sửa nhãn TV3 theo PDF, giữ nguyên qid/tác giả. Nhật ký before/after nằm trong `results/data/quyche_label_corrections.json`; đây là bản công cụ hỗ trợ soát, nhóm cần đọc lại trước đóng băng. Các câu hỏi về trần 14 tín chỉ khi cảnh báo, trần 8 tín chỉ học kỳ phụ và phúc khảo 15 ngày được chuyển NoAns vì văn bản này không nêu các mức đó. Bộ 25 câu chưa đủ yêu cầu 60–90 câu, chưa được gọi là benchmark chính thức.
