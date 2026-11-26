@@ -286,3 +286,6 @@ Thumbs.db
 # Tài liệu cá nhân (đề bài, bài luận mẫu), không đưa lên repo
 /Bài luận nghiên cứu về AI trong y tế.docx
 /Đề tài bài tập lớn môn Học sâu.docx
+
+# ZIP kết quả nhận từ Kaggle (run/index lớn)
+/TV2_week2_results.zip

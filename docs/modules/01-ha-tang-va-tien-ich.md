@@ -109,3 +109,9 @@ make test && make lint          # sau khi có Makefile (T2)
 ## 8. Câu hỏi vấn đáp liên quan
 
 Vì sao tách config khỏi code? Merge sâu hoạt động thế nào? Vì sao seed cố định vẫn có thể không tái lập được trên GPU? Vì sao không pin `torch`? (xem thêm [07 §5](../07-on-tap-van-dap.md#5-tv2-retrieval-và-hạ-tầng))
+
+## Makefile và CPU CI tuần 2
+
+Makefile có setup/lint/test/data/quyche/index/eval-retrieval/retrieval-week2/rag/tables/demo. Đổi `PYTHON`, `CONFIG`, `RAG_CONFIG` bằng biến make. Windows không có make có thể chạy trực tiếp các lệnh Python trong target.
+
+`.github/workflows/ci.yml` chạy pytest CPU (loại slow/gpu theo pyproject) và lint đầy đủ phần TV2: common/text/data/retrieval, CLI data/retrieval/report, test mới. Lint toàn repo còn lỗi có sẵn trong app/RAG; không sửa module người khác trong task TV2 này. CI cần GitHub chạy sau khi thành viên tự push.
