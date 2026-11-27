@@ -1,4 +1,4 @@
-# Cấu hình Demo Chatbot Gradio (ViQA-RAG)
+# Cấu hình Demo Chatbot Gradio v1 (ViQA-RAG)
 # Theo đặc tả docs/modules/08-demo-chatbot.md §6
 
 corpora:
@@ -8,19 +8,31 @@ corpora:
     retrievers:
       bm25: configs/retrieval/bm25_syllable.yaml
       dense: configs/retrieval/dense_me5_base.yaml
+      hybrid: configs/retrieval/hybrid_rrf.yaml
   quyche:
-    name: "Quy chế đào tạo ĐHQGHN"
+    name: "Quy chế đào tạo ĐHQGHN (3626/QĐ-ĐHQGHN)"
     corpus: data/processed/corpus/quyche_corpus.jsonl
     retrievers:
       bm25: configs/retrieval/bm25_syllable.yaml
+      dense: configs/retrieval/dense_me5_base.yaml
+      hybrid: configs/retrieval/hybrid_rrf.yaml
 
 readers:
-  xlmr:
+  xlmr_base:
     name: "XLM-R-base (E1.1)"
     checkpoint: outputs/qa/E1.1
-  phobert:
-    name: "PhoBERT-base (E1.2)"
+    model_type: xlmr
+    results_json: results/qa/E1.1.json
+  phobert_base:
+    name: "PhoBERT-base-v2 (E1.2)"
     checkpoint: outputs/qa/E1.2
+    model_type: phobert
+    results_json: results/qa/E1.2.json
+  xlmr_large:
+    name: "XLM-R-large (E1.3)"
+    checkpoint: outputs/qa/E1.3
+    model_type: xlmr
+    results_json: results/qa/E1.3.json
 
 llms:
   qwen_7b:
@@ -33,10 +45,15 @@ llms:
     model_id: "Qwen/Qwen2.5-3B-Instruct"
     quantization: "none"
     adapter: null
+  qwen_lora:
+    name: "Qwen2.5-1.5B-Instruct + LoRA (E5.1)"
+    model_id: "Qwen/Qwen2.5-1.5B-Instruct"
+    quantization: "4bit"
+    adapter: outputs/lora/E5.1
 
 defaults:
   corpus: "viquad"
-  retriever: "bm25"
+  retriever: "hybrid"
   top_k: 5
   generator: "qwen_7b"
 

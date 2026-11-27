@@ -1,0 +1,28 @@
+{
+  "extractive": [
+    {
+      "context": "Ngô Quyền (17 tháng 4 năm 898 – 14 tháng 2 năm 944) là vị vua đầu tiên của nhà Ngô trong lịch sử Việt Nam. Năm 938, ông là người lãnh đạo nhân dân đánh bại quân Nam Hán trong trận Bạch Đằng lịch sử.",
+      "question": "Năm 938, Ngô Quyền lãnh đạo nhân dân đánh bại đội quân nào?"
+    },
+    {
+      "context": "Hà Nội là thủ đô của nước Cộng hòa Xã hội chủ nghĩa Việt Nam, đồng thời là thành phố trực thuộc trung ương có diện tích lớn nhất cả nước với khoảng 3.359 km² và dân số hơn 8 triệu người (năm 2019).",
+      "question": "Diện tích của Hà Nội là bao nhiêu?"
+    },
+    {
+      "context": "Văn Miếu - Quốc Tử Giám là quần thể di tích đa dạng và phong phú hàng đầu của thành phố Hà Nội, nằm ở phía nam kinh thành Thăng Long.",
+      "question": "Ai là người xây dựng Văn Miếu?"
+    }
+  ],
+  "viquad": [
+    "Ngô Quyền đánh bại quân Nam Hán trong trận đánh nào năm 938?",
+    "Việt Nam có bao nhiêu tỉnh thành trực thuộc trung ương?",
+    "Ai là tác giả của kiệt tác Truyện Kiều?",
+    "Ai là người đầu tiên đặt chân lên Sao Hỏa?"
+  ],
+  "quyche": [
+    "Khối lượng học tập tối thiểu của chương trình cử nhân tại ĐHQGHN là bao nhiêu tín chỉ?",
+    "Sinh viên học lực bình thường được đăng ký tối thiểu và tối đa bao nhiêu tín chỉ trong học kỳ chính?",
+    "Điều kiện điểm trung bình chung tích lũy để được xét tốt nghiệp đại học là bao nhiêu?",
+    "Mức học phí cụ thể của ngành Khoa học Máy tính năm 2026 là bao nhiêu tiền?"
+  ]
+}
