@@ -1,0 +1,15 @@
+base: ../base.yaml
+exp_id: E6.1_bm25
+corpus: data/processed/corpus/quyche_corpus.jsonl
+qrels: data/processed/qrels/quyche_test.jsonl
+index_dir: outputs/retrieval/bm25_quyche
+retriever:
+  type: bm25
+  name: bm25_quyche
+bm25:
+  k1: 1.5
+  b: 0.75
+  tokenizer: syllable
+  stopwords: false
+eval:
+  ks: [1, 5, 10, 20]

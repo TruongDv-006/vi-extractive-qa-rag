@@ -124,10 +124,14 @@ def main() -> None:
         if qid not in ref_map:
             continue
         ref = ref_map[qid]
-        raw_answers = (ref.get("answers") or {}).get("text") or []
-        golds = [t for t in raw_answers if normalize_answer(t)]
-        if ref.get("is_impossible", False) or not golds:
-            golds = [""]
+        if "answers" in ref:
+            raw_answers = (ref.get("answers") or {}).get("text") or []
+            golds = [t for t in raw_answers if normalize_answer(t)]
+            if ref.get("is_impossible", False) or not golds:
+                golds = [""]
+        else:
+            raw_ans = str(ref.get("answer") or "")
+            golds = [raw_ans] if normalize_answer(raw_ans) else [""]
 
         pred = out.get("answer", "")
         f1 = f1_score(pred, golds)
