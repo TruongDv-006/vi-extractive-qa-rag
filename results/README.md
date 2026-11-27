@@ -63,6 +63,12 @@ Dense được chọn trên val là BGE-M3 (E2.5): R@10 val 89,44% so với e5-b
 
 Hybrid weighted alpha=0,5 được chọn trên val (R@10=96,22%, MRR@10=84,89%). Test: R@1=74,28%, R@10=94,55%, MRR@10=81,61%, nDCG@10=84,78%; p50/p95=35,45/46,18 ms. RRF test R@10=93,21%, MRR@10=78,08%. File `week2_selection.json` giữ quyết định chọn; `configs/retrieval/{dense_best,hybrid_best,hybrid_rrf_selected}.yaml` tái lập cấu hình đã chạy.
 
-Kho quy chế: 51 Điều/145 chunk, đã có BM25 và dense index. Trên 25 câu smoke (18 HasAns/7 NoAns), BM25/dense đều R@10=72% toàn bộ tập (100% trên 18 câu có gold); R@1 lần lượt 52%/64%, MRR@10 59,90%/68,00%. Đây chưa phải E6.1 chính thức: cần nhóm review nhãn và bổ sung đủ 60–90 câu.
+Kho quy chế: 51 Điều/145 chunk, đã có BM25 và dense index. Trên 25 câu smoke (18 HasAns/7 NoAns), BM25/dense đều R@10=72% toàn bộ tập (100% trên 18 câu có gold); R@1 lần lượt 52%/64%, MRR@10 59,90%/68,00%. Đây là snapshot smoke25-v1; bản hiện hành ngày 27/11/2026 đã có 60 câu và audit nguồn. E6.1 đầy đủ vẫn là thí nghiệm tuần 3.
 
-`tables/retrieval.csv` được sinh từ JSON có thật; không sửa bảng v1 đã đóng băng. Phần code và ma trận retrieval tuần 2 đã xong. Còn review nhãn/bổ sung câu hỏi quy chế và quy trình thành viên tự commit, TV1 review/merge.
+`tables/retrieval.csv` được sinh từ JSON có thật; không sửa bảng v1 đã đóng băng. Phần code và ma trận retrieval tuần 2 đã xong. Bộ câu hỏi quy chế đã hoàn tất ngày 27/11/2026. Quy trình CI/PR/merge tiếp tục theo cách làm việc của nhóm.
+
+### Hoàn tất bộ quy chế 27/11/2026
+
+Đã đối chiếu và bổ sung đủ 60 câu: 51 có đáp án, 9 NoAns; không trùng qid/nội dung, mọi tham chiếu ánh xạ được tới corpus. Audit nguồn có tại data/quyche_qa_source_audit.json; phần soạn/đối chiếu dùng AI hỗ trợ, không khai là review người. Các QC-smoke 25 câu giữ nguyên và có snapshot riêng.
+
+QC-BM25-60_test.json là lượt kiểm tra CPU trên bộ hiện hành: R@1=68,33%, R@10=85,00% trên toàn bộ 60 câu (51/51 câu có gold tìm được top-10), MRR@10=74,52%. Không đổi siêu tham số, không dùng test để chọn cấu hình. Dense 60 câu chưa chạy; E6.1 trên bộ đầy đủ thuộc tuần 3. Công việc dữ liệu tuần 2 TV2 đã hoàn tất.

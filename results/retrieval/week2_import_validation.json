@@ -132,10 +132,16 @@
   },
   "selection_validated": true,
   "remaining": [
-    "Bộ câu hỏi quy chế mới 25 câu, cần nhóm review và bổ sung đủ 60–90",
-    "Thành viên tự đọc diff/commit; TV1 review/merge"
+    "CI/pull-request integration follows the team workflow"
   ],
   "selected_dense": "configs/retrieval/dense_bge_m3.yaml",
   "selected_alpha": 0.5,
-  "selected_hybrid": "E2.8"
+  "selected_hybrid": "E2.8",
+  "dataset_completion": {
+    "date": "2026-11-27",
+    "version": "quyche60-v2",
+    "n_questions": 60,
+    "source_checked": true,
+    "historical_qc_results_snapshot": "data/manual/quyche_qa_smoke25_v1.jsonl"
+  }
 }

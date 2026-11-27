@@ -1,0 +1,95 @@
+{
+  "exp_id": "QC-BM25-60",
+  "module": "retrieval",
+  "run_fingerprint": "979f9e991de286424ea7deaddf5fc1bb8a6b12499d5a5fcdcdc6eb37a0188709",
+  "description": "quyche_bm25",
+  "owner": "tv2",
+  "date": "2026-11-27",
+  "config_path": "configs/retrieval/quyche_bm25_60.yaml",
+  "split": "test",
+  "n_examples": 60,
+  "n_answerable": 51,
+  "n_queries_with_gold_pids": 51,
+  "hardware": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+  "encoder_devices": [],
+  "search_device": "CPU (FAISS IndexFlatIP/BM25)",
+  "warmup_queries": 1,
+  "resolved_config": {
+    "seed": 42,
+    "paths": {
+      "data_dir": "data",
+      "processed_dir": "data/processed",
+      "outputs_dir": "outputs",
+      "results_dir": "results"
+    },
+    "wandb": {
+      "project": "viqa-rag",
+      "entity": "",
+      "mode": "online"
+    },
+    "device": "auto",
+    "fp16": true,
+    "num_workers": 2,
+    "text": {
+      "segmenter": "vncorenlp",
+      "tone_normalization": true
+    },
+    "data": {
+      "quyche": {
+        "files": [
+          "3626_21.10.2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022.pdf"
+        ],
+        "chunk": {
+          "mode": "structure",
+          "max_words": 300,
+          "window": 200,
+          "stride": 100
+        }
+      }
+    },
+    "exp_id": "QC-BM25-60",
+    "corpus": "data/processed/corpus/quyche_corpus.jsonl",
+    "qrels": "data/processed/qrels/quyche_test.jsonl",
+    "qrels_test": "data/processed/qrels/quyche_test.jsonl",
+    "index_dir": "C:\\Users\\Acer\\Downloads\\viqa-rag\\outputs\\retrieval\\quyche_bm25",
+    "retriever": {
+      "type": "bm25",
+      "name": "quyche_bm25"
+    },
+    "bm25": {
+      "k1": 1.5,
+      "b": 0.75,
+      "tokenizer": "word",
+      "stopwords": false
+    },
+    "eval": {
+      "ks": [
+        1,
+        5,
+        10,
+        20,
+        100
+      ]
+    }
+  },
+  "git_commit": "ff65b3fb9231702c163c043c296279b947e1acfa",
+  "git_dirty": true,
+  "wandb_url": null,
+  "metrics": {
+    "n_examples": 60,
+    "recall@1": 68.33,
+    "recall@5": 80.0,
+    "recall@10": 85.0,
+    "recall@20": 85.0,
+    "recall@100": 85.0,
+    "answer_recall@1": 62.75,
+    "answer_recall@5": 70.59,
+    "answer_recall@10": 76.47,
+    "answer_recall@20": 76.47,
+    "answer_recall@100": 76.47,
+    "mrr@10": 74.52,
+    "ndcg@10": 76.28,
+    "latency_p50_ms": 0.74,
+    "latency_p95_ms": 1.62
+  }
+}

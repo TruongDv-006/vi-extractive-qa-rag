@@ -260,3 +260,7 @@ Trước khi commit, chạy `git status` để kiểm tra không có file lớn.
 
 - `configs/retrieval/dense_best.yaml`, `hybrid_best.yaml`, `hybrid_rrf_selected.yaml`: cấu hình chốt trên val.
 - `docs/tv2-week2-status.md`: trạng thái bàn giao TV2, kết quả và phần review còn lại.
+
+- `data/manual/quyche_qa_smoke25_v1.jsonl`: snapshot tái lập smoke cũ; `quyche_qa_test.jsonl` hiện có 60 câu.
+- `results/data/quyche_qa_source_audit.json`: fingerprint nguồn/dữ liệu, trích đoạn và PID từng câu.
+- `configs/retrieval/quyche_{bm25,dense}_60.yaml`: dùng bộ 60; config smoke cũ cố định snapshot25.

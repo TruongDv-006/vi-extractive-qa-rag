@@ -191,4 +191,8 @@ CLI `run_week2 --skip-dense` ghép hybrid từ các dense index đã dựng. Kag
 
 Handoff TV3: khi chạy E3.3 dùng `--set retriever_config=configs/retrieval/dense_best.yaml`; E3.4 dùng `--set retriever_config=configs/retrieval/hybrid_best.yaml`. Các override này thay retriever ở lượt chạy mới; không viết lại kết quả RAG/reader cũ. Index thật đã có ở outputs/retrieval, factory chỉ nạp encoder khi search.
 
-Đã kiểm tra đủ 15 run/metric và 4 dense index. Xem results/retrieval/week2_import_validation.json. Quy chế đã có cả BM25/dense; bộ 25 câu là smoke chờ nhóm review/bổ sung, không ghi E6.1 chính thức.
+Đã kiểm tra đủ 15 run/metric và 4 dense index. Xem results/retrieval/week2_import_validation.json. Quy chế đã có cả BM25/dense; kết quả 25 câu là smoke v1. Ngày 27/11/2026 đã hoàn tất bộ 60 câu có audit nguồn; E6.1 toàn bộ bộ mới thuộc kế hoạch tuần 3.
+
+### Kho quy chế đủ dữ liệu tuần 2
+
+T2-TV2-06 đã hoàn tất ngày 27/11/2026: bộ 60 câu, qrels, audit nguồn, snapshot 25 cũ. Config quyche_bm25/quyche_dense được cố định vào snapshot25-v1 cho smoke cũ; quyche_bm25_60/quyche_dense_60 dùng đủ 60. QC-BM25-60 là kiểm tra CPU thêm: R@10=85% toàn bộ 60 (100% trên 51 câu có gold). Không so trực tiếp 85% với 72% smoke vì số lượng/NoAns khác nhau; giữ ngưỡng, index và siêu tham số, không tune trên test.

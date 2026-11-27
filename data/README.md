@@ -103,6 +103,12 @@ Thống kê thêm:
 
 ## Quy chế TV2 — 26/11/2026
 
-Dùng bản có lớp chữ `data/raw/quyche/3626_21.10.2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022.pdf` do người dùng cung cấp (52 trang). SHA-256, thống kê và cảnh báo nằm ở `results/data/quyche_preparation.json`. Đã sinh 51 Điều, 145 chunk, 25 qrels (18 HasAns/7 NoAns), dựng BM25 quy chế ở `outputs/retrieval/quyche_bm25`. Dense quy chế đã chạy trên Kaggle và index nằm ở `outputs/retrieval/quyche_dense`.
+Dùng bản có lớp chữ `data/raw/quyche/3626_21.10.2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022.pdf` do người dùng cung cấp (52 trang). SHA-256, thống kê và cảnh báo nằm ở `results/data/quyche_preparation.json`. Đã sinh 51 Điều, 145 chunk; ngày 27/11/2026 hoàn tất 60 qrels (51 HasAns/9 NoAns), dựng BM25 quy chế ở `outputs/retrieval/quyche_bm25`. Dense quy chế đã chạy trên Kaggle và index nằm ở `outputs/retrieval/quyche_dense`.
 
-Nhãn TV3 được đối chiếu PDF và sửa có nhật ký before/after `results/data/quyche_label_corrections.json` (bản chờ nhóm review). Bộ này chưa đủ 60–90 câu để đánh giá chính thức. Không dùng nó để tune retriever. Các file raw/processed/index tiếp tục không commit.
+Nhãn được đối chiếu lại PDF; nhật ký sửa ban đầu ở `results/data/quyche_label_corrections.json`, audit hiện tại ở `results/data/quyche_qa_source_audit.json`. Bộ 60 câu được soạn/soát với AI hỗ trợ, author ghi người sở hữu phần việc; không khai là review thủ công bởi thành viên. Không dùng tập test này để tune retriever. Các file raw/processed/index tiếp tục không commit.
+
+### Bộ quy chế 60 câu — 27/11/2026
+
+Bản hiện hành: data/manual/quyche_qa_test.jsonl, đúng 60 câu duy nhất, 51 có đáp án và 9 NoAns (15%). Đã bổ sung 35 câu, thu hẹp câu hỏi cũ bị mơ hồ; 33 câu có đáp án mới đều có chuỗi đáp án trong gold chunk. Audit từng qid, PID, trang và trích đoạn ở results/data/quyche_qa_source_audit.json. Hash nội dung JSON chuẩn tắc và SHA-256 PDF giúp phát hiện sửa dữ liệu/đổi nguồn; không bị ảnh hưởng LF/CRLF của Git.
+
+Giữ data/manual/quyche_qa_smoke25_v1.jsonl và qrels/quyche_smoke25_v1.jsonl để tái lập QC-BM25-smoke/QC-DENSE-smoke cũ. prepare_quyche sinh cả hai phiên bản qrels. Config quyche_bm25_60.yaml/quyche_dense_60.yaml dùng bộ 60, không ghi đè số liệu 25 câu. BM25 đã kiểm tra toàn bộ 60 câu; đánh giá dense trên 60 câu là bước E6.1 tuần 3, không phải số liệu đã chạy ở tuần 2.

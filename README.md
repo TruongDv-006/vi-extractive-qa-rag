@@ -81,4 +81,4 @@ Việc sử dụng công cụ AI được khai báo trong báo cáo cuối (mụ
 
 Đã có kết quả E2.4–E2.8 val/test, toàn bộ index và smoke BM25/dense quy chế. Dense chọn theo val: BGE-M3; hybrid tốt nhất theo val: weighted alpha=0,5. Config tích hợp: `configs/retrieval/dense_best.yaml`, `configs/retrieval/hybrid_best.yaml`. Test hybrid R@10=94,55%, MRR@10=81,61%.
 
-Xem `docs/tv2-week2-status.md` và `results/README.md` để lấy số liệu, lệnh tái lập và phần còn cần review. Bộ quy chế 25 câu chưa đủ benchmark 60–90 câu.
+Xem `docs/tv2-week2-status.md` và `results/README.md` để lấy số liệu, lệnh tái lập và hướng dẫn tái lập. Ngày 27/11/2026 đã hoàn tất bộ quy chế 60 câu (51 HasAns/9 NoAns), có audit nguồn và snapshot bộ smoke 25 câu cũ.
