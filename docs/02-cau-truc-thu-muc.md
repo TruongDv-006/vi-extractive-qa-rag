@@ -264,3 +264,19 @@ Trước khi commit, chạy `git status` để kiểm tra không có file lớn.
 - `data/manual/quyche_qa_smoke25_v1.jsonl`: snapshot tái lập smoke cũ; `quyche_qa_test.jsonl` hiện có 60 câu.
 - `results/data/quyche_qa_source_audit.json`: fingerprint nguồn/dữ liệu, trích đoạn và PID từng câu.
 - `configs/retrieval/quyche_{bm25,dense}_60.yaml`: dùng bộ 60; config smoke cũ cố định snapshot25.
+
+## TV2 tuần 3 (working tree, không commit tự động)
+
+- src/viqa/retrieval/ablation.py: BM25 grid NumPy và replay fusion từ cache top-100.
+- src/viqa/retrieval/week3.py; scripts/retrieval/run_week3.py: điều phối E2.9/E2.10, curve và 50 lỗi.
+- src/viqa/retrieval/quyche_experiments.py; scripts/retrieval/eval_quyche.py: E6.1 theo Điều, E6.3 chunking.
+- src/viqa/evaluation/retrieval_analysis.py: ranking accumulator và metric theo Điều duy nhất.
+- src/viqa/text/stopwords.py: 20 từ chức năng cố định của dự án.
+- configs/retrieval/week3.yaml; *_week3_selected.yaml; quyche_{bge_m3,hybrid}_60.yaml: cấu hình tuần 3.
+- tests/test_retrieval_ablation.py: đối chiếu công thức, cache/val guards, chunking, sample và không phân phối lại ngữ cảnh thật.
+- data/manual/retrieval_error_labels_v1.json: nhãn/lý do theo 50 qid, đối chiếu nguồn bằng AI.
+- results/retrieval/E2.9.json, E2.10.json, E6.1.json, E6.3.json; error_analysis_50.csv; error_analysis_summary.json; recall_curves.json.
+- results/figures/recall_at_k.pdf/png; results/tables/recall_at_k.csv.
+- outputs/retrieval/week3/error_analysis_50_private.csv: câu hỏi/ngữ cảnh ViQuAD thật, KHÔNG commit.
+- notebooks/analysis/20_tv2_retrieval-analysis.ipynb; reports/milestone/section_retrieval_week3_draft.tex: vật liệu phân tích gửi TV1.
+- docs/tv2-week3-status.md: trạng thái, lệnh tái lập và tự commit.

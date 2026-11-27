@@ -152,3 +152,9 @@ python scripts/report/make_tables.py && python scripts/report/make_figures.py
 ## 10. Câu hỏi vấn đáp liên quan
 
 EM khác F1 thế nào? Chuẩn hóa gồm gì? Recall@k, MRR và nDCG khác nhau ra sao? κ là gì và vì sao không dùng % đồng ý? Bootstrap CI tính thế nào? Contain sai ở đâu? (xem [07](../07-on-tap-van-dap.md))
+
+## Retrieval tuần 3
+
+RankingStats tính Recall/Hit@k (% truy vấn tìm được ít nhất một gold), MRR@10, nDCG@10, không báo latency=0 như một phép đo thật khi replay. E2.9/E2.10 chỉ val, config test không được chấp nhận để chọn best_trial. Trên quy chế, evaluate_articles gộp PID về doc_id+Điều, deduplicate trước cutoff; chỉ chấm 51 câu answerable. So sánh chunk không chọn tối ưu trên quyche_test. Curve test dùng baseline tuần 2 đã chốt, khác với lựa chọn val của ablation.
+
+Trượt gold PID trên NoAns ViQuAD không nhất thiết là sai relevance của truy vấn đã biến đổi; bộ qrels đang trỏ về ngữ cảnh gốc có thể không còn phù hợp. Mẫu 50 lỗi có lý do theo từng nguồn, annotation_method ghi AI-assisted; không giả là nhãn người. Cờ chuỗi đáp án trong top-10 không chứng minh entailment và có thể khớp một phần từ; CSV có thêm whole-token flag để kiểm tra.

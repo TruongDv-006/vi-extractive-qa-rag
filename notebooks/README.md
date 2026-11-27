@@ -17,3 +17,7 @@
 - Runner trên Kaggle/Colab phải checkout đúng branch/commit, chạy script với config trong `configs/`, rồi tải checkpoint lên HF Hub (private). Không chỉnh code trực tiếp trong notebook.
 
 Hướng dẫn chạy trên Kaggle/Colab: [docs/04-thi-nghiem-va-danh-gia.md](../docs/04-thi-nghiem-va-danh-gia.md) (mục "Chạy trên Kaggle/Colab").
+
+## Phân tích retrieval tuần 3
+
+`analysis/20_tv2_retrieval-analysis.ipynb` đọc JSON/CSV/hình đã sinh từ CLI, không chạy model. Chỉ xem 8–10 dòng đầu để notebook nhẹ. Câu hỏi/ngữ cảnh thật chỉ đọc từ outputs/retrieval/week3/error_analysis_50_private.csv local; không lưu vào notebook có commit. Phần GPU E6.1 dùng notebook Kaggle nhỏ + bundle riêng, chỉ quy chế 145 đoạn/60 câu.

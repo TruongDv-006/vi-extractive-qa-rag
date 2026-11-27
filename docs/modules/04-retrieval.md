@@ -155,7 +155,7 @@ python scripts/retrieval/eval_retrieval.py --config configs/retrieval/bm25_sylla
 
 - [ ] E2.1–E2.3 có kết quả; BM25 tự cài khớp với thư viện (T1).
 - [ ] E2.4–E2.8 có kết quả; `build_retriever` được RAG và demo dùng (T2).
-- [ ] Index kho quy chế đã dựng (T2); E6.1, ablation và phân tích lỗi xong (T3).
+- [x] Index kho quy chế đã dựng (T2); E6.1 đủ ba hệ thống, ablation và phân tích lỗi xong (T3).
 - [ ] Test xanh; `meta.json` của mọi index ghi đủ thông tin để tái lập.
 
 ## 11. Câu hỏi vấn đáp liên quan
@@ -196,3 +196,17 @@ Handoff TV3: khi chạy E3.3 dùng `--set retriever_config=configs/retrieval/den
 ### Kho quy chế đủ dữ liệu tuần 2
 
 T2-TV2-06 đã hoàn tất ngày 27/11/2026: bộ 60 câu, qrels, audit nguồn, snapshot 25 cũ. Config quyche_bm25/quyche_dense được cố định vào snapshot25-v1 cho smoke cũ; quyche_bm25_60/quyche_dense_60 dùng đủ 60. QC-BM25-60 là kiểm tra CPU thêm: R@10=85% toàn bộ 60 (100% trên 51 câu có gold). Không so trực tiếp 85% với 72% smoke vì số lượng/NoAns khác nhau; giữ ngưỡng, index và siêu tham số, không tune trên test.
+
+## Tuần 3: ablation, lỗi và quy chế
+
+`run_week3.py` bắt buộc sweep.split=val. E2.9: 2 chế độ stopword × 4 k1 × 3 b = 24 trial. Grid dùng postings/NumPy nhưng công thức và tie-break theo PID khớp BM25Retriever (test score/rank và baseline thực E2.2). Tokenize một lần; không giữ toàn bộ ma trận tất cả câu hỏi × corpus. Stopwords=True trước đây là no-op, nay dùng 20 từ chức năng cố định, giữ phủ định/từ hỏi; danh sách có trong JSON kết quả.
+
+E2.10: RRF k=10/30/60/100 và weighted alpha=0,3/0,5/0,7, N=20/50/100; replay từ E2.2_val và E2.5_val, dùng đúng HybridRetriever production. Không yêu cầu encode lại; không khai độ trễ phục vụ từ replay. Chỉ chọn trên val theo Recall@10 rồi MRR@10. BM25 cache có thể trả ít hơn N nếu không đủ đoạn khớp; không bù PID giả. Các config *_week3_selected không thay config tuần 2 đã đóng băng và chưa có kết quả test cho cấu hình mới.
+
+Curve k=1..100 lấy từ test 3.814 câu và cấu hình tuần 2 cố định. Mẫu lỗi 50 câu lấy reservoir seed42 từ 208 miss top-10; CSV công khai chỉ có PID/qid/nhãn/lý do. Ngữ cảnh thật để outputs/ không commit theo quy định dữ liệu. Nhãn đối chiếu bằng AI, không khai là người gán độc lập. Trong 208 miss có 107 NoAns và 101 HasAns; mẫu có 28/22. Không suy tỷ lệ nhóm nguyên nhân của mẫu ra toàn bộ tập. Một số NoAns đổi chủ thể khỏi gold; cờ substring answer cũng có thể dương tính giả (Nga trong Singapore).
+
+E6.1: BM25, BGE-M3, weighted alpha0,5 (cố định từ val ViQuAD). Mỗi truy vấn xếp theo Điều duy nhất (doc_id + article_number), bỏ Điều trùng trước tính k. Mẫu số retrieval = 51 HasAns; 9 NoAns tách riêng, không bị tính thành thất bại tìm đoạn có đáp án. E6.1.json có status partial/complete và missing_systems, chỉ complete khi đủ cả ba hệ thống trên cùng hash nguồn/protocol. Dùng GPU `eval_quyche.py --build-dense` cho index BGE mới của 145 đoạn; script kiểm tra PID/corpus/encoder để không nạp nhầm index ViQuAD.
+
+E6.3: so sánh BM25 cố định theo Điều, theo Khoản và window200 (stride100, gồm tiền tố Điều) trên bộ quy chế 60 câu. Không chọn chunking dựa trên test; chỉ báo cáo so sánh. Gold là Điều, không phải khẳng định mọi window chứa span đáp án. Reranker E2.11 là TC, chưa chạy trong đợt này.
+
+Kết quả E6.1 cuối đã nhập/kiểm chứng: BM25/BGE-M3/hybrid R@1=82,35/92,16/94,12%, MRR@10=89,62/94,61/96,41%; R@10 đều 100% trên 51 HasAns. Xem results/retrieval/week3_import_validation.json. Đầu việc chính tuần 3 TV2 hoàn tất; E2.11 tùy chọn chưa chạy.
