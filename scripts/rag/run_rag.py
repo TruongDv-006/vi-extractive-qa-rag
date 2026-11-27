@@ -102,14 +102,16 @@ def main() -> None:
 
     # 1. Xử lý tạo subset nếu có yêu cầu
     subset_file = cfg.get("eval", {}).get("subset_file")
+    subset_file_path: Path | None = None
     if subset_file:
         subset_file_path = Path(subset_file)
         if not subset_file_path.is_absolute():
             subset_file_path = _ROOT_DIR / subset_file_path
-    else:
+    elif args.make_subset is not None:
         subset_file_path = _ROOT_DIR / "configs/rag/subsets/test1000_qids.txt"
 
     if args.make_subset is not None:
+        assert subset_file_path is not None
         ref_source = cfg.get("eval", {}).get("references", "data/processed/viquad/test.jsonl")
         ref_path = Path(ref_source)
         if not ref_path.is_absolute():
@@ -142,7 +144,7 @@ def main() -> None:
     print(f"[run_rag] Đã nạp {len(all_questions)} câu hỏi từ {ref_path}")
 
     # Lọc theo subset nếu có
-    if subset_file_path.exists():
+    if subset_file_path is not None and subset_file_path.exists():
         with subset_file_path.open(encoding="utf-8") as f:
             subset_qids = {line.strip() for line in f if line.strip()}
         questions = [q for q in all_questions if q.get("qid") in subset_qids]
