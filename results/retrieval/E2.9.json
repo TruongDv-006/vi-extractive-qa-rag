@@ -1,0 +1,671 @@
+{
+  "exp_id": "E2.9",
+  "module": "retrieval",
+  "owner": "tv2",
+  "date": "2026-11-27",
+  "description": "BM25 k1/b/stopword ablation; val only",
+  "config_path": "configs/retrieval/week3.yaml",
+  "resolved_config": {
+    "seed": 42,
+    "paths": {
+      "data_dir": "data",
+      "processed_dir": "data/processed",
+      "outputs_dir": "outputs",
+      "results_dir": "results"
+    },
+    "wandb": {
+      "project": "viqa-rag",
+      "entity": "",
+      "mode": "online"
+    },
+    "device": "auto",
+    "fp16": true,
+    "num_workers": 2,
+    "text": {
+      "segmenter": "vncorenlp",
+      "tone_normalization": true
+    },
+    "data": {
+      "quyche": {
+        "files": [
+          "3626_21.10.2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022.pdf"
+        ],
+        "chunk": {
+          "mode": "structure",
+          "max_words": 300,
+          "window": 200,
+          "stride": 100
+        }
+      }
+    },
+    "corpus": "data/processed/corpus/viquad_corpus.jsonl",
+    "sweep": {
+      "split": "val",
+      "qrels": "data/processed/qrels/viquad_val.jsonl",
+      "protected_test_qrels": "data/processed/qrels/viquad_test.jsonl"
+    },
+    "bm25": {
+      "tokenizer": "word",
+      "k1": [
+        0.9,
+        1.2,
+        1.5,
+        2.0
+      ],
+      "b": [
+        0.5,
+        0.75,
+        0.9
+      ]
+    },
+    "fusion": {
+      "bm25_run": "outputs/retrieval/runs/E2.2_val.jsonl",
+      "dense_run": "outputs/retrieval/runs/E2.5_val.jsonl",
+      "rrf_k": [
+        10,
+        30,
+        60,
+        100
+      ],
+      "alpha": [
+        0.3,
+        0.5,
+        0.7
+      ],
+      "candidates": [
+        20,
+        50,
+        100
+      ]
+    },
+    "curves": {
+      "split": "test",
+      "qrels": "data/processed/qrels/viquad_test.jsonl",
+      "runs": {
+        "BM25-word": "outputs/retrieval/runs/E2.2_test.jsonl",
+        "Dense-BGE-M3": "outputs/retrieval/runs/E2.5_test.jsonl",
+        "Hybrid-weighted": "outputs/retrieval/runs/E2.8_test.jsonl"
+      }
+    },
+    "errors": {
+      "split": "test",
+      "qrels": "data/processed/qrels/viquad_test.jsonl",
+      "run": "outputs/retrieval/runs/E2.8_test.jsonl",
+      "labels": "data/manual/retrieval_error_labels_v1.json"
+    },
+    "regulation": {
+      "corpus": "data/processed/corpus/quyche_corpus.jsonl",
+      "qrels": "data/processed/qrels/quyche_test.jsonl",
+      "expected_questions": 60,
+      "systems": {
+        "bm25": "configs/retrieval/quyche_bm25_60.yaml",
+        "dense": "configs/retrieval/quyche_bge_m3_60.yaml",
+        "hybrid": "configs/retrieval/quyche_hybrid_60.yaml"
+      }
+    },
+    "chunking": {
+      "window_words": 200,
+      "stride": 100,
+      "bm25": {
+        "k1": 1.5,
+        "b": 0.75,
+        "tokenizer": "word",
+        "stopwords": false
+      }
+    }
+  },
+  "git_commit": "d00eff6ff9c240a3e870d84feddae542e037fdf6",
+  "git_dirty": true,
+  "hardware": "CPU; cached dense runs retain week-2 encoder provenance",
+  "source_sha256": {
+    "data/processed/corpus/viquad_corpus.jsonl": "9e0f5575bcf957e37e486459c7075ad489b24ae79ad22f2c99cea585259fd104",
+    "data/processed/qrels/viquad_val.jsonl": "edf4cc44c56fc4aa8192da77d66d1bd2428e1665661220095b4c4b591c6d4f72",
+    "data/processed/qrels/viquad_test.jsonl": "7568f8bc62f8c88351fcaa9a55d7f403f544ab560853e3c8816ada9fdb31f766"
+  },
+  "implementation_sha256": {
+    "src/viqa/retrieval/ablation.py": "e9bd90891a49eb06cced4029a35e03d3e1ccc83be6d0c13064d95060560bcee6",
+    "src/viqa/retrieval/hybrid.py": "9efbd8843c70b82659c4973ff2697d7346e23683907e64363ef180abdbc998cd",
+    "src/viqa/evaluation/retrieval_analysis.py": "184b49e3eab7fdd8c4eb8f213e6e873935c08be40195399b7123ec36659ce255",
+    "src/viqa/text/stopwords.py": "62a138fa1acda3e1f545a62b8e8cfe1216068c9ee66e8a2154a90535c1022ebd",
+    "src/viqa/retrieval/week3.py": "8d61d85020e81be0f89b05974445947bfb22516b560286c7f09a69ef4ae08a72",
+    "src/viqa/retrieval/quyche_experiments.py": "d08a57b65b476cd55cb0a35354affbbbeca8e4fa30bd4225f135cd681cee353b"
+  },
+  "wandb_url": null,
+  "split": "val",
+  "n_examples": 3522,
+  "trials": [
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 0.9,
+        "b": 0.5,
+        "stopwords": false,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 74.56,
+        "recall@5": 89.15,
+        "recall@10": 92.56,
+        "recall@20": 95.0,
+        "recall@100": 98.61,
+        "mrr@10": 80.95,
+        "ndcg@10": 83.78
+      },
+      "shared_grid_wall_seconds": 18.61593279999215
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 0.9,
+        "b": 0.75,
+        "stopwords": false,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 75.41,
+        "recall@5": 89.13,
+        "recall@10": 92.87,
+        "recall@20": 95.09,
+        "recall@100": 98.61,
+        "mrr@10": 81.49,
+        "ndcg@10": 84.25
+      },
+      "shared_grid_wall_seconds": 18.61593279999215
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 0.9,
+        "b": 0.9,
+        "stopwords": false,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 75.24,
+        "recall@5": 89.27,
+        "recall@10": 92.79,
+        "recall@20": 95.09,
+        "recall@100": 98.67,
+        "mrr@10": 81.38,
+        "ndcg@10": 84.16
+      },
+      "shared_grid_wall_seconds": 18.61593279999215
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 1.2,
+        "b": 0.5,
+        "stopwords": false,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 74.25,
+        "recall@5": 89.01,
+        "recall@10": 92.48,
+        "recall@20": 94.95,
+        "recall@100": 98.67,
+        "mrr@10": 80.66,
+        "ndcg@10": 83.54
+      },
+      "shared_grid_wall_seconds": 18.61593279999215
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 1.2,
+        "b": 0.75,
+        "stopwords": false,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 74.53,
+        "recall@5": 88.84,
+        "recall@10": 92.76,
+        "recall@20": 94.83,
+        "recall@100": 98.72,
+        "mrr@10": 80.88,
+        "ndcg@10": 83.77
+      },
+      "shared_grid_wall_seconds": 18.61593279999215
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 1.2,
+        "b": 0.9,
+        "stopwords": false,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 74.28,
+        "recall@5": 88.98,
+        "recall@10": 92.65,
+        "recall@20": 95.0,
+        "recall@100": 98.69,
+        "mrr@10": 80.73,
+        "ndcg@10": 83.63
+      },
+      "shared_grid_wall_seconds": 18.61593279999215
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 1.5,
+        "b": 0.5,
+        "stopwords": false,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 73.31,
+        "recall@5": 88.5,
+        "recall@10": 92.42,
+        "recall@20": 94.75,
+        "recall@100": 98.67,
+        "mrr@10": 79.98,
+        "ndcg@10": 83.0
+      },
+      "shared_grid_wall_seconds": 18.61593279999215
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 1.5,
+        "b": 0.75,
+        "stopwords": false,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 73.62,
+        "recall@5": 88.56,
+        "recall@10": 92.53,
+        "recall@20": 94.66,
+        "recall@100": 98.69,
+        "mrr@10": 80.2,
+        "ndcg@10": 83.2
+      },
+      "shared_grid_wall_seconds": 18.61593279999215
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 1.5,
+        "b": 0.9,
+        "stopwords": false,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 73.23,
+        "recall@5": 88.56,
+        "recall@10": 92.33,
+        "recall@20": 94.8,
+        "recall@100": 98.72,
+        "mrr@10": 79.89,
+        "ndcg@10": 82.92
+      },
+      "shared_grid_wall_seconds": 18.61593279999215
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 2.0,
+        "b": 0.5,
+        "stopwords": false,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 72.06,
+        "recall@5": 87.71,
+        "recall@10": 91.88,
+        "recall@20": 94.49,
+        "recall@100": 98.64,
+        "mrr@10": 78.89,
+        "ndcg@10": 82.05
+      },
+      "shared_grid_wall_seconds": 18.61593279999215
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 2.0,
+        "b": 0.75,
+        "stopwords": false,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 72.17,
+        "recall@5": 87.56,
+        "recall@10": 91.91,
+        "recall@20": 94.58,
+        "recall@100": 98.67,
+        "mrr@10": 78.97,
+        "ndcg@10": 82.11
+      },
+      "shared_grid_wall_seconds": 18.61593279999215
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 2.0,
+        "b": 0.9,
+        "stopwords": false,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 71.55,
+        "recall@5": 87.51,
+        "recall@10": 91.57,
+        "recall@20": 94.46,
+        "recall@100": 98.67,
+        "mrr@10": 78.49,
+        "ndcg@10": 81.67
+      },
+      "shared_grid_wall_seconds": 18.61593279999215
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 0.9,
+        "b": 0.5,
+        "stopwords": true,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 74.36,
+        "recall@5": 89.1,
+        "recall@10": 92.73,
+        "recall@20": 95.26,
+        "recall@100": 98.64,
+        "mrr@10": 80.87,
+        "ndcg@10": 83.76
+      },
+      "shared_grid_wall_seconds": 14.579012500005774
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 0.9,
+        "b": 0.75,
+        "stopwords": true,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 74.93,
+        "recall@5": 89.3,
+        "recall@10": 92.96,
+        "recall@20": 95.2,
+        "recall@100": 98.58,
+        "mrr@10": 81.25,
+        "ndcg@10": 84.1
+      },
+      "shared_grid_wall_seconds": 14.579012500005774
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 0.9,
+        "b": 0.9,
+        "stopwords": true,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 75.01,
+        "recall@5": 89.32,
+        "recall@10": 92.76,
+        "recall@20": 95.12,
+        "recall@100": 98.61,
+        "mrr@10": 81.19,
+        "ndcg@10": 84.01
+      },
+      "shared_grid_wall_seconds": 14.579012500005774
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 1.2,
+        "b": 0.5,
+        "stopwords": true,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 73.37,
+        "recall@5": 88.96,
+        "recall@10": 92.65,
+        "recall@20": 94.95,
+        "recall@100": 98.69,
+        "mrr@10": 80.23,
+        "ndcg@10": 83.26
+      },
+      "shared_grid_wall_seconds": 14.579012500005774
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 1.2,
+        "b": 0.75,
+        "stopwords": true,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 73.85,
+        "recall@5": 88.87,
+        "recall@10": 92.73,
+        "recall@20": 94.97,
+        "recall@100": 98.61,
+        "mrr@10": 80.48,
+        "ndcg@10": 83.46
+      },
+      "shared_grid_wall_seconds": 14.579012500005774
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 1.2,
+        "b": 0.9,
+        "stopwords": true,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 73.68,
+        "recall@5": 89.1,
+        "recall@10": 92.25,
+        "recall@20": 95.0,
+        "recall@100": 98.64,
+        "mrr@10": 80.29,
+        "ndcg@10": 83.22
+      },
+      "shared_grid_wall_seconds": 14.579012500005774
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 1.5,
+        "b": 0.5,
+        "stopwords": true,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 72.88,
+        "recall@5": 88.47,
+        "recall@10": 92.25,
+        "recall@20": 94.78,
+        "recall@100": 98.58,
+        "mrr@10": 79.76,
+        "ndcg@10": 82.81
+      },
+      "shared_grid_wall_seconds": 14.579012500005774
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 1.5,
+        "b": 0.75,
+        "stopwords": true,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 72.94,
+        "recall@5": 88.39,
+        "recall@10": 92.53,
+        "recall@20": 94.75,
+        "recall@100": 98.64,
+        "mrr@10": 79.74,
+        "ndcg@10": 82.85
+      },
+      "shared_grid_wall_seconds": 14.579012500005774
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 1.5,
+        "b": 0.9,
+        "stopwords": true,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 72.77,
+        "recall@5": 88.36,
+        "recall@10": 92.16,
+        "recall@20": 94.78,
+        "recall@100": 98.64,
+        "mrr@10": 79.51,
+        "ndcg@10": 82.59
+      },
+      "shared_grid_wall_seconds": 14.579012500005774
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 2.0,
+        "b": 0.5,
+        "stopwords": true,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 71.58,
+        "recall@5": 87.96,
+        "recall@10": 91.82,
+        "recall@20": 94.43,
+        "recall@100": 98.61,
+        "mrr@10": 78.67,
+        "ndcg@10": 81.87
+      },
+      "shared_grid_wall_seconds": 14.579012500005774
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 2.0,
+        "b": 0.75,
+        "stopwords": true,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 71.92,
+        "recall@5": 87.62,
+        "recall@10": 91.71,
+        "recall@20": 94.61,
+        "recall@100": 98.64,
+        "mrr@10": 78.76,
+        "ndcg@10": 81.91
+      },
+      "shared_grid_wall_seconds": 14.579012500005774
+    },
+    {
+      "split": "val",
+      "parameters": {
+        "k1": 2.0,
+        "b": 0.9,
+        "stopwords": true,
+        "tokenizer": "word"
+      },
+      "metrics": {
+        "n_examples": 3522,
+        "recall@1": 71.32,
+        "recall@5": 87.39,
+        "recall@10": 91.4,
+        "recall@20": 94.43,
+        "recall@100": 98.58,
+        "mrr@10": 78.26,
+        "ndcg@10": 81.45
+      },
+      "shared_grid_wall_seconds": 14.579012500005774
+    }
+  ],
+  "selected": {
+    "split": "val",
+    "parameters": {
+      "k1": 0.9,
+      "b": 0.75,
+      "stopwords": true,
+      "tokenizer": "word"
+    },
+    "metrics": {
+      "n_examples": 3522,
+      "recall@1": 74.93,
+      "recall@5": 89.3,
+      "recall@10": 92.96,
+      "recall@20": 95.2,
+      "recall@100": 98.58,
+      "mrr@10": 81.25,
+      "ndcg@10": 84.1
+    },
+    "shared_grid_wall_seconds": 14.579012500005774
+  },
+  "metrics": {
+    "n_examples": 3522,
+    "recall@1": 74.93,
+    "recall@5": 89.3,
+    "recall@10": 92.96,
+    "recall@20": 95.2,
+    "recall@100": 98.58,
+    "mrr@10": 81.25,
+    "ndcg@10": 84.1
+  },
+  "timing_note": "grid shares tokenization/postings; not per-query serving latency",
+  "stopword_list": [
+    "cho",
+    "các",
+    "có",
+    "của",
+    "khi",
+    "là",
+    "một",
+    "những",
+    "này",
+    "theo",
+    "trong",
+    "trên",
+    "tại",
+    "từ",
+    "và",
+    "về",
+    "với",
+    "đó",
+    "được",
+    "để"
+  ]
+}

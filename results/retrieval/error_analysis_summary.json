@@ -1,0 +1,24 @@
+{
+  "split": "test",
+  "seed": 42,
+  "n_total_misses_at_10": 208,
+  "n_sampled": 50,
+  "all_misses_by_answerability": {
+    "NoAns": 107,
+    "HasAns": 101
+  },
+  "sample_by_answerability": {
+    "HasAns": 22,
+    "NoAns": 28
+  },
+  "interpretation": "Gold-PID miss is not a relevance judgement for unrelated NoAns contexts; substring answer match is not entailment.",
+  "categories": {
+    "entity_or_number": 16,
+    "ambiguous_question": 23,
+    "near_duplicate_with_answer": 3,
+    "lexical_mismatch": 8
+  },
+  "annotation_method": "AI-assisted source inspection; not independent human annotation",
+  "csv": "results/retrieval/error_analysis_50.csv",
+  "private_context_csv": "outputs/retrieval/week3/error_analysis_50_private.csv"
+}

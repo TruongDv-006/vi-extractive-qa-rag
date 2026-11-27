@@ -1,7 +1,7 @@
 {
   "exp_id": "QC-BM25-60",
   "module": "retrieval",
-  "run_fingerprint": "979f9e991de286424ea7deaddf5fc1bb8a6b12499d5a5fcdcdc6eb37a0188709",
+  "run_fingerprint": "62f611d96dfe33399777cc6860bf18f9b699030eb4650441c4224e517edd8290",
   "description": "quyche_bm25",
   "owner": "tv2",
   "date": "2026-11-27",
@@ -10,7 +10,7 @@
   "n_examples": 60,
   "n_answerable": 51,
   "n_queries_with_gold_pids": 51,
-  "hardware": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+  "hardware": "x86_64",
   "encoder_devices": [],
   "search_device": "CPU (FAISS IndexFlatIP/BM25)",
   "warmup_queries": 1,
@@ -51,7 +51,7 @@
     "corpus": "data/processed/corpus/quyche_corpus.jsonl",
     "qrels": "data/processed/qrels/quyche_test.jsonl",
     "qrels_test": "data/processed/qrels/quyche_test.jsonl",
-    "index_dir": "C:\\Users\\Acer\\Downloads\\viqa-rag\\outputs\\retrieval\\quyche_bm25",
+    "index_dir": "/kaggle/working/viqa-tv2-week3/outputs/retrieval/quyche_bm25",
     "retriever": {
       "type": "bm25",
       "name": "quyche_bm25"
@@ -72,8 +72,8 @@
       ]
     }
   },
-  "git_commit": "ff65b3fb9231702c163c043c296279b947e1acfa",
-  "git_dirty": true,
+  "git_commit": null,
+  "git_dirty": false,
   "wandb_url": null,
   "metrics": {
     "n_examples": 60,
@@ -89,7 +89,14 @@
     "answer_recall@100": 76.47,
     "mrr@10": 74.52,
     "ndcg@10": 76.28,
-    "latency_p50_ms": 0.74,
-    "latency_p95_ms": 1.62
+    "latency_p50_ms": 0.92,
+    "latency_p95_ms": 1.33
+  },
+  "import_provenance": {
+    "archive": "TV2_week3_results.zip",
+    "archive_sha256": "700100f79afe7e72504a198b81abcec878cb4dc8e9b4fdabfc81d2ee3e5c1270",
+    "original_result_sha256": "3c423b5deb2e25e2c9205a3af91eb5551b5a831e431efc325b05fe02d846a3e0",
+    "validation": "week3_import_validation.json",
+    "metrics_recomputed_from_rankings": true
   }
 }

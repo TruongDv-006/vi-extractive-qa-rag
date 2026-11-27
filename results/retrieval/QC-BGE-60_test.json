@@ -1,0 +1,111 @@
+{
+  "exp_id": "QC-BGE-60",
+  "module": "retrieval",
+  "run_fingerprint": "cdd2b24edb4254355c28a43a5ac33e45a260205ceba5e01ccd526b09c81bb06c",
+  "description": "quyche_bge_m3",
+  "owner": "tv2",
+  "date": "2026-11-27",
+  "config_path": "configs/retrieval/quyche_bge_m3_60.yaml",
+  "split": "test",
+  "n_examples": 60,
+  "n_answerable": 51,
+  "n_queries_with_gold_pids": 51,
+  "hardware": "x86_64",
+  "encoder_devices": [
+    "cuda:0"
+  ],
+  "search_device": "CPU (FAISS IndexFlatIP/BM25)",
+  "warmup_queries": 1,
+  "resolved_config": {
+    "seed": 42,
+    "paths": {
+      "data_dir": "data",
+      "processed_dir": "data/processed",
+      "outputs_dir": "outputs",
+      "results_dir": "results"
+    },
+    "wandb": {
+      "project": "viqa-rag",
+      "entity": "",
+      "mode": "online"
+    },
+    "device": "auto",
+    "fp16": true,
+    "num_workers": 2,
+    "text": {
+      "segmenter": "vncorenlp",
+      "tone_normalization": true
+    },
+    "data": {
+      "quyche": {
+        "files": [
+          "3626_21.10.2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022.pdf"
+        ],
+        "chunk": {
+          "mode": "structure",
+          "max_words": 300,
+          "window": 200,
+          "stride": 100
+        }
+      }
+    },
+    "exp_id": "QC-BGE-60",
+    "corpus": "data/processed/corpus/quyche_corpus.jsonl",
+    "qrels": "data/processed/qrels/quyche_test.jsonl",
+    "qrels_test": "data/processed/qrels/quyche_test.jsonl",
+    "index_dir": "/kaggle/working/viqa-tv2-week3/outputs/retrieval/quyche_bge_m3",
+    "retriever": {
+      "type": "dense",
+      "name": "quyche_bge_m3"
+    },
+    "dense": {
+      "model_name": "BAAI/bge-m3",
+      "query_prefix": "",
+      "passage_prefix": "",
+      "max_length": 512,
+      "batch_size": 4,
+      "segment_input": false,
+      "fp16": true
+    },
+    "eval": {
+      "ks": [
+        1,
+        5,
+        10,
+        20,
+        100
+      ]
+    }
+  },
+  "git_commit": null,
+  "git_dirty": false,
+  "wandb_url": null,
+  "metrics": {
+    "n_examples": 60,
+    "recall@1": 78.33,
+    "recall@5": 83.33,
+    "recall@10": 85.0,
+    "recall@20": 85.0,
+    "recall@100": 85.0,
+    "answer_recall@1": 72.55,
+    "answer_recall@5": 74.51,
+    "answer_recall@10": 76.47,
+    "answer_recall@20": 76.47,
+    "answer_recall@100": 76.47,
+    "mrr@10": 80.11,
+    "ndcg@10": 80.93,
+    "latency_p50_ms": 19.68,
+    "latency_p95_ms": 22.7,
+    "encode_ms_p50": 19.335,
+    "encode_ms_p95": 22.301,
+    "search_ms_p50": 0.075,
+    "search_ms_p95": 0.119
+  },
+  "import_provenance": {
+    "archive": "TV2_week3_results.zip",
+    "archive_sha256": "700100f79afe7e72504a198b81abcec878cb4dc8e9b4fdabfc81d2ee3e5c1270",
+    "original_result_sha256": "451fb0bb5395d8edd00218c6f1ab93eb5dd49a629a44b0b2c746cea6eaa202bc",
+    "validation": "week3_import_validation.json",
+    "metrics_recomputed_from_rankings": true
+  }
+}
