@@ -1,0 +1,8 @@
+base: dense_bge_m3.yaml
+exp_id: QC-BGE-60
+corpus: data/processed/corpus/quyche_corpus.jsonl
+qrels: data/processed/qrels/quyche_test.jsonl
+qrels_test: data/processed/qrels/quyche_test.jsonl
+index_dir: outputs/retrieval/quyche_bge_m3
+retriever:
+  name: quyche_bge_m3

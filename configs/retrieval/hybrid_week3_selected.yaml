@@ -1,0 +1,8 @@
+# E2.10: selected on val; combines original BM25-word with BGE-M3.
+base: hybrid_rrf_selected.yaml
+exp_id: E2.10-selected
+retriever:
+  name: hybrid_week3_selected
+hybrid:
+  rrf_k: 10
+  candidates: 100
