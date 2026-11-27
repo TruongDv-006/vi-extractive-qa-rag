@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from collections import Counter
 from typing import Any
@@ -10,6 +12,12 @@ from viqa.text.normalize import normalize_for_match
 
 _REF = re.compile(r"Điều\s+(\d+[A-Za-z]?)(?:\s*,?\s*Khoản\s+(\d+))?", re.IGNORECASE)
 _TYPES = {"su_kien", "dieu_kien", "so_lieu", "quy_trinh", "khong_co"}
+
+
+def questions_fingerprint(questions: list[dict[str, Any]]) -> str:
+    """Hash nội dung chuẩn tắc, không đổi khi Git chuyển LF/CRLF hoặc thứ tự khóa."""
+    serialized = json.dumps(questions, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
 
 
 def validate_questions(questions: list[dict[str, Any]]) -> dict[str, Any]:
@@ -93,3 +101,51 @@ def build_qrels(
             }
         )
     return qrels
+
+
+def audit_questions(
+    questions: list[dict[str, Any]],
+    corpus: list[dict[str, Any]],
+    audit: dict[str, Any],
+    dataset_sha256: str,
+    source_sha256: str,
+) -> dict[str, Any]:
+    """Kiểm tra audit gắn đúng phiên bản, PID và trích đoạn; không giả lập review người."""
+    if (
+        audit.get("status") != "source_checked"
+        or audit.get("dataset_sha256") != dataset_sha256
+        or audit.get("source_sha256") != source_sha256
+    ):
+        raise ValueError("Audit không khớp phiên bản bộ câu hỏi/PDF")
+    records = audit.get("records", [])
+    by_id = {row["qid"]: row for row in records}
+    if len(records) != len(by_id) or set(by_id) != {q["qid"] for q in questions}:
+        raise ValueError("qid của audit không khớp bộ câu hỏi")
+    by_pid = {p["pid"]: p for p in corpus}
+    literal_count = 0
+    for question, gold in zip(questions, build_qrels(questions, corpus), strict=True):
+        row = by_id[question["qid"]]
+        if set(row["gold_pids"]) != set(gold["pids"]):
+            raise ValueError(f"{question['qid']}: PID trong audit không khớp qrels")
+        if question["answerable"]:
+            if not row.get("evidence"):
+                raise ValueError(f"{question['qid']}: thiếu bằng chứng nguồn")
+            for evidence in row["evidence"]:
+                if (
+                    evidence["pid"] not in gold["pids"]
+                    or evidence["quote"] not in by_pid[evidence["pid"]]["text"]
+                ):
+                    raise ValueError(f"{question['qid']}: trích đoạn không thuộc gold chunk")
+            if row["answer_check"] == "literal_in_gold":
+                answer = normalize_for_match(question["answer"])
+                if not any(answer in normalize_for_match(by_pid[p]["text"]) for p in gold["pids"]):
+                    raise ValueError(f"{question['qid']}: đáp án không xuất hiện trong gold chunk")
+                literal_count += 1
+        elif not row.get("reason") or row["answer_check"] != "not_specified_in_fixed_source":
+            raise ValueError(f"{question['qid']}: thiếu lý do NoAns")
+    return {
+        "status": "source_checked",
+        "n_questions": len(questions),
+        "n_literal_answers": literal_count,
+        "human_review_claimed": False,
+    }

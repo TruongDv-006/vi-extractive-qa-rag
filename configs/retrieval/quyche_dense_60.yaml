@@ -1,0 +1,4 @@
+base: quyche_dense.yaml
+exp_id: QC-DENSE-60
+qrels: data/processed/qrels/quyche_test.jsonl
+qrels_test: data/processed/qrels/quyche_test.jsonl

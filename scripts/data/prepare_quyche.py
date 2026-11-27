@@ -14,14 +14,20 @@ if str(_ROOT / "src") not in sys.path:
 
 from viqa.common.config import add_common_args, load_config  # noqa: E402
 from viqa.common.io import (  # noqa: E402
+    read_json,
     read_jsonl,
-    write_json,  # noqa: E402
+    write_json,
     write_jsonl,
 )
 from viqa.common.paths import resolve  # noqa: E402
 from viqa.data.chunking import chunk_by_structure  # noqa: E402
 from viqa.data.quyche import extract_text, parse_structure  # noqa: E402
-from viqa.data.quyche_qa import build_qrels, validate_questions  # noqa: E402
+from viqa.data.quyche_qa import (  # noqa: E402
+    audit_questions,
+    build_qrels,
+    questions_fingerprint,
+    validate_questions,
+)
 
 
 def _document_id(filename: str) -> str:
@@ -71,16 +77,35 @@ def main() -> None:
         raise ValueError("Không nhận diện được Điều nào; kiểm tra lớp text của PDF/DOCX")
     corpus = chunk_by_structure(articles, max_words=int(quyche_config["chunk"]["max_words"]))
     qrels = build_qrels(questions, corpus)
+    audit_path = resolve("results/data/quyche_qa_source_audit.json")
+    audit_status = {"status": "not_source_checked"}
+    if audit_path.exists():
+        if len(sources) != 1:
+            raise ValueError("Audit hiện tại chỉ hỗ trợ một PDF nguồn")
+        audit_status = audit_questions(
+            questions,
+            corpus,
+            read_json(audit_path),
+            questions_fingerprint(questions),
+            sources[0]["sha256"],
+        )
     processed = resolve(config["paths"]["processed_dir"])
     write_jsonl(corpus, processed / "corpus" / "quyche_corpus.jsonl")
     write_jsonl(qrels, processed / "qrels" / "quyche_test.jsonl")
+    snapshot = data_dir / "manual" / "quyche_qa_smoke25_v1.jsonl"
+    if snapshot.exists():
+        write_jsonl(
+            build_qrels(read_jsonl(snapshot), corpus),
+            processed / "qrels" / "quyche_smoke25_v1.jsonl",
+        )
     write_json(
         {
             "sources": sources,
             "n_articles": len(articles),
             "n_chunks": len(corpus),
             "qa": summary,
-            "label_review": "draft_for_team_review",
+            "label_review": audit_status["status"],
+            "source_audit": audit_status,
         },
         resolve("results/data/quyche_preparation.json"),
     )

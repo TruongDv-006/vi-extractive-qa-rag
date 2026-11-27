@@ -1,6 +1,6 @@
 {
   "source_file": "3626_21.10.2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022.pdf",
-  "review_status": "draft_for_team_review",
+  "review_status": "resolved_by_source_check",
   "changes": [
     {
       "qid": "qc_q001",
@@ -544,5 +544,11 @@
       },
       "reason": "Đối chiếu Quyết định 3626/QĐ-ĐHQGHN 21/10/2022, bản PDF có lớp chữ do người dùng cung cấp; cần nhóm review."
     }
-  ]
+  ],
+  "resolution": {
+    "date": "2026-11-27",
+    "dataset_version": "quyche60-v2",
+    "audit": "results/data/quyche_qa_source_audit.json",
+    "method": "AI-assisted checking against supplied PDF; no independent human review claimed"
+  }
 }

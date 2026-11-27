@@ -1,8 +1,8 @@
 base: bm25_word.yaml
 exp_id: QC-BM25-smoke
 corpus: data/processed/corpus/quyche_corpus.jsonl
-qrels: data/processed/qrels/quyche_test.jsonl
-qrels_test: data/processed/qrels/quyche_test.jsonl
+qrels: data/processed/qrels/quyche_smoke25_v1.jsonl
+qrels_test: data/processed/qrels/quyche_smoke25_v1.jsonl
 index_dir: outputs/retrieval/quyche_bm25
 retriever:
   name: quyche_bm25

@@ -1,12 +1,11 @@
 {
-  "n_questions": 25,
-  "n_answerable": 18,
-  "n_unanswerable": 7,
+  "n_questions": 60,
+  "n_answerable": 51,
+  "n_unanswerable": 9,
   "authors": {
-    "tv3": 25
+    "tv3": 25,
+    "tv2": 35
   },
-  "ready_for_benchmark": false,
-  "warnings": [
-    "Chưa đủ bộ 60–90 câu theo kế hoạch T2"
-  ]
+  "ready_for_benchmark": true,
+  "warnings": []
 }
