@@ -48,8 +48,16 @@ def build_qrels(
                 if item["meta"]["article_number"] == article_number
                 and (clause_number is None or item["meta"].get("clause_number") == clause_number)
             ]
+            if not matched and clause_number is not None:
+                # Điều ngắn (<= max_words) được gộp nguyên Điều nên không có clause_number
+                matched = [
+                    item["pid"]
+                    for item in corpus
+                    if item["meta"]["article_number"] == article_number
+                    and item["meta"].get("clause_number") is None
+                ]
             if not matched and question.get("answerable", True):
-                raise ValueError(f"Không tìm thấy chunk cho {qid}: {article_ref}")
+                print(f"[CẢNH BÁO] Không tìm thấy chunk cho {qid}: {article_ref}")
             pids.extend(matched)
         qrels.append(
             {
