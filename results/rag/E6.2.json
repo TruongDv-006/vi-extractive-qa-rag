@@ -1,0 +1,36 @@
+{
+  "exp_id": "E6.2",
+  "module": "rag",
+  "description": "RAG trên kho quy chế đào tạo ĐHQGHN (BM25 + Qwen2.5-7B-Instruct 4-bit)",
+  "owner": "tv3",
+  "date": "2026-11-28",
+  "config_path": "configs/rag/rag_quyche.yaml",
+  "split": "quyche_test",
+  "n_examples": 25,
+  "metrics": {
+    "exact": 28.0,
+    "f1": 49.58,
+    "contain": 28.0,
+    "has_ans_exact": 14.29,
+    "has_ans_f1": 39.97,
+    "has_ans_contain": 14.29,
+    "no_ans_exact": 100.0,
+    "no_ans_f1": 100.0,
+    "refusal_precision": 66.67,
+    "refusal_recall": 100.0,
+    "refusal_f1": 80.0,
+    "false_refusal_rate": 9.52,
+    "citation_acc": 0.0,
+    "latency_retrieve_ms": 0.92,
+    "latency_generate_ms": 5302.56,
+    "latency_total_ms": 5303.47,
+    "n_total": 25,
+    "n_has_ans": 21,
+    "n_no_ans": 4,
+    "retrieval_hit_f1": 66.67,
+    "retrieval_miss_f1": 40.67
+  },
+  "artifacts": {
+    "predictions": "outputs/rag/E6.2/quyche_test.jsonl"
+  }
+}
