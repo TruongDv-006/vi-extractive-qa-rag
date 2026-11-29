@@ -29,7 +29,7 @@ errors:
 regulation:
   corpus: data/processed/corpus/quyche_corpus.jsonl
   qrels: data/processed/qrels/quyche_test.jsonl
-  expected_questions: 60
+  expected_questions: 85        # 60 câu TV2/TV3 (v2) + 25 câu TV1 (v3, 29/11)
   systems:
     bm25: configs/retrieval/quyche_bm25_60.yaml
     dense: configs/retrieval/quyche_bge_m3_60.yaml

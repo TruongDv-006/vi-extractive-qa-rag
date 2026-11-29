@@ -67,7 +67,10 @@ def regulation_eval(systems: list[str], build_dense: bool = False) -> dict[str, 
     corpus = read_jsonl(resolve(corpus_path))
     qrels = read_jsonl(resolve(qrels_path))
     if len(qrels) != section["expected_questions"]:
-        raise ValueError("E6.1-v2 yêu cầu bộ quy chế 60 câu đã chốt")
+        raise ValueError(
+            f"E6.1 yêu cầu bộ quy chế {section['expected_questions']} câu đã chốt "
+            "(regulation.expected_questions trong configs/retrieval/week3.yaml)"
+        )
     if "dense" in systems or "hybrid" in systems:
         dense_cfg = load_config(resolve(system_configs["dense"]))
         directory = resolve(dense_cfg["index_dir"])
@@ -84,7 +87,7 @@ def regulation_eval(systems: list[str], build_dense: bool = False) -> dict[str, 
     previous = read_json(destination) if destination.exists() else {}
     record = result(
         "E6.1",
-        "Regulation retrieval by unique article; 60-question v2",
+        f"Regulation retrieval by unique article; {len(qrels)}-question set",
         cfg,
         [corpus_path, qrels_path],
     )
