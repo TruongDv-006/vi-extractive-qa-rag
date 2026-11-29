@@ -1,0 +1,39 @@
+# E5.1 (T3-TV1-02): đánh giá Qwen2.5-1.5B + adapter QLoRA, so với chính mô hình nền 1.5B.
+# Dùng CÙNG retriever, top_k, tập câu hỏi (test1000) và prompt v1 với E3.4 để so sánh công bằng.
+# Bốn lần chạy cần cho bảng E5.1 (chạy bằng notebooks/colab/run_lora.ipynb):
+#   LoRA, hybrid : (mặc định)
+#   LoRA, oracle : --set exp_id=E5.1-lora-oracle --set mode=oracle --set retriever_config=null
+#                  --set top_k=1 --set output_dir=outputs/rag/E5.1-lora-oracle
+#   Base, hybrid : --set exp_id=E5.1-base-hybrid --set generator.adapter=null
+#                  --set output_dir=outputs/rag/E5.1-base-hybrid
+#   Base, oracle : kết hợp hai nhóm --set ở trên (exp_id=E5.1-base-oracle)
+
+exp_id: E5.1-lora-hybrid
+description: RAG hybrid RRF + Qwen2.5-1.5B-Instruct (4-bit NF4) + adapter QLoRA E5.1
+seed: 42
+mode: rag
+retriever_config: configs/retrieval/hybrid_rrf.yaml
+top_k: 5
+
+corpus: data/processed/corpus/viquad_corpus.jsonl
+
+generator:
+  type: llm
+  model_id: Qwen/Qwen2.5-1.5B-Instruct   # mô hình nền, adapter gắn lên trên (không merge)
+  quantization: 4bit
+  adapter: truongdinh/viqa-qwen2.5-1.5b-qlora-E5.1   # HF Hub (private) hoặc outputs/lora/E5.1/adapter
+  max_new_tokens: 128
+  batch_size: 8
+
+prompt:
+  version: v1
+  few_shot: false   # PHẢI giống lúc tạo dữ liệu SFT (configs/lora/sft_data.yaml)
+
+eval:
+  split: test
+  subset_file: configs/rag/subsets/test1000_qids.txt
+  references: data/processed/viquad/test.jsonl
+  qrels: data/processed/qrels/viquad_test.jsonl
+
+output_dir: outputs/rag/E5.1-lora-hybrid
+results_dir: results/lora
