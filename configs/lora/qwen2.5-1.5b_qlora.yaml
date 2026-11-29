@@ -1,0 +1,59 @@
+# QLoRA Qwen2.5-1.5B-Instruct trên dữ liệu SFT có trích dẫn (E5.1, T3-TV1-01).
+# Đặc tả: docs/modules/06-lora.md §5, §7. Chạy trên GPU (Kaggle/Colab, notebooks/colab/run_lora.ipynb):
+#   python scripts/lora/train_lora.py --config configs/lora/qwen2.5-1.5b_qlora.yaml
+# Đo độ dài token trên CPU: thêm --check-lengths. Smoke test: --set train.max_steps=10
+
+base: ../base.yaml        # seed: 42, paths, wandb (viqa.common.config)
+exp_id: E5.1
+description: QLoRA Qwen2.5-1.5B-Instruct, NF4 4-bit, r=16, 1 epoch, dữ liệu SFT prompt v1
+
+base_model: Qwen/Qwen2.5-1.5B-Instruct
+attn_implementation: sdpa   # T4 không có FlashAttention-2
+
+quantization:
+  load_in_4bit: true
+  quant_type: nf4
+  double_quant: true
+  compute_dtype: float16    # T4 không hỗ trợ bf16
+
+lora:
+  r: 16
+  alpha: 32                 # hệ số scale = alpha / r = 2
+  dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+train:
+  learning_rate: 2.0e-4     # viết có dấu chấm: PyYAML đọc "2e-4" thành chuỗi
+  num_epochs: 1
+  max_steps: -1             # > 0 ghi đè num_epochs (smoke test)
+  warmup_ratio: 0.03
+  scheduler: cosine
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+  # Đo bằng tokenizer Qwen (21/11 data): p50 1237, p99 2083 token; 1024 sẽ phải bỏ 75% mẫu.
+  # 2048 chỉ bỏ 101/8000 mẫu train (1,3%) và 1/500 mẫu val. Mẫu dài hơn bị BỎ, không cắt.
+  max_seq_len: 2048
+  batch_size: 2             # chuỗi dài gấp đôi đặc tả gốc nên giảm batch, tăng accumulation
+  grad_accum: 8             # batch hiệu dụng 2 × 8 = 16 (giữ như đặc tả)
+  eval_batch_size: 4
+  gradient_checkpointing: true
+  optim: paged_adamw_8bit
+  group_by_length: true     # gom chuỗi dài gần nhau → ít padding, nhanh hơn
+  logging_steps: 10
+  eval_steps: 100           # cũng là save_steps (checkpoint để chạy tiếp khi bị ngắt phiên)
+  save_total_limit: 2
+
+data:                       # cùng tên khóa với configs/lora/sft_data.yaml
+  train_file: data/processed/sft/train.jsonl
+  val_file: data/processed/sft/val.jsonl
+  prompt_version: v1
+  few_shot: false           # phải giống lúc tạo dữ liệu và lúc đánh giá (rag_hybrid_lora.yaml)
+
+wandb:
+  enabled: true
+
+hub:
+  repo_id: truongdinh/viqa-qwen2.5-1.5b-qlora-E5.1   # private; cần HF_TOKEN quyền Write
+
+output_dir: outputs/lora/E5.1
+results_dir: results/lora
