@@ -289,3 +289,6 @@ Thumbs.db
 
 # ZIP kết quả nhận từ Kaggle (run/index lớn)
 /TV2_week2_results.zip
+
+# Tài liệu giải thích cá nhân của TV1, không đưa lên repo
+reports/giai-thich/

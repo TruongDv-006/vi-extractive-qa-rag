@@ -107,7 +107,7 @@ viqa-rag/
 │   ├── shared/                        [có]   acl.sty, acl_natbib.bst, references.bib, figures/, tables/
 │   ├── proposal/                      [có]   main.tex, latexmkrc (XeLaTeX), NhomXX_DeTai10_Proposal.pdf     T1·TV1
 │   ├── milestone/                     [có]   main.tex, latexmkrc, NhomXX_DeTai10_Milestone.pdf; section_*_draft.tex     T3·TV1
-│   ├── giai-thich/                    [có]   main.tex (pdfLaTeX): tài liệu giải thích dự án cho người mới, ôn vấn đáp   T2·TV1
+│   ├── giai-thich/                    [gitignore] tài liệu giải thích cá nhân của TV1, chỉ có ở máy local   T2·TV1
 │   └── final/                         [có]   main.tex, sections/*.tex, NhomXX_DeTai10.pdf                    T4·TV1
 │
 ├── slides/                            [có]   README.md, NhomXX_DeTai10_slides.pdf (T4·TV3)

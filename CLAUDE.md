@@ -23,6 +23,9 @@ File này là hướng dẫn chung cho **Claude Code và cả nhóm** khi làm v
   - Nhánh TV2/TV3 (retrieval, prompts, RAG pipeline) đã merge vào nhánh TV1; toàn bộ vào `main` qua PR #2 (25/11, TV1 merge, không qua TV2 review).
   - E3.8 (hybrid RRF + reader E1.3) xong trên test1000: F1 63,72, trích nguồn đúng 71,84%, 133 ms/câu. Retriever trúng 631/696 câu HasAns (R@5 90,66%); so với oracle E1.3 trên cùng test1000 (F1 71,58), khoảng cách 7,86 F1 = truy hồi trượt 3,19 + đoạn nhiễu 0,87 + từ chối NoAns kém đi 3,80.
   - Còn mở: câu hỏi quy chế của TV1 (chờ file quy chế), chốt `max_seq_len`/`few_shot` của SFT với TV3, tag `v0.2-tuan2`, TODO(TV1) trong `reports/milestone/section_qa_draft.tex`.
+- **29/11/2026, gộp nhánh vào `main`:** TV1 merge trực tiếp `tv2/bm25-inverted-index`, `tv3/week3-hallucination-demo` và `tv1/qa-xlmr-full` vào `main` rồi push (không qua PR/review). Sau merge, `pytest` cho 203 passed, 2 skipped.
+  - Xung đột duy nhất ở `scripts/data/prepare_quyche.py`: giữ bản TV2 (`build_qrels` chuyển sang `viqa.data.quyche_qa`). Fallback Điều ngắn của TV3 đã được TV2 xử lý qua `meta.clause_numbers`. `build_qrels` giờ **báo lỗi** khi tham chiếu Điều/Khoản thiếu hoặc mơ hồ, không chỉ cảnh báo như bản TV3.
+  - Còn mở: chạy `prepare_quyche.py` trên file quy chế thật (chưa có `data/raw/quyche/`) để kiểm tra nhãn của TV3 qua được bước kiểm tra chặt.
 
 ## 2. Thành viên và phân công
 
