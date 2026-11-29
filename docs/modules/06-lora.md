@@ -20,7 +20,7 @@ so với chính mô hình đó trước khi fine-tune, và so với LLM chính l
 src/viqa/lora/
 ├── __init__.py
 ├── data.py                 T2   ViQuAD train → hội thoại SFT (có đoạn nhiễu, xáo vị trí)
-└── train.py                T3   QLoRA (peft + trl), chỉ tính loss trên phần trả lời
+└── train.py                T3   QLoRA (peft + transformers.Trainer), chỉ tính loss trên phần trả lời
 configs/lora/sft_data.yaml               T2   (dữ liệu SFT: số mẫu, đoạn nhiễu, tỉ lệ NoAns)
 configs/lora/qwen2.5-1.5b_qlora.yaml     T2–T3
 configs/rag/rag_hybrid_lora.yaml         T3   (đánh giá: generator.adapter)
@@ -30,6 +30,7 @@ scripts/lora/
 notebooks/colab/run_lora.ipynb           T3
 results/lora/E5.1.json, E5.2.json        T3
 tests/test_lora_data.py                  T2
+tests/test_lora_train.py                 T3
 ```
 
 ## 4. Dữ liệu SFT (`lora/data.py`)
@@ -76,6 +77,11 @@ Lệnh: `python scripts/lora/build_sft_data.py --config configs/lora/sft_data.ya
    vượt `max_seq_len = 1024` token. Xem `user_chars` trong `train_stats.json` và đo bằng
    tokenizer Qwen trước khi huấn luyện; nếu vượt thì tăng `max_seq_len` hoặc giảm
    `n_distractors_max`, **không** để bị cắt mất phần câu hỏi/câu trả lời.
+   **Đã đo (29/11, `train_lora.py --check-lengths`):** cả chuỗi (system + user + assistant) có
+   p50 = 1.237, p99 = 2.083, max = 3.747 token. Với 1.024 thì 6.044/8.000 mẫu (75%) vượt, nên
+   chốt `max_seq_len = 2048`: bỏ 101 mẫu train (74 có đáp án, 27 không có đáp án; tỉ lệ gần như
+   không đổi) và 1/500 mẫu val. Câu trả lời trung bình chỉ khoảng 16 token, tức khoảng 1,3%
+   số token của một mẫu.
 
 | Hàm (`viqa.lora.data`) | Vai trò |
 |---|---|
@@ -113,13 +119,20 @@ Config `configs/lora/sft_data.yaml` (các khóa `data.*`):
 | Lượng tử | 4-bit **NF4**, double quantization, compute dtype **fp16** (T4 không có bf16) |
 | LoRA | r = 16, α = 32, dropout = 0,05; target modules: `q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj` |
 | Tối ưu | lr 2e-4, warmup 3%, giảm theo cosine, `paged_adamw_8bit`, 1–2 epoch |
-| Batch | batch 4 × gradient accumulation 4 (batch hiệu dụng 16), `max_seq_len` 1024, gradient checkpointing |
-| Loss | **Chỉ tính trên phần trả lời của assistant**; token prompt được mask |
-| Thư viện | `peft` (LoRA), `trl` (`SFTTrainer`), `bitsandbytes`. **Pin phiên bản** vì API của trl hay thay đổi |
-| Đầu ra | Adapter (vài chục MB) ở `outputs/lora/E5.1/`, đẩy lên HF Hub private; log W&B |
-| Thời gian ước tính | Khoảng 1–3 giờ trên T4 với 5–10 nghìn mẫu |
+| Batch | batch 2 × gradient accumulation 8 (batch hiệu dụng 16), `max_seq_len` **2048** (đo ở §4.7; bản đầu ghi 4 × 4 và 1024), `group_by_length`, gradient checkpointing |
+| Loss | **Chỉ tính trên phần trả lời của assistant** (câu trả lời + `<\|im_end\|>`); token prompt có nhãn -100. Mẫu dài hơn `max_seq_len` bị **bỏ**, không cắt |
+| Thư viện | `peft` (LoRA), `transformers.Trainer`, `bitsandbytes`. Không dùng `trl.SFTTrainer`: tự tạo `labels` đã mask thì `Trainer` là đủ, tránh API trl hay đổi; phiên bản thực tế ghi vào file kết quả |
+| Đầu ra | Checkpoint mỗi 100 bước và adapter tốt nhất theo loss val ở `outputs/lora/E5.1/adapter/`, đẩy lên HF Hub private; `results/lora/E5.1_train.json`; log W&B |
+| Thời gian ước tính | Khoảng 1–3 giờ trên T4 với 5–10 nghìn mẫu (khoảng 490 bước tối ưu cho 1 epoch) |
 
-Phần nhóm tự cài: chuyển dữ liệu thành SFT (đoạn nhiễu, xáo vị trí, định dạng trích dẫn), cấu hình huấn luyện và đánh giá. Phần dùng thư viện: peft, trl, bitsandbytes. Ghi rõ cả hai trong báo cáo.
+**Cách mask loss (`tokenize_sft_example`):** mã hóa hai lần bằng chat template của mô hình:
+`prompt_ids` = các lượt trừ assistant cuối, `add_generation_prompt=True` (kết thúc bằng
+`<|im_start|>assistant\n`, đúng như lúc suy luận); `full_ids` = toàn bộ hội thoại. `prompt_ids`
+phải là tiền tố của `full_ids` (đã kiểm tra với tokenizer Qwen thật trên cả 8.000 mẫu), phần còn
+lại là câu trả lời và chỉ phần đó có nhãn. Lý do: câu trả lời chỉ chiếm khoảng 1,3% số token; nếu
+tính loss trên cả chuỗi thì gần như toàn bộ gradient đến từ việc học thuộc đoạn văn ViQuAD.
+
+Phần nhóm tự cài: chuyển dữ liệu thành SFT (đoạn nhiễu, xáo vị trí, định dạng trích dẫn), mask loss trên phần trả lời, lọc độ dài, collator, cấu hình huấn luyện và đánh giá. Phần dùng thư viện: peft, transformers (`Trainer`), bitsandbytes. Ghi rõ cả hai trong báo cáo.
 
 ## 6. Đánh giá (E5.1)
 
@@ -140,26 +153,31 @@ Chạy bằng `run_rag.py` với `configs/rag/rag_hybrid_lora.yaml` (`generator.
 | `quantization.load_in_4bit` / `quant_type` / `double_quant` / `compute_dtype` | true / `nf4` / true / `float16` |
 | `lora.r` / `alpha` / `dropout` / `target_modules` | 16 / 32 / 0.05 / (danh sách ở mục 5) |
 | `train.learning_rate` / `num_epochs` / `warmup_ratio` / `scheduler` | 2e-4 / 1 / 0.03 / `cosine` |
-| `train.batch_size` / `grad_accum` / `max_seq_len` / `gradient_checkpointing` / `optim` | 4 / 4 / 1024 / true / `paged_adamw_8bit` |
-| `data.train_file` / `val_file` | `data/processed/sft/train.jsonl` / `val.jsonl` |
-| `data.n_train` / `unanswerable_ratio` / `n_distractors_min`, `_max` / `prompt_version` | 8000 / `null` (giữ như gốc) / 2, 4 / `v1` (xem §4) |
-| `output_dir` / `hub.repo_id` | `outputs/lora/E5.1` / _(điền)_ |
+| `train.batch_size` / `grad_accum` / `max_seq_len` / `gradient_checkpointing` / `optim` | 2 / 8 / 2048 / true / `paged_adamw_8bit` |
+| `train.eval_steps` (cũng là save_steps) / `max_steps` | 100 / -1 (> 0 để smoke test) |
+| `data.train_file` / `val_file` / `prompt_version` / `few_shot` | `data/processed/sft/train.jsonl` / `val.jsonl` / `v1` / `false` (các khóa tạo dữ liệu nằm ở `sft_data.yaml`, §4) |
+| `output_dir` / `results_dir` / `hub.repo_id` | `outputs/lora/E5.1` / `results/lora` / `truongdinh/viqa-qwen2.5-1.5b-qlora-E5.1` |
 
 ## 8. Lệnh chạy dự kiến
 
 ```bash
 python scripts/lora/build_sft_data.py --config configs/lora/sft_data.yaml
+python scripts/lora/train_lora.py     --config configs/lora/qwen2.5-1.5b_qlora.yaml --check-lengths   # CPU
 python scripts/lora/train_lora.py     --config configs/lora/qwen2.5-1.5b_qlora.yaml        # trên Kaggle (Save & Run All)
 python scripts/rag/run_rag.py         --config configs/rag/rag_hybrid_lora.yaml
 python scripts/rag/eval_rag.py        --config configs/rag/rag_hybrid_lora.yaml
 ```
+
+Cả chuỗi trên đã gói trong `notebooks/colab/run_lora.ipynb` (smoke test bằng `SMOKE_STEPS`,
+`EVAL_SAMPLE`; bốn lần đánh giá LoRA/base × hybrid/oracle ghi ở đầu `rag_hybrid_lora.yaml`).
 
 ## 9. Kiểm thử
 
 | Test | Nội dung |
 |---|---|
 | `test_lora_data.py` | Không lọt qid val/test (và báo lỗi khi có); đúng schema §3.8; câu không có đáp án trả lời đúng nguyên văn câu từ chối; `[i]` khớp `gold_position` và đoạn ở vị trí đó là đoạn gốc; số đoạn nhiễu trong 2–4; không đoạn nhiễu nào chứa đáp án; vị trí đoạn đúng được xáo; deterministic theo seed; hạn mức tỉ lệ không đáp án; val SFT tách theo title. Dùng prompt/retriever giả, chạy CPU |
-| (slow) smoke train | 10 bước trên 32 mẫu: loss giảm, adapter lưu và nạp lại được |
+| `test_lora_train.py` | Chỉ câu trả lời (kể cả `<\|im_end\|>`) có nhãn, toàn bộ prompt là -100; câu từ chối cũng được học; mẫu dài hơn `max_seq_len` bị bỏ (không cắt) và được đếm theo loại; template không thỏa tiền tố thì báo lỗi; padding phải với `attention_mask = 0`, `labels = -100`. Dùng tokenizer giả, chạy CPU |
+| smoke train (GPU, notebook) | `SMOKE_STEPS = 10`: chạy hết pipeline, adapter lưu được và `run_rag` nạp lại được |
 
 ## 10. Lưu ý kỹ thuật
 
@@ -168,6 +186,10 @@ python scripts/rag/eval_rag.py        --config configs/rag/rag_hybrid_lora.yaml
 - Theo dõi overfitting: loss val tăng, hoặc mô hình từ chối quá nhiều (false refusal rate tăng).
 - Không để prompt huấn luyện và prompt đánh giá lệch nhau (cùng `prompt_version`).
 - Lưu checkpoint adapter mỗi N bước, vì Kaggle có thể ngắt phiên.
+- `LLMGenerator` (generation/llm.py, TV3) **chỉ cảnh báo** rồi dùng mô hình nền nếu thiếu `peft`.
+  Notebook `run_lora` import `peft` trước khi đánh giá để không ra kết quả "LoRA" mà thật ra là base.
+- Lúc suy luận, `LLMGenerator` nạp 4-bit NF4 **không** bật double quantization, còn lúc huấn luyện
+  có bật. Double quant chỉ lượng tử lại hằng số scale nên sai khác rất nhỏ, nhưng cần nhớ khi so sánh.
 
 ## 11. Definition of Done
 

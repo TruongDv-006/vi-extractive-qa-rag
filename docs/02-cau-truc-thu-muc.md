@@ -197,6 +197,7 @@ YAML cho từng thí nghiệm. Mỗi file có `exp_id` và kế thừa `base.yam
 | `test_rag_pipeline.py` | Mock retriever/generator, output đúng schema, chế độ oracle, chạy tiếp được sau khi ngắt | TV3 |
 | `test_reader_pipeline.py` | Retriever giả + reader: schema 3.7 `mode = reader`, từ chối khi mọi đoạn null, top-k, chạy tiếp sau khi ngắt | TV1 |
 | `test_lora_data.py` | Mẫu SFT đúng schema 3.8, không rò rỉ qid val/test, `[i]` khớp vị trí đoạn đúng, câu từ chối chuẩn, tất định theo seed | TV1 |
+| `test_lora_train.py` | Chỉ câu trả lời assistant có nhãn (prompt = -100), mẫu quá `max_seq_len` bị bỏ chứ không cắt, template sai tiền tố thì báo lỗi, padding phải | TV1 |
 | `test_rag_metrics.py`, `test_hallucination.py`, `test_stats.py` | Contain, metric từ chối, κ trên ma trận đồ chơi, bootstrap | TV3, TV2 |
 | `test_error_analysis.py` | Phân loại câu hỏi theo âm tiết (không nhầm "ai" trong "hai"), biên khi chia nhóm | TV1 |
 | `test_sft_data.py` | Không lọt qid của val/test, câu từ chối đúng chuẩn, chỉ số trích dẫn đúng | TV1 |
