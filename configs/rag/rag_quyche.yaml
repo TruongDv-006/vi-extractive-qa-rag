@@ -1,0 +1,32 @@
+# Thí nghiệm E6.2: RAG trên kho Quy chế đào tạo ĐHQGHN (3626/QĐ-ĐHQGHN)
+# Mục tiêu: Đánh giá RAG trên văn bản quy chế và chấm tay độ đúng + ảo giác (2 người)
+
+exp_id: E6.2
+description: RAG trên kho quy chế đào tạo ĐHQGHN (BM25 + Qwen2.5-7B-Instruct 4-bit)
+seed: 42
+mode: rag
+retriever_config: configs/retrieval/bm25_quyche.yaml
+top_k: 5
+
+corpus: data/processed/corpus/quyche_corpus.jsonl
+
+generator:
+  type: llm
+  model_id: Qwen/Qwen2.5-7B-Instruct
+  quantization: 4bit
+  adapter: null
+  max_new_tokens: 128
+  batch_size: 4
+
+prompt:
+  version: v1
+  few_shot: true
+
+eval:
+  split: quyche_test
+  subset_file: null
+  references: data/manual/quyche_qa_test.jsonl
+  qrels: data/processed/qrels/quyche_test.jsonl
+
+output_dir: outputs/rag/E6.2
+results_dir: results/rag

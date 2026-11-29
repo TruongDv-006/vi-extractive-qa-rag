@@ -105,10 +105,15 @@ def evaluate_rag(
         pred_answer = out.get("answer", "")
         is_abstained = bool(out.get("abstained", False)) or (normalize_answer(pred_answer) == "")
 
-        # Trích xuất gold answers
-        raw_answers = (ref.get("answers") or {}).get("text") or []
-        gold_answers = [t for t in raw_answers if normalize_answer(t)]
-        is_impossible = bool(ref.get("is_impossible", False)) or (not gold_answers)
+        # Trích xuất gold answers (hỗ trợ cả schema 3.1 ViQuAD và schema 3.4 Quy chế)
+        if "answers" in ref:
+            raw_answers = (ref.get("answers") or {}).get("text") or []
+            gold_answers = [t for t in raw_answers if normalize_answer(t)]
+            is_impossible = bool(ref.get("is_impossible", False)) or (not gold_answers)
+        else:
+            raw_ans = str(ref.get("answer") or "")
+            gold_answers = [raw_ans] if normalize_answer(raw_ans) else []
+            is_impossible = (not bool(ref.get("answerable", True))) or (not gold_answers)
 
         if is_impossible:
             golds = [""]

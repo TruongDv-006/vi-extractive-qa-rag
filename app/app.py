@@ -1,8 +1,9 @@
-"""Giao diện Web Chatbot Demo bằng Gradio (ViQA-RAG).
+"""Giao diện Web Chatbot Demo v1 bằng Gradio (ViQA-RAG).
 
 Theo đặc tả docs/modules/08-demo-chatbot.md:
-- Tab 1: Extractive QA trên văn bản dán vào, tô sáng vị trí đáp án (HighlightedText).
-- Tab 2: Chatbot RAG hỏi đáp trên kho tài liệu (ViQuAD / Quy chế đào tạo), hiển thị bảng nguồn trích dẫn [i] chi tiết.
+- Tab 1: Extractive QA trên văn bản dán vào, tô sáng vị trí đáp án (HighlightedText) + top-5 n-best.
+- Tab 2: Chatbot RAG chọn kho (ViQuAD / Quy chế), retriever (BM25 / Dense / Hybrid), top-k,
+  bộ sinh (LLM / LLM + LoRA / Extractive Reader), hiển thị bảng nguồn trích dẫn [i] và độ trễ.
 - Tab 3: Giới thiệu kiến trúc hệ thống và cảnh báo an toàn.
 """
 
@@ -12,52 +13,41 @@ import argparse
 import sys
 from pathlib import Path
 
-# Đảm bảo import được module viqa từ src
 _ROOT_DIR = Path(__file__).resolve().parents[1]
 if str(_ROOT_DIR / "src") not in sys.path:
     sys.path.insert(0, str(_ROOT_DIR / "src"))
 
-from app.backend import (
+from app.backend import (  # noqa: E402
     answer_extractive,
     answer_rag,
     is_gpu_available,
     load_backend,
+    load_examples,
 )
-
-# Mẫu câu hỏi ví dụ cho Tab 1 (Extractive QA)
-EXTRACTIVE_EXAMPLES = [
-    [
-        "Ngô Quyền (17 tháng 4 năm 898 – 14 tháng 2 năm 944) là vị vua đầu tiên của nhà Ngô trong lịch sử Việt Nam. "
-        "Năm 938, ông là người lãnh đạo nhân dân đánh bại quân Nam Hán trong trận Bạch Đằng lịch sử.",
-        "Năm 938, Ngô Quyền lãnh đạo nhân dân đánh bại đội quân nào?",
-    ],
-    [
-        "Hà Nội là thủ đô của nước Cộng hòa Xã hội chủ nghĩa Việt Nam, đồng thời là thành phố trực thuộc trung ương có diện tích "
-        "lớn nhất cả nước với khoảng 3.359 km² và dân số hơn 8 triệu người (năm 2019).",
-        "Diện tích của Hà Nội là bao nhiêu?",
-    ],
-    [
-        "Văn Miếu - Quốc Tử Giám là quần thể di tích đa dạng và phong phú hàng đầu của thành phố Hà Nội, "
-        "nằm ở phía nam kinh thành Thăng Long.",
-        "Ai là người xây dựng Văn Miếu?",  # Câu hỏi không có đáp án trong đoạn
-    ],
-]
 
 
 def build_demo_ui():
-    """Khởi tạo giao diện Gradio Blocks."""
+    """Khởi tạo giao diện Gradio Blocks v1."""
     try:
         import gradio as gr
-    except ImportError:
+    except ImportError as exc:
         raise ImportError(
             "Chưa cài đặt thư viện 'gradio'. Hãy chạy lệnh: pip install gradio"
-        )
+        ) from exc
+
+    examples_data = load_examples()
+    extractive_examples = [
+        [item["context"], item["question"]]
+        for item in examples_data.get("extractive", [])
+    ]
+    viquad_examples = [[q] for q in examples_data.get("viquad", [])]
+    quyche_examples = [[q] for q in examples_data.get("quyche", [])]
 
     has_gpu = is_gpu_available()
     device_status = (
-        "🟢 **GPU sẵn sàng** (Chế độ LLM 4-bit sinh câu trả lời)"
+        "🟢 **GPU sẵn sàng** (Hỗ trợ LLM 4-bit, LoRA và Extractive Reader)"
         if has_gpu
-        else "🟡 **Chế độ CPU** (Khuyến nghị sử dụng BM25 + Reader)"
+        else "🟡 **Chế độ CPU** (Khuyến nghị BM25/Dense + Extractive Reader)"
     )
 
     custom_css = """
@@ -65,7 +55,7 @@ def build_demo_ui():
     .header-box { text-align: center; margin-bottom: 20px; }
     """
 
-    with gr.Blocks(title="ViQA-RAG — Demo Hỏi Đáp Tiếng Việt", css=custom_css, theme=gr.themes.Soft()) as demo:
+    with gr.Blocks(title="ViQA-RAG — Demo v1 Hỏi Đáp Tiếng Việt", css=custom_css, theme=gr.themes.Soft()) as demo:
         gr.Markdown(
             f"""
             # 🇻🇳 ViQA-RAG: Hệ Thống Hỏi Đáp Trích Xuất & RAG Tiếng Việt
@@ -81,8 +71,8 @@ def build_demo_ui():
             # ==============================================================
             with gr.TabItem("📖 Tab 1: Extractive QA (Hỏi đáp trích xuất)"):
                 gr.Markdown(
-                    "Người dùng dán đoạn văn bản ngữ cảnh và nhập câu hỏi. "
-                    "Mô hình Encoder (XLM-R / PhoBERT) sẽ trích xuất chính xác vị trí đáp án và tô sáng trực tiếp trên đoạn văn."
+                    "Dán đoạn văn bản ngữ cảnh và nhập câu hỏi. "
+                    "Mô hình Encoder (XLM-R / PhoBERT) sẽ trích xuất đáp án và tô sáng trực tiếp trên đoạn văn."
                 )
                 with gr.Row():
                     with gr.Column(scale=5):
@@ -98,8 +88,12 @@ def build_demo_ui():
                         )
                         qa_model = gr.Dropdown(
                             label="Mô hình Extractive Reader",
-                            choices=["XLM-R-base (E1.1)", "PhoBERT-base (E1.2)"],
-                            value="XLM-R-base (E1.1)",
+                            choices=[
+                                ("XLM-R-base (E1.1)", "xlmr_base"),
+                                ("PhoBERT-base-v2 (E1.2)", "phobert_base"),
+                                ("XLM-R-large (E1.3)", "xlmr_large"),
+                            ],
+                            value="xlmr_base",
                         )
                         qa_btn = gr.Button("🔍 Trích xuất câu trả lời", variant="primary")
 
@@ -112,21 +106,33 @@ def build_demo_ui():
                         with gr.Row():
                             qa_score = gr.Number(label="Điểm tin cậy (Score)", precision=4)
                             qa_null_score = gr.Number(label="Điểm No-Ans (Null Score)", precision=4)
+                        qa_nbest = gr.Dataframe(
+                            headers=["Ứng viên (N-best)", "Điểm"],
+                            label="Top-5 ứng viên n-best",
+                        )
 
-                gr.Examples(
-                    examples=EXTRACTIVE_EXAMPLES,
-                    inputs=[qa_context, qa_question],
-                    label="📌 Các ví dụ mẫu thử nghiệm nhanh:",
-                )
+                if extractive_examples:
+                    gr.Examples(
+                        examples=extractive_examples,
+                        inputs=[qa_context, qa_question],
+                        label="📌 Các ví dụ mẫu thử nghiệm nhanh:",
+                    )
 
                 def on_qa_click(ctx, q, model):
                     res = answer_extractive(ctx, q, model)
-                    return res["answer"], res["highlighted"], res["score"], res["null_score"]
+                    nbest_rows = [[item["text"], item["score"]] for item in res.get("nbest", [])]
+                    return (
+                        res["answer"],
+                        res["highlighted"],
+                        res["score"],
+                        res["null_score"],
+                        nbest_rows,
+                    )
 
                 qa_btn.click(
                     fn=on_qa_click,
                     inputs=[qa_context, qa_question, qa_model],
-                    outputs=[qa_answer, qa_highlighted, qa_score, qa_null_score],
+                    outputs=[qa_answer, qa_highlighted, qa_score, qa_null_score, qa_nbest],
                 )
 
             # ==============================================================
@@ -134,27 +140,27 @@ def build_demo_ui():
             # ==============================================================
             with gr.TabItem("🤖 Tab 2: Chatbot RAG (Truy hồi & Sinh câu trả lời)"):
                 gr.Markdown(
-                    "Hỏi đáp kiến thức trên toàn bộ kho tài liệu lớn (ViQuAD Wikipedia hoặc Quy chế đào tạo ĐHQGHN). "
-                    "Hệ thống tự động truy hồi các đoạn liên quan nhất và yêu cầu LLM trả lời kèm trích dẫn nguồn `[i]` minh bạch."
+                    "Hỏi đáp trên kho tài liệu **ViQuAD Wikipedia** hoặc **Quy chế đào tạo ĐHQGHN**. "
+                    "Hỗ trợ chuyển đổi linh hoạt retriever (BM25 / Dense / Hybrid) và bộ sinh (LLM / LoRA / Reader)."
                 )
                 with gr.Row():
-                    # Cột điều khiển bên trái
                     with gr.Column(scale=3):
                         rag_corpus = gr.Dropdown(
                             label="📁 Kho tài liệu",
                             choices=[
                                 ("ViQuAD (Wikipedia tiếng Việt)", "viquad"),
-                                ("Quy chế đào tạo ĐHQGHN", "quyche"),
+                                ("Quy chế đào tạo ĐHQGHN (3626)", "quyche"),
                             ],
                             value="viquad",
                         )
                         rag_retriever = gr.Dropdown(
                             label="🔎 Công nghệ truy hồi",
                             choices=[
+                                ("Hybrid RRF (BM25 + Dense)", "hybrid"),
                                 ("BM25 Inverted Index", "bm25"),
                                 ("Dense Embedding (me5-base)", "dense"),
                             ],
-                            value="bm25",
+                            value="hybrid" if has_gpu else "bm25",
                         )
                         rag_top_k = gr.Slider(
                             label="Số đoạn tài liệu truy hồi (Top-k)",
@@ -164,20 +170,22 @@ def build_demo_ui():
                             step=1,
                         )
                         rag_generator = gr.Dropdown(
-                            label="🧠 Mô hình sinh (Generator)",
+                            label="🧠 Bộ sinh / Trích xuất",
                             choices=[
                                 ("Qwen2.5-7B-Instruct (4-bit NF4)", "qwen_7b"),
                                 ("Qwen2.5-3B-Instruct (fp16)", "qwen_3b"),
+                                ("Qwen2.5-1.5B + LoRA (E5.1)", "qwen_lora"),
+                                ("Extractive Reader: XLM-R-large (E1.3)", "reader:xlmr_large"),
+                                ("Extractive Reader: XLM-R-base (E1.1)", "reader:xlmr_base"),
                             ],
-                            value="qwen_7b",
+                            value="qwen_7b" if has_gpu else "reader:xlmr_base",
                         )
 
-                    # Cột hội thoại & hiển thị kết quả bên phải
                     with gr.Column(scale=7):
                         chatbot = gr.Chatbot(label="Hội thoại RAG", height=320)
                         rag_input = gr.Textbox(
                             label="Câu hỏi của bạn:",
-                            placeholder="Ví dụ: Ai là người lãnh đạo trận Bạch Đằng năm 938?",
+                            placeholder="Nhập câu hỏi tiếng Việt...",
                             lines=2,
                         )
                         with gr.Row():
@@ -188,6 +196,19 @@ def build_demo_ui():
 
                         with gr.Accordion("📚 Các đoạn tài liệu nguồn được truy hồi & trích dẫn", open=True):
                             rag_sources = gr.Markdown("Chưa có câu hỏi.")
+
+                        if viquad_examples:
+                            gr.Examples(
+                                examples=viquad_examples,
+                                inputs=[rag_input],
+                                label="📌 Câu hỏi mẫu (ViQuAD):",
+                            )
+                        if quyche_examples:
+                            gr.Examples(
+                                examples=quyche_examples,
+                                inputs=[rag_input],
+                                label="📜 Câu hỏi mẫu (Quy chế ĐHQGHN — có câu không có trong quy chế):",
+                            )
 
                 def on_rag_send(user_question, chat_history, corpus, retriever, top_k, generator):
                     if not user_question.strip():
@@ -202,15 +223,14 @@ def build_demo_ui():
                         generator_key=generator,
                     )
 
-                    ans_text = res["answer"]
-                    chat_history.append((user_question, ans_text))
-
+                    chat_history.append((user_question, res["answer"]))
                     lat = res.get("latency", {})
                     ret_ms = lat.get("retrieve", 0.0)
                     gen_ms = lat.get("generate", 0.0)
-                    total_ms = ret_ms + gen_ms
-                    latency_str = f"⏱️ **Độ trễ xử lý:** Truy hồi: `{ret_ms:.1f} ms` | Sinh câu trả lời: `{gen_ms:.1f} ms` | Tổng cộng: `{total_ms:.1f} ms`"
-
+                    latency_str = (
+                        f"⏱️ **Độ trễ:** Truy hồi `{ret_ms:.1f} ms` | "
+                        f"Sinh/Đọc `{gen_ms:.1f} ms` | Tổng `{ret_ms + gen_ms:.1f} ms`"
+                    )
                     return "", chat_history, res["sources_markdown"], latency_str
 
                 rag_send_btn.click(
@@ -218,7 +238,6 @@ def build_demo_ui():
                     inputs=[rag_input, chatbot, rag_corpus, rag_retriever, rag_top_k, rag_generator],
                     outputs=[rag_input, chatbot, rag_sources, rag_latency_box],
                 )
-
                 rag_clear_btn.click(
                     fn=lambda: ([], "Chưa có câu hỏi.", "⏱️ **Độ trễ:** Đã xóa."),
                     outputs=[chatbot, rag_sources, rag_latency_box],
@@ -227,27 +246,21 @@ def build_demo_ui():
             # ==============================================================
             # TAB 3: GIỚI THIỆU & CẢNH BÁO
             # ==============================================================
-            with gr.TabItem("ℹ️ Tab 3: Giới thiệu & Kết quả thí nghiệm"):
+            with gr.TabItem("ℹ️ Tab 3: Giới thiệu & Kết quả"):
                 gr.Markdown(
                     """
                     ### 🎯 Kiến trúc hệ thống ViQA-RAG
-                    Hệ thống được phát triển nhằm kết hợp sức mạnh của:
-                    1. **Retriever:** Truy hồi chính xác các đoạn ngữ cảnh liên quan nhất qua BM25 hoặc Dense Embedding.
-                    2. **Reader / Generator:** Trích xuất span đáp án chính xác hoặc sinh câu trả lời tự nhiên kèm chỉ dẫn nguồn `[i]`.
-                    
-                    ---
-                    
-                    ### 📊 Bảng so sánh hiệu năng các cấu hình (Tập Benchmark 1.000 câu test):
-                    | Cấu hình thí nghiệm | Chế độ | Mô hình | Exact Match (EM) | F1-Score | Ghi chú |
-                    |---|:---:|---|:---:|:---:|---|
-                    | **E3.1** | Closed-book | Qwen2.5-7B (4-bit) | 0.50% | 5.23% | Mốc cận dưới (Lower bound) |
-                    | **E3.2** | RAG tiêu chuẩn | BM25 + Qwen2.5-7B | **35.00%** | **52.92%** | Tăng vọt gấp 10 lần nhờ có RAG |
-                    | **E3.5** | Oracle RAG | Đoạn chuẩn + Qwen2.5-7B | *Đang cập nhật* | *Đang cập nhật* | Mốc cận trên (Upper bound) |
-                    
-                    ---
-                    
-                    > ⚠️ **Cảnh báo an toàn (Safety Disclaimer):**  
-                    > Mô hình ngôn ngữ lớn (LLM) có thể xuất hiện hiện tượng **ảo giác (hallucination)** hoặc sinh thông tin không chính xác. Người dùng luôn được khuyến nghị đối chiếu câu trả lời với các đoạn văn bản nguồn được hiển thị ở bảng trích dẫn.
+                    1. **Retriever:** BM25 tự cài, Dense (`multilingual-e5-base`) và Hybrid RRF.
+                    2. **Reader / Generator:** Extractive Reader (XLM-R / PhoBERT) hoặc LLM (`Qwen2.5-7B-Instruct 4-bit`, LoRA).
+
+                    ### 📊 Kết quả benchmark chính (tập test1000 / test):
+                    | Thí nghiệm | Cấu hình | EM (%) | F1 (%) | Ghi chú |
+                    |---|---|---:|---:|---|
+                    | **E3.1** | Closed-book (Qwen2.5-7B, val smoke) | 0.50 | 5.23 | Cận dưới |
+                    | **E3.2** | RAG + BM25 (Qwen2.5-7B) | 35.00 | 52.92 | Tăng 10x nhờ RAG |
+                    | **E3.8** | Hybrid RRF + Reader XLM-R-large | 54.50 | 63.72 | Không sinh ảo giác ngoại sinh |
+
+                    > ⚠️ **Cảnh báo:** Câu trả lời có thể sai hoặc chứa ảo giác; hãy luôn kiểm tra nguồn trích dẫn `[i]` kèm theo.
                     """
                 )
 
@@ -257,8 +270,8 @@ def build_demo_ui():
 def parse_args():
     parser = argparse.ArgumentParser(description="Chạy ứng dụng Web Demo Gradio cho ViQA-RAG.")
     parser.add_argument("--config", type=str, default="configs/demo/demo.yaml", help="Đường dẫn file cấu hình demo.")
-    parser.add_argument("--port", type=int, default=7860, help="Cổng mạng HTTP (mặc định 7860).")
-    parser.add_argument("--share", action="store_true", help="Tạo public shareable URL của Gradio (hữu ích khi chạy trên Colab/Kaggle).")
+    parser.add_argument("--port", type=int, default=7860, help="Cổng HTTP (mặc định 7860).")
+    parser.add_argument("--share", action="store_true", help="Tạo public link Gradio (dùng trên Colab/Kaggle).")
     return parser.parse_args()
 
 
@@ -268,7 +281,7 @@ def main():
     if not cfg_path.is_absolute():
         cfg_path = _ROOT_DIR / cfg_path
 
-    print(f"[Demo] Đang khởi động backend từ cấu hình: {cfg_path}...")
+    print(f"[Demo] Khởi động backend từ cấu hình: {cfg_path}...")
     load_backend(cfg_path)
 
     demo = build_demo_ui()

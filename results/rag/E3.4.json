@@ -1,0 +1,36 @@
+{
+  "exp_id": "E3.4",
+  "module": "rag",
+  "description": "RAG với Hybrid RRF + Qwen2.5-7B-Instruct (4-bit NF4)",
+  "owner": "tv3",
+  "date": "2026-11-27",
+  "config_path": "configs/rag/rag_hybrid.yaml",
+  "split": "test",
+  "n_examples": 1000,
+  "metrics": {
+    "exact": 34.5,
+    "f1": 53.66,
+    "contain": 44.4,
+    "has_ans_exact": 31.61,
+    "has_ans_f1": 59.14,
+    "has_ans_contain": 45.83,
+    "no_ans_exact": 41.12,
+    "no_ans_f1": 41.12,
+    "refusal_precision": 59.52,
+    "refusal_recall": 41.12,
+    "refusal_f1": 48.64,
+    "false_refusal_rate": 12.21,
+    "citation_acc": 69.4,
+    "latency_retrieve_ms": 38.53,
+    "latency_generate_ms": 4997.22,
+    "latency_total_ms": 5035.74,
+    "n_total": 1000,
+    "n_has_ans": 696,
+    "n_no_ans": 304,
+    "retrieval_hit_f1": 63.95,
+    "retrieval_miss_f1": 12.41
+  },
+  "artifacts": {
+    "predictions": "outputs/rag/E3.4/test.jsonl"
+  }
+}
