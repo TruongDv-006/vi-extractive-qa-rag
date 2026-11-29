@@ -1,0 +1,12 @@
+base: hybrid_best.yaml
+exp_id: QC-HYBRID-60
+corpus: data/processed/corpus/quyche_corpus.jsonl
+qrels: data/processed/qrels/quyche_test.jsonl
+qrels_test: data/processed/qrels/quyche_test.jsonl
+index_dir: outputs/retrieval/quyche_hybrid
+retriever:
+  name: quyche_hybrid
+hybrid:
+  components:
+    - configs/retrieval/quyche_bm25_60.yaml
+    - configs/retrieval/quyche_bge_m3_60.yaml

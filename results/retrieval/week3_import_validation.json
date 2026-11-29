@@ -1,0 +1,68 @@
+{
+  "archive_sha256": "700100f79afe7e72504a198b81abcec878cb4dc8e9b4fdabfc81d2ee3e5c1270",
+  "status": "complete",
+  "systems": {
+    "bm25": {
+      "passage_metrics_match": true,
+      "article_metrics_match": true,
+      "metrics": {
+        "n_examples": 51,
+        "recall@1": 82.35,
+        "recall@5": 98.04,
+        "recall@10": 100.0,
+        "recall@20": 100.0,
+        "recall@100": 100.0,
+        "mrr@10": 89.62,
+        "ndcg@10": 91.68
+      },
+      "encoder_devices": []
+    },
+    "dense": {
+      "passage_metrics_match": true,
+      "article_metrics_match": true,
+      "metrics": {
+        "n_examples": 51,
+        "recall@1": 92.16,
+        "recall@5": 98.04,
+        "recall@10": 100.0,
+        "recall@20": 100.0,
+        "recall@100": 100.0,
+        "mrr@10": 94.61,
+        "ndcg@10": 95.76
+      },
+      "encoder_devices": [
+        "cuda:0"
+      ]
+    },
+    "hybrid": {
+      "passage_metrics_match": true,
+      "article_metrics_match": true,
+      "metrics": {
+        "n_examples": 51,
+        "recall@1": 94.12,
+        "recall@5": 100.0,
+        "recall@10": 100.0,
+        "recall@20": 100.0,
+        "recall@100": 100.0,
+        "mrr@10": 96.41,
+        "ndcg@10": 96.8
+      },
+      "encoder_devices": [
+        "cuda:0"
+      ]
+    }
+  },
+  "unchanged_cpu_artifacts": [
+    "results/retrieval/E2.9.json",
+    "results/retrieval/E2.10.json",
+    "results/retrieval/E6.3.json",
+    "results/retrieval/error_analysis_50.csv",
+    "results/retrieval/error_analysis_summary.json",
+    "results/retrieval/recall_curves.json"
+  ],
+  "index": {
+    "n_vectors": 145,
+    "dimension": 1024,
+    "finite_unit_vectors": true
+  }
+}

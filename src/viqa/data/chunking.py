@@ -65,12 +65,15 @@ def chunk_by_structure(
                     "title": heading,
                     "text": whole_text,
                     "source": "quyche",
-                    "meta": meta_base,
+                    "meta": {
+                        **meta_base,
+                        "clause_numbers": [str(c["number"]) for c in article.get("clauses", [])],
+                    },
                 }
             )
             continue
         for clause in article["clauses"]:
-            clause_text = f"{heading} {_clause_text(clause)}"
+            clause_text = " ".join([heading, *article.get("preamble", []), _clause_text(clause)])
             chunks.append(
                 {
                     "pid": make_chunk_id(

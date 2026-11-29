@@ -10,10 +10,10 @@ _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(_ROOT / "src"))
 
-from viqa.common.config import add_common_args, load_config
-from viqa.common.io import write_jsonl
-from viqa.common.paths import resolve
-from viqa.data.corpus import build_viquad_corpus
+from viqa.common.config import add_common_args, load_config  # noqa: E402
+from viqa.common.io import write_jsonl  # noqa: E402
+from viqa.common.paths import resolve  # noqa: E402
+from viqa.data.corpus import build_viquad_corpus  # noqa: E402
 
 
 def main() -> None:

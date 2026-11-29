@@ -3,13 +3,17 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Any
 
 
 def read_jsonl(path: str | Path) -> list[dict[str, Any]]:
-    records: list[dict[str, Any]] = []
+    return list(iter_jsonl(path))
+
+
+def iter_jsonl(path: str | Path) -> Iterator[dict[str, Any]]:
+    """Đọc từng dòng để run retrieval lớn không chiếm toàn bộ RAM."""
     with Path(path).open(encoding="utf-8") as handle:
         for line_number, line in enumerate(handle, start=1):
             if line.strip():
@@ -19,8 +23,7 @@ def read_jsonl(path: str | Path) -> list[dict[str, Any]]:
                     raise ValueError(f"JSONL lỗi tại dòng {line_number} của {path}") from error
                 if not isinstance(record, dict):
                     raise ValueError(f"Dòng {line_number} của {path} không phải object")
-                records.append(record)
-    return records
+                yield record
 
 
 def write_jsonl(records: Iterable[dict[str, Any]], path: str | Path) -> None:

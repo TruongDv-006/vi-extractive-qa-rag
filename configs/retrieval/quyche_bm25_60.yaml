@@ -1,0 +1,4 @@
+base: quyche_bm25.yaml
+exp_id: QC-BM25-60
+qrels: data/processed/qrels/quyche_test.jsonl
+qrels_test: data/processed/qrels/quyche_test.jsonl

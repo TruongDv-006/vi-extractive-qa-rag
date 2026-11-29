@@ -285,3 +285,7 @@ Bảng dưới mô tả **hợp đồng** của từng module: tên, đầu vào
 |---|---|---|---|---|
 | 05/11/2026 | v0 | Bản nháp đầu tiên | — | _(điền)_ |
 | 15/11/2026 | v0.1 | `qid` ViQuAD đổi từ "giữ nguyên ID gốc" sang `{split_origin}_{uit_id}` vì ID gốc trùng giữa train và dev | — | TV1 |
+
+### Metadata quy chế bổ sung (TV2, 26/11/2026)
+
+Metadata chunk hiện dùng `document_id`, `chapter`, `article_number`, `page_start` và `clause_number` khi tách Khoản. Điều giữ chung chunk có thêm `clause_numbers: list[str]` để ánh xạ chính xác tham chiếu Khoản. Đây là trường metadata tùy chọn, không đổi PID hay các trường bắt buộc của corpus/qrels.

@@ -1,0 +1,16 @@
+{
+  "split": "test",
+  "n_examples": 3814,
+  "systems": [
+    "BM25-word",
+    "Dense-BGE-M3",
+    "Hybrid-weighted"
+  ],
+  "parameter_selection": false,
+  "source_sha256": {
+    "data/processed/qrels/viquad_test.jsonl": "7568f8bc62f8c88351fcaa9a55d7f403f544ab560853e3c8816ada9fdb31f766",
+    "outputs/retrieval/runs/E2.2_test.jsonl": "421ce68265e08235269a78f61b729fb5f33dff0a7f31dbac7756054472a174c3",
+    "outputs/retrieval/runs/E2.5_test.jsonl": "0e9889c9a3e7691908b0404585c2564819888731de1a612056023c8902a7e5e3",
+    "outputs/retrieval/runs/E2.8_test.jsonl": "f67da881f1d08292aba174b1576a6972cf6959cb4a50deaf5738b2a38abdcf5c"
+  }
+}

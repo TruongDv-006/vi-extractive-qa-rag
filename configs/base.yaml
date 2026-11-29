@@ -17,7 +17,7 @@ text:
 data:
   quyche:
     files:
-      - Quy-che-DTDH-3626.pdf
+      - 3626_21.10.2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022.pdf
     chunk:
       mode: structure
       max_words: 300

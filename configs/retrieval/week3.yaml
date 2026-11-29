@@ -1,0 +1,44 @@
+base: ../base.yaml
+corpus: data/processed/corpus/viquad_corpus.jsonl
+sweep:
+  split: val
+  qrels: data/processed/qrels/viquad_val.jsonl
+  protected_test_qrels: data/processed/qrels/viquad_test.jsonl
+bm25:
+  tokenizer: word
+  k1: [0.9, 1.2, 1.5, 2.0]
+  b: [0.5, 0.75, 0.9]
+fusion:
+  bm25_run: outputs/retrieval/runs/E2.2_val.jsonl
+  dense_run: outputs/retrieval/runs/E2.5_val.jsonl
+  rrf_k: [10, 30, 60, 100]
+  alpha: [0.3, 0.5, 0.7]
+  candidates: [20, 50, 100]
+curves:
+  split: test
+  qrels: data/processed/qrels/viquad_test.jsonl
+  runs:
+    BM25-word: outputs/retrieval/runs/E2.2_test.jsonl
+    Dense-BGE-M3: outputs/retrieval/runs/E2.5_test.jsonl
+    Hybrid-weighted: outputs/retrieval/runs/E2.8_test.jsonl
+errors:
+  split: test
+  qrels: data/processed/qrels/viquad_test.jsonl
+  run: outputs/retrieval/runs/E2.8_test.jsonl
+  labels: data/manual/retrieval_error_labels_v1.json
+regulation:
+  corpus: data/processed/corpus/quyche_corpus.jsonl
+  qrels: data/processed/qrels/quyche_test.jsonl
+  expected_questions: 60
+  systems:
+    bm25: configs/retrieval/quyche_bm25_60.yaml
+    dense: configs/retrieval/quyche_bge_m3_60.yaml
+    hybrid: configs/retrieval/quyche_hybrid_60.yaml
+chunking:
+  window_words: 200
+  stride: 100
+  bm25:
+    k1: 1.5
+    b: 0.75
+    tokenizer: word
+    stopwords: false

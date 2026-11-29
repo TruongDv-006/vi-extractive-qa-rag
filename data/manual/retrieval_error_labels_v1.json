@@ -1,0 +1,258 @@
+{
+  "seed": 42,
+  "source_run_sha256": "f67da881f1d08292aba174b1576a6972cf6959cb4a50deaf5738b2a38abdcf5c",
+  "annotation_method": "AI-assisted source inspection; not independent human annotation",
+  "scope": "50 fixed-seed samples from 208 exact-gold-PID misses, not a population prevalence estimate",
+  "labels": {
+    "dev_uit_000085": {
+      "category": "entity_or_number",
+      "reason": "Câu hỏi dùng chủ thể Mông Cổ, trong khi đoạn gold mô tả người Hung/Attila; có bất nhất câu hỏi–nguồn dù nhãn HasAns.",
+      "confidence": "medium"
+    },
+    "dev_uit_000140": {
+      "category": "ambiguous_question",
+      "reason": "Câu NoAns đảo chiều biến đổi đô thị so với gold; đoạn tổng quan Paris đúng chủ đề nhưng không trúng PID âm tính được gán.",
+      "confidence": "medium"
+    },
+    "dev_uit_000143": {
+      "category": "near_duplicate_with_answer",
+      "reason": "Đoạn tổng quan Paris được lấy về cũng nói tới quy hoạch dưới Napoléon III; khác PID với đoạn gold chi tiết.",
+      "confidence": "medium"
+    },
+    "dev_uit_000160": {
+      "category": "ambiguous_question",
+      "reason": "Chỉ nêu Charles và biến cố nổi bật, thiếu họ và bối cảnh Paris; truy vấn dễ rơi vào lịch sử chính trị khác.",
+      "confidence": "medium"
+    },
+    "dev_uit_000218": {
+      "category": "entity_or_number",
+      "reason": "Truy vấn đổi nơi nhập cư sang Mỹ, trong khi gold là cơ cấu người nhập cư tại Paris; đây là lệch gold-context của NoAns.",
+      "confidence": "medium"
+    },
+    "dev_uit_000226": {
+      "category": "ambiguous_question",
+      "reason": "Tên Marie không đủ định danh Marie Curie; truy hồi bị hút sang chính phủ Pháp thay vì đoạn vinh danh nhà khoa học.",
+      "confidence": "medium"
+    },
+    "dev_uit_000229": {
+      "category": "entity_or_number",
+      "reason": "Truy vấn hỏi dân số Đức theo năm, còn gold mô tả người vô gia cư ở các đô thị; thước đo và chủ thể không khớp.",
+      "confidence": "medium"
+    },
+    "dev_uit_000240": {
+      "category": "ambiguous_question",
+      "reason": "Câu hỏi mở rộng sang thế mạnh giáo dục châu Âu, thiếu neo Paris/Đại học Paris; gold là ngữ cảnh hẹp của NoAns.",
+      "confidence": "medium"
+    },
+    "dev_uit_000365": {
+      "category": "lexical_mismatch",
+      "reason": "Các đoạn kinh tế du lịch Paris lấn đoạn văn hóa quán cà phê có danh sách địa điểm; cùng thành phố nhưng khác chi tiết cần tìm.",
+      "confidence": "medium"
+    },
+    "dev_uit_000447": {
+      "category": "ambiguous_question",
+      "reason": "Câu NoAns có cấu trúc trong nước ngoài không xác định quốc gia/thời kỳ; gold đang nói âm nhạc khiêu vũ Paris.",
+      "confidence": "medium"
+    },
+    "dev_uit_000628": {
+      "category": "entity_or_number",
+      "reason": "Câu NoAns đổi tiêu chí diện tích của Canada sang dân số; truy hồi sang cộng đồng dân cư là phản ứng hợp lý theo câu hỏi.",
+      "confidence": "medium"
+    },
+    "dev_uit_000684": {
+      "category": "entity_or_number",
+      "reason": "Câu hỏi nói chấp nhận nhập cư, còn gold mô tả tổn thất của thổ dân Canada do thực dân hóa; khác quan hệ nhân quả.",
+      "confidence": "medium"
+    },
+    "dev_uit_000711": {
+      "category": "ambiguous_question",
+      "reason": "Hỏi hành động gây phẫn nộ toàn thế giới nhưng không nêu Quebec hay đạo luật; top-1 chọn một xung đột Anh–Mỹ khác.",
+      "confidence": "medium"
+    },
+    "dev_uit_000715": {
+      "category": "lexical_mismatch",
+      "reason": "Truy hồi lấy đoạn ngôn ngữ Canada hiện đại, còn gold nằm trong diễn biến lịch sử Ontario; Anh ngữ/tiếng Anh làm exact-answer recall bỏ lỡ đồng nghĩa.",
+      "confidence": "medium"
+    },
+    "dev_uit_000769": {
+      "category": "ambiguous_question",
+      "reason": "Các vai kẻ chủ mưu và Liên minh không xác định tổ chức FLQ/Quebec; thiếu thực thể nối câu hỏi với gold.",
+      "confidence": "medium"
+    },
+    "dev_uit_000786": {
+      "category": "entity_or_number",
+      "reason": "Gold dùng quan hệ so sánh diện tích với Nga. Cờ substring dương tính trong top-10 có thể do chữ nga nằm trong Singapore, không chứng minh câu trả lời đúng.",
+      "confidence": "medium"
+    },
+    "dev_uit_000899": {
+      "category": "ambiguous_question",
+      "reason": "Không nêu quốc gia Canada; các đoạn đô thị của quốc gia khác cũng chứa tỷ lệ tương tự, nên gặp chuỗi 80 phần trăm không đủ xác nhận đúng ngữ cảnh.",
+      "confidence": "medium"
+    },
+    "dev_uit_000986": {
+      "category": "lexical_mismatch",
+      "reason": "Top-1 giải thích tên cuộc chiến, còn gold nêu địa bàn chiến dịch; từ khóa tên sự kiện lấn quan hệ diễn ra ở đâu.",
+      "confidence": "medium"
+    },
+    "dev_uit_001017": {
+      "category": "near_duplicate_with_answer",
+      "reason": "Nhiều đoạn cùng bài Chiến tranh Vùng Vịnh cũng nêu quan hệ đối đầu với Israel; gold-PID đơn không bao hết nguồn chứa thông tin liên quan.",
+      "confidence": "medium"
+    },
+    "dev_uit_001168": {
+      "category": "ambiguous_question",
+      "reason": "Không nêu cuộc chiến cụ thể; top-1 về Đồng minh Thế chiến II trong khi gold là liên minh tại Vùng Vịnh và mốc ngày mở màn.",
+      "confidence": "medium"
+    },
+    "dev_uit_001201": {
+      "category": "lexical_mismatch",
+      "reason": "Amiriyah xuất hiện ở đoạn dẫn, còn đoạn gold là lời kể về xe và cổng ngầm không nhắc lại địa danh; thông tin nối qua ranh giới passage.",
+      "confidence": "medium"
+    },
+    "dev_uit_001253": {
+      "category": "lexical_mismatch",
+      "reason": "Top-1 khớp Đức/Nhật và hỗ trợ tài chính nhưng sai cuộc chiến; gold gắn đóng góp tiền với các hiệp ước, câu hỏi còn có lỗi gõ quân lích.",
+      "confidence": "medium"
+    },
+    "dev_uit_001359": {
+      "category": "entity_or_number",
+      "reason": "Câu NoAns hỏi phòng ngự Iraq, còn gold nói hiệu quả Patriot của Hoa Kỳ; nhầm hệ thống/chủ thể phòng thủ.",
+      "confidence": "medium"
+    },
+    "dev_uit_001401": {
+      "category": "lexical_mismatch",
+      "reason": "Biến thể Hồng Công/Hồng Kông và câu hỏi về thuộc địa không khớp đoạn gold chủ yếu nói nước biển vệ sinh; chữ Anh rất ngắn dễ xuất hiện trong ngữ cảnh không liên quan.",
+      "confidence": "medium"
+    },
+    "dev_uit_001476": {
+      "category": "lexical_mismatch",
+      "reason": "Truy hồi chọn phong trào đòi độc lập, còn gold gắn hệ quả ý thức dân tộc với thay đổi địa vị pháp lý; khác cách mô tả nguyên nhân.",
+      "confidence": "medium"
+    },
+    "dev_uit_001479": {
+      "category": "entity_or_number",
+      "reason": "Câu NoAns đổi thực dân Tây Ban Nha trong gold thành Anh; top-1 về giành độc lập khỏi Anh khớp từ câu hỏi nhưng không khớp gold âm tính.",
+      "confidence": "medium"
+    },
+    "dev_uit_001491": {
+      "category": "entity_or_number",
+      "reason": "Câu hỏi đảo Mỹ từ bên cai trị Puerto Rico thành bên bị cai trị; tiền đề NoAns không được đoạn gold hỗ trợ.",
+      "confidence": "medium"
+    },
+    "dev_uit_001529": {
+      "category": "ambiguous_question",
+      "reason": "Không nêu Puerto Rico hoặc ba đảng phái, quan hệ lựa chọn Hoa Kỳ thiếu đối tượng; không thể neo về gold chỉ từ truy vấn.",
+      "confidence": "medium"
+    },
+    "dev_uit_001585": {
+      "category": "lexical_mismatch",
+      "reason": "Gold nằm trong đoạn giao thoa văn hóa dùng quan hệ du nhập, trong khi các đoạn tôn giáo/dân cư chỉ nhắc người Tây Ban Nha; trùng chuỗi không đủ suy ra tác nhân du nhập.",
+      "confidence": "medium"
+    },
+    "dev_uit_001593": {
+      "category": "entity_or_number",
+      "reason": "Câu NoAns thay Puerto Rico bằng Trung Mỹ; đoạn gold thống kê huy chương của một nước, top-1 lại bị hút bởi tên khu vực/sự kiện thể thao.",
+      "confidence": "medium"
+    },
+    "dev_uit_001644": {
+      "category": "ambiguous_question",
+      "reason": "Quốc gia mới thành lập này là tham chiếu mất tiền ngữ; truy vấn không nêu Nam Ossetia/Grùzia nên các đoạn quốc gia khác cạnh tranh mạnh.",
+      "confidence": "medium"
+    },
+    "dev_uit_001680": {
+      "category": "ambiguous_question",
+      "reason": "Căng thẳng gia tăng không có bên tham chiến hoặc địa danh; cùng cụm mô tả xuất hiện ở lịch sử Pháp và Nam Ossetia.",
+      "confidence": "medium"
+    },
+    "dev_uit_001690": {
+      "category": "near_duplicate_with_answer",
+      "reason": "Top-1 cùng Nam Ossetia đã nêu Nga sáp nhập vùng này, còn gold mô tả ảnh hưởng hiện đại; câu hỏi không giới hạn thời kỳ.",
+      "confidence": "medium"
+    },
+    "dev_uit_001791": {
+      "category": "ambiguous_question",
+      "reason": "Chỉ có tên Francois và tiền đề con gái thất lạc không được gold hỗ trợ; thiếu định danh Mitterrand.",
+      "confidence": "medium"
+    },
+    "dev_uit_001960": {
+      "category": "ambiguous_question",
+      "reason": "Câu NoAns diễn đạt tối thiểu nhiều hơn hết không rõ đối tượng; top-1 ưu tiên thu nhập tối thiểu của nhiệm kỳ khác.",
+      "confidence": "medium"
+    },
+    "dev_uit_001962": {
+      "category": "ambiguous_question",
+      "reason": "Câu hỏi thiếu Mitterrand/chính sách kinh tế và có lỗi gõ chú trong; cần ngữ cảnh trước mới biết đang hỏi chống lạm phát.",
+      "confidence": "medium"
+    },
+    "dev_uit_001981": {
+      "category": "ambiguous_question",
+      "reason": "Hỏi người phụ trách đối nội nhưng thiếu quốc gia và nhiệm kỳ; gold nêu Chirac/Mitterrand, top-1 trả ngữ cảnh chính phủ Việt Nam.",
+      "confidence": "medium"
+    },
+    "dev_uit_002081": {
+      "category": "ambiguous_question",
+      "reason": "Không định danh đài truyền hình New Zealand; gold có TVNZ còn câu hỏi NoAns chỉ nói truyền hình nói chung.",
+      "confidence": "medium"
+    },
+    "dev_uit_002236": {
+      "category": "ambiguous_question",
+      "reason": "Vợ kế ông thiếu người được nói đến; gold về gia đình Gandhi nhưng top-1 chuyển sang gia đình Washington.",
+      "confidence": "medium"
+    },
+    "dev_uit_002405": {
+      "category": "ambiguous_question",
+      "reason": "Đại từ ông và hành động công bố không có định danh/sự kiện; gold là phát biểu của Gandhi nhưng truy hồi một phát biểu Trump.",
+      "confidence": "medium"
+    },
+    "dev_uit_002764": {
+      "category": "entity_or_number",
+      "reason": "Câu NoAns hỏi bán đảo Triều Tiên còn gold là mở rộng đế quốc Mông Cổ; gold-context không còn phù hợp truy vấn đã biến đổi.",
+      "confidence": "medium"
+    },
+    "dev_uit_002829": {
+      "category": "entity_or_number",
+      "reason": "Top-1 chọn tổng tuyển cử Việt Nam 1946, trong khi gold là trưng cầu dân ý Ngoại Mông 1945; cùng từ phiếu bầu nhưng sai thực thể/mốc thời gian.",
+      "confidence": "medium"
+    },
+    "dev_uit_002834": {
+      "category": "entity_or_number",
+      "reason": "Câu NoAns đổi mục đích bỏ phiếu độc lập trong gold thành ủng hộ Liên Xô; không nên coi miss này như truy vấn có đáp án bình thường.",
+      "confidence": "medium"
+    },
+    "dev_uit_002849": {
+      "category": "ambiguous_question",
+      "reason": "Tiền đề tên bí mật của APEC không có trong gold; truy hồi bị dẫn sang các đoạn quan hệ đối ngoại thay vì ngữ cảnh Mông Cổ.",
+      "confidence": "medium"
+    },
+    "dev_uit_002970": {
+      "category": "entity_or_number",
+      "reason": "Năm 1991 xuất hiện ở các đoạn Liên Xô/Cuba, còn gold là tác động tôn giáo tại Mông Cổ; chuỗi năm chung không chứng minh trúng cùng sự kiện cụ thể.",
+      "confidence": "medium"
+    },
+    "dev_uit_003217": {
+      "category": "ambiguous_question",
+      "reason": "Câu hỏi dùng đắc cử nhưng gold kể lễ nhậm chức và khủng hoảng ngân hàng; top-1 về hoạt động tranh cử cho thấy lệch hai mốc sự kiện.",
+      "confidence": "medium"
+    },
+    "dev_uit_003243": {
+      "category": "ambiguous_question",
+      "reason": "Câu NoAns nói lực lượng hỗ trợ tranh cử mà thiếu năm/giai đoạn; gold là phản ứng xã hội với New Deal lần hai, quan hệ không tương đương.",
+      "confidence": "medium"
+    },
+    "dev_uit_003384": {
+      "category": "entity_or_number",
+      "reason": "Câu NoAns đổi bối cảnh động viên kinh tế thời chiến năm 1941 thành thời bình; gold không phải đoạn trả lời cho tiền đề đã đổi.",
+      "confidence": "medium"
+    },
+    "dev_uit_003557": {
+      "category": "entity_or_number",
+      "reason": "Câu NoAns đổi Uganda thành Việt Nam; đoạn truy hồi Việt Nam đúng chủ thể câu hỏi nhưng bị phạt vì khác gold PID của ngữ cảnh gốc.",
+      "confidence": "medium"
+    },
+    "dev_uit_003575": {
+      "category": "ambiguous_question",
+      "reason": "Không xác định cuộc chiến/sự kiện hoặc thước đo thiệt hại; gold là lịch sử thuộc địa Uganda chứ không có thống kê tổn thất người Anh.",
+      "confidence": "medium"
+    }
+  }
+}

@@ -27,16 +27,16 @@ Mỗi lần chạy có kết quả đưa vào báo cáo phải có một dòng �
 | E1.5 | Ablation max_length / doc_stride | TV1 | T3 | `qa/xlmr_base.yaml` + `--set` | chưa | F1 (val) | | `qa/E1.5.json` |
 | E1.6 | PhoBERT có và không tách từ | TV1 | T3 | `qa/phobert_base.yaml` + `--set` | chưa | F1 (val) | | `qa/E1.6.json` |
 | E1.7 | Sweep learning rate {2e-5, 3e-5, 5e-5} | TV1 | T2 | `qa/xlmr_base.yaml` + `--set` | xong | **Val (1 epoch, XLM-R-base): lr 3e-5 tốt nhất, F1 = 55,10** (2e-5: 53,35; 5e-5: 54,87). lr 5e-5 có HasAns F1 cao nhất (68,80) nhưng NoAns thấp nhất (26,49). Xác nhận lr 3e-5 đã dùng cho E1.1/E1.2 | W&B: [2e-5](https://wandb.ai/truongdinh06-i-h-c-qu-c-gia-tp-hcm/viqa-rag/runs/0kl2tway) · [3e-5](https://wandb.ai/truongdinh06-i-h-c-qu-c-gia-tp-hcm/viqa-rag/runs/r3n7vaij) · [5e-5](https://wandb.ai/truongdinh06-i-h-c-qu-c-gia-tp-hcm/viqa-rag/runs/gnswvvj6) (Kaggle T4, khoảng 11,5 phút/lần, commit `3f4e502`) | `qa/E1.7.json` |
-| E2.1 | BM25 tự cài, token âm tiết | TV2 | T1 | `retrieval/bm25_syllable.yaml` | chưa | R@k, MRR@10 | | `retrieval/E2.1.json` |
-| E2.2 | BM25 tự cài, token từ (đã tách từ) | TV2 | T1 | `retrieval/bm25_word.yaml` | chưa | R@k, MRR@10 | | `retrieval/E2.2.json` |
-| E2.3 | BM25 thư viện (đối chiếu tính đúng) | TV2 | T1 | `retrieval/bm25_syllable.yaml` + `--set` | chưa | R@k | | `retrieval/E2.3.json` |
-| E2.4 | Dense multilingual-e5-base | TV2 | T2 | `retrieval/dense_me5_base.yaml` | chưa | R@k, MRR@10 | | `retrieval/E2.4.json` |
-| E2.5 | Dense bge-m3 | TV2 | T2 | `retrieval/dense_bge_m3.yaml` | chưa | R@k, MRR@10 | | `retrieval/E2.5.json` |
-| E2.6 | Dense vietnamese-bi-encoder | TV2 | T2 | `retrieval/dense_vi_biencoder.yaml` | chưa | R@k, MRR@10 | | `retrieval/E2.6.json` |
-| E2.7 | Hybrid RRF | TV2 | T2 | `retrieval/hybrid_rrf.yaml` | chưa | R@k, MRR@10 | | `retrieval/E2.7.json` |
-| E2.8 | Hybrid weighted (α) | TV2 | T2 | `retrieval/hybrid_weighted.yaml` | chưa | R@k, MRR@10 | | `retrieval/E2.8.json` |
-| E2.9 | Ablation BM25 (stopword, k1, b) | TV2 | T3 | `retrieval/bm25_*.yaml` + `--set` | chưa | R@10 | | `retrieval/E2.9.json` |
-| E2.10 | Ablation fusion (RRF-k, α, số ứng viên) | TV2 | T3 | `retrieval/hybrid_*.yaml` + `--set` | chưa | R@10 | | `retrieval/E2.10.json` |
+| E2.1 | BM25 tự cài, token âm tiết | TV2 | T1 | `retrieval/bm25_syllable.yaml` | xong | R@k, MRR@10 | | `retrieval/E2.1.json` |
+| E2.2 | BM25 tự cài, token từ (đã tách từ) | TV2 | T1 | `retrieval/bm25_word.yaml` | xong | R@k, MRR@10 | | `retrieval/E2.2.json` |
+| E2.3 | BM25 thư viện (đối chiếu tính đúng) | TV2 | T1 | `retrieval/bm25_syllable.yaml` + `--set` | xong | R@k | | `retrieval/E2.3.json` |
+| E2.4 | Dense multilingual-e5-base | TV2 | T2 | `retrieval/dense_me5_base.yaml` | xong | Val R@10=89,38; test R@10=89,70, MRR@10=71,92 | Kaggle CUDA; ZIP đã kiểm chứng 26/11/2026 | `retrieval/E2.4.json`, `retrieval/E2.4_test.json` |
+| E2.5 | Dense bge-m3 | TV2 | T2 | `retrieval/dense_bge_m3.yaml` | xong | Val R@10=89,44; test R@10=89,01, MRR@10=71,41 | Kaggle CUDA; ZIP đã kiểm chứng 26/11/2026 | `retrieval/E2.5.json`, `retrieval/E2.5_test.json` |
+| E2.6 | Dense vietnamese-bi-encoder | TV2 | T2 | `retrieval/dense_vi_biencoder.yaml` | xong | Val R@10=77,34; test R@10=75,49, MRR@10=56,89 | Kaggle CUDA; ZIP đã kiểm chứng 26/11/2026 | `retrieval/E2.6.json`, `retrieval/E2.6_test.json` |
+| E2.7 | Hybrid RRF | TV2 | T2 | `retrieval/hybrid_rrf.yaml` | xong | Val R@10=94,63; test R@10=93,21, MRR@10=78,08 | Kaggle CUDA; ZIP đã kiểm chứng 26/11/2026 | `retrieval/E2.7.json`, `retrieval/E2.7_test.json` |
+| E2.8 | Hybrid weighted (α) | TV2 | T2 | `retrieval/hybrid_weighted.yaml` | xong | Val R@10=96,22; test R@10=94,55, MRR@10=81,61 | Kaggle CUDA; ZIP đã kiểm chứng 26/11/2026 | `retrieval/E2.8.json`, `retrieval/E2.8_test.json` |
+| E2.9 | Ablation BM25 (stopword, k1, b) | TV2 | T3 | `retrieval/bm25_*.yaml` + `--set` | xong | Val R@10=92,96; k1=0,9, b=0,75, stopword=True | | `retrieval/E2.9.json` |
+| E2.10 | Ablation fusion (RRF-k, α, số ứng viên) | TV2 | T3 | `retrieval/hybrid_*.yaml` + `--set` | xong | Val R@10=96,37; RRF-k=10, N=100 | | `retrieval/E2.10.json` |
 | E2.11 | Reranker bge-reranker-v2-m3 trên top-20 (tùy chọn) | TV2 | T3 | `retrieval/rerank_bge.yaml` | chưa | R@5, MRR@10 | | `retrieval/E2.11.json` |
 | E3.1 | LLM closed-book (không truy hồi) | TV3 | T1–T2 | `rag/closed_book.yaml` | chưa | EM/F1, Contain | | `rag/E3.1.json` |
 | E3.2 | RAG + BM25 | TV3 | T2 | `rag/rag_bm25.yaml` | chưa | EM/F1, Contain | | `rag/E3.2.json` |
@@ -51,6 +51,36 @@ Mỗi lần chạy có kết quả đưa vào báo cáo phải có một dòng �
 | E4.3 | Khả năng từ chối trên câu không có đáp án | TV3 | T2–T3 | (dùng output E3.x) | chưa | Refusal P/R/F1 | | `hallucination/E4.3.json` |
 | E5.1 | QLoRA Qwen2.5-1.5B-Instruct: base vs LoRA | TV1 | T3 | `lora/qwen2.5-1.5b_qlora.yaml`, `rag/rag_hybrid_lora.yaml` | chưa | F1, từ chối đúng | | `lora/E5.1.json` |
 | E5.2 | Tỉ lệ mẫu không có đáp án trong SFT (tùy chọn) | TV1 | T3 | `lora/...` + `--set` | chưa | F1, từ chối đúng | | `lora/E5.2.json` |
-| E6.1 | Retrieval trên kho quy chế | TV2 | T3 | `retrieval/*.yaml` + `--set corpus=quyche` | chưa | R@k (theo Điều) | | `retrieval/E6.1.json` |
+| E6.1 | Retrieval trên kho quy chế | TV2 | T3 | `retrieval/*.yaml` + `--set corpus=quyche` | xong | BM25/BGE/hybrid theo Điều: R@1=82,35/92,16/94,12%; R@10 đều 100% trên 51 HasAns | | `retrieval/E6.1.json` |
 | E6.2 | RAG trên kho quy chế (đánh giá tay) | TV3 | T3 | `rag/rag_quyche.yaml` | chưa | % đúng, % ảo giác | | `rag/E6.2.json` |
-| E6.3 | Ablation cách chia chunk quy chế (tùy chọn) | TV2 | T3 | `retrieval/*.yaml` + `--set` | chưa | R@k | | `retrieval/E6.3.json` |
+| E6.3 | Ablation cách chia chunk quy chế (tùy chọn) | TV2 | T3 | `retrieval/*.yaml` + `--set` | xong | Xong BM25 3 cách chia; theo Điều, mẫu số 51 HasAns | | `retrieval/E6.3.json` |
+
+## TV2 tuần 2 — kết quả cuối 26/11/2026
+
+Đã nhập đủ 15 JSON: E2.4–E2.8 trên val/test, ba trial alpha 0,3/0,5/0,7 trên val và BM25/dense quy chế. Toàn bộ metric tái tính từ run khớp JSON; kiểm tra CRC ZIP, qid/rank/PID/score và bốn FAISS index. Bằng chứng và hash ZIP: `retrieval/week2_import_validation.json`. JSON kết quả ghi import_provenance, hash JSON gốc và thống kê HasAns đã sửa; index/run nằm trong outputs/ được Git ignore.
+
+Dense được chọn trên val là BGE-M3 (E2.5): R@10 val 89,44% so với e5-base 89,38% và vi-bi-encoder 77,34%. e5-base có test R@10 cao hơn BGE-M3, nhưng lựa chọn giữ theo val. Không dùng test để đổi encoder.
+
+Hybrid weighted alpha=0,5 được chọn trên val (R@10=96,22%, MRR@10=84,89%). Test: R@1=74,28%, R@10=94,55%, MRR@10=81,61%, nDCG@10=84,78%; p50/p95=35,45/46,18 ms. RRF test R@10=93,21%, MRR@10=78,08%. File `week2_selection.json` giữ quyết định chọn; `configs/retrieval/{dense_best,hybrid_best,hybrid_rrf_selected}.yaml` tái lập cấu hình đã chạy.
+
+Kho quy chế: 51 Điều/145 chunk, đã có BM25 và dense index. Trên 25 câu smoke (18 HasAns/7 NoAns), BM25/dense đều R@10=72% toàn bộ tập (100% trên 18 câu có gold); R@1 lần lượt 52%/64%, MRR@10 59,90%/68,00%. Đây là snapshot smoke25-v1; bản hiện hành ngày 27/11/2026 đã có 60 câu và audit nguồn. E6.1 đầy đủ vẫn là thí nghiệm tuần 3.
+
+`tables/retrieval.csv` được sinh từ JSON có thật; không sửa bảng v1 đã đóng băng. Phần code và ma trận retrieval tuần 2 đã xong. Bộ câu hỏi quy chế đã hoàn tất ngày 27/11/2026. Quy trình CI/PR/merge tiếp tục theo cách làm việc của nhóm.
+
+### Hoàn tất bộ quy chế 27/11/2026
+
+Đã đối chiếu và bổ sung đủ 60 câu: 51 có đáp án, 9 NoAns; không trùng qid/nội dung, mọi tham chiếu ánh xạ được tới corpus. Audit nguồn có tại data/quyche_qa_source_audit.json; phần soạn/đối chiếu dùng AI hỗ trợ, không khai là review người. Các QC-smoke 25 câu giữ nguyên và có snapshot riêng.
+
+QC-BM25-60_test.json là lượt kiểm tra CPU trên bộ hiện hành: R@1=68,33%, R@10=85,00% trên toàn bộ 60 câu (51/51 câu có gold tìm được top-10), MRR@10=74,52%. Không đổi siêu tham số, không dùng test để chọn cấu hình. Dense/hybrid 60 câu đã được bổ sung ở E6.1 tuần 3 bên dưới. Công việc dữ liệu tuần 2 TV2 đã hoàn tất.
+
+## TV2 tuần 3 — 27/11/2026
+
+E2.9: 24 trial trên val; chọn stopword=True, k1=0,9, b=0,75, R@10=92,96%, MRR@10=81,25%. Baseline 1,5/0,75/không stopword tái lập đúng E2.2 (R@10=92,53%). Stopword trước đây chưa lọc; nay có 20 từ chức năng cố định, không lấy từ test.
+
+E2.10: 21 trial từ run cache val; chọn RRF-k=10, N=100, R@10=96,37%, MRR@10=82,07%. Weighted alpha0,5/N100 có MRR cao hơn (84,89%) nhưng R@10=96,22%; lựa chọn theo tiêu chí R@10 đã quy định, không kết luận ưu thế mọi metric. Không chạy test cấu hình mới. Config *_week3_selected không thay số v1/v2 đã đóng băng.
+
+Curve test 3.814 câu của baseline tuần 2 ở figures/recall_at_k.pdf/png và tables/recall_at_k.csv. 50 lỗi trong 208 miss được lấy seed42 và đối chiếu nguồn; CSV công khai không có câu hỏi/ngữ cảnh ViQuAD thật, bản chi tiết nằm ở outputs/ bị ignore. Mẫu 50: 23 câu mơ hồ/tiền đề lệch, 16 thực thể/số liệu, 8 diễn đạt, 3 nguồn gần tương đương. Không ép nhãn tách từ khi chưa có bằng chứng. Không dùng tỷ lệ mẫu để ước lượng toàn bộ tập. Trong 208 miss, 107 là NoAns, 101 HasAns.
+
+E6.1 complete: BM25/BGE-M3/hybrid weighted alpha=0,5 theo Điều duy nhất trên 51 HasAns có R@1=82,35/92,16/94,12%, MRR@10=89,62/94,61/96,41%, nDCG@10=91,68/95,76/96,80%; R@10 đều 100%. Bộ có tổng 60 câu, 9 NoAns được tách khỏi mẫu số retrieval. Các QC-*_60_test JSON chấm passage trên cả 60 câu nên có mẫu số khác (R@10=85%). Đã tính lại metric từ cả ba run, đối chiếu hash nguồn/code và kiểm tra index; xem week3_import_validation.json. Độ trễ được đo trên môi trường Kaggle: p50/p95 BM25 0,92/1,33 ms, BGE 19,68/22,70 ms, hybrid 21,39/23,59 ms; encoder chạy cuda:0, không ngoại suy sang máy khác.
+
+E6.3 đã có BM25 theo Điều (51 chunk), Khoản (183), window200 (186). R@1 lần lượt 82,35/82,35/84,31%; R@10 đều 100% trên 51 HasAns. Cấu hình cố định, không chọn trên test, không suy ra hiệu quả dense từ thí nghiệm BM25 này. E2.11 tùy chọn chưa chạy.

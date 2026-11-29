@@ -240,3 +240,14 @@ Số liệu lấy từ `results/qa/E1.*.json`, [results/README.md](../results/RE
 | T3-N6 | Review chéo lần 1 | Mỗi người trình bày 15 phút, hai người còn lại hỏi |
 | T4-N6–N7 | Mock vấn đáp 2 vòng | Mỗi người khoảng 7 phút, có câu về phần người khác và một đoạn code chọn ngẫu nhiên |
 | T6 (trước buổi thi) | Tự ôn 30 phút | Đọc lại file này và code của mình |
+
+## TV2 tuần 3 — câu hỏi vấn đáp
+
+- Vì sao BM25 grid NumPy phải khớp cả điểm lẫn tie-break của bản tham chiếu? Trọng số k1/b tác động thế nào tới độ bão hòa tần suất và chuẩn hóa độ dài?
+- Vì sao bật stopword nhưng không lọc token là một ablation vô hiệu? Tại sao giữ từ phủ định/từ hỏi?
+- Khi replay cache top-100, có được thử N=200 không? Tại sao latency replay không phải latency encode+search?
+- Vì sao chọn RRF-k/alpha trên val, còn curve/error dùng test cố định? Có được gộp BM25-best mới và fusion-best rồi khai là cấu hình đã đánh giá không?
+- Khi Nga khớp substring trong Singapore, answer-recall có chứng minh đáp án đúng không?
+- Vì sao NoAns hỏi Việt Nam nhưng gold-context là Uganda không phải một phán xét relevance bình thường cho retrieval mở?
+- Metric theo Điều có cần gộp các Khoản trước cutoff k không? Mẫu số 51 và 60 khác nhau vì đâu?
+- Một Điều dài 1.221 từ, một Khoản 620 từ và window200 gây khác biệt gì với encoder giới hạn 512 token? Kết quả BM25 chunking chưa đủ để kết luận về dense.

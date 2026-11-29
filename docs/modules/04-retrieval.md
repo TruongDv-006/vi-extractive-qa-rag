@@ -155,9 +155,58 @@ python scripts/retrieval/eval_retrieval.py --config configs/retrieval/bm25_sylla
 
 - [ ] E2.1–E2.3 có kết quả; BM25 tự cài khớp với thư viện (T1).
 - [ ] E2.4–E2.8 có kết quả; `build_retriever` được RAG và demo dùng (T2).
-- [ ] Index kho quy chế đã dựng (T2); E6.1, ablation và phân tích lỗi xong (T3).
+- [x] Index kho quy chế đã dựng (T2); E6.1 đủ ba hệ thống, ablation và phân tích lỗi xong (T3).
 - [ ] Test xanh; `meta.json` của mọi index ghi đủ thông tin để tái lập.
 
 ## 11. Câu hỏi vấn đáp liên quan
 
 Xem [07 §5](../07-on-tap-van-dap.md#5-tv2-retrieval-và-hạ-tầng): công thức BM25, k1/b, IDF, inverted index, bi-encoder và cross-encoder, tiền tố e5, RRF, weighted fusion, Recall/MRR/nDCG.
+
+## Bổ sung TV2 tuần 2 (26/11/2026)
+
+- `python scripts/retrieval/run_week2.py`: build BM25 + E2.4–E2.6, đánh giá val, chọn dense theo Recall@10 rồi MRR@10. RRF k=60, top-100; weighted thử alpha 0,3/0,5/0,7 trên val. Chỉ cấu hình đã chọn được chạy test cho E2.7/E2.8.
+- Config hybrid đã chọn ở `outputs/retrieval/selected_configs/`; quyết định chọn ở `results/retrieval/week2_selection.json`. RAG/demo cần dùng config đã chọn này; các config mặc định vẫn dùng e5 và alpha=0,5 cho tới khi có kết quả thực.
+- `notebooks/colab/run_retrieval_week2.ipynb` cài môi trường, chạy ma trận GPU và đóng ZIP index/kết quả. Phải review/commit/push code TV2 trước khi clone trên GPU; có thể checkout commit cụ thể qua REF. Đã chạy E2.4–E2.8 trên Kaggle và nhập kết quả; xem phần chốt bên dưới.
+- Dense dùng fp16 khi encoder ở CUDA, float32 cho FAISS CPU. Eval warmup 1 truy vấn, ghi thiết bị encode thực, git hash, resolved config, p50/p95 encode và tìm kiếm riêng. Độ trễ tổng vẫn giữ schema cũ.
+- `quyche_bm25.yaml` và `quyche_dense.yaml` dùng kho quy chế, index riêng. Không dùng test quy chế để chọn siêu tham số.
+- `scripts/report/make_tables.py` sinh `results/tables/retrieval.csv` từ các JSON đã có; không thay bảng v1 đã đóng băng và không điền số chưa chạy.
+
+### Bản Kaggle v2 giảm bộ nhớ (26/11/2026)
+
+Dense batch mặc định 4; thử lại với 2 rồi 1 khi CUDA OOM, không đổi max_length/model/split. Nạp trọng số trực tiếp theo fp16 ở CPU trước khi chuyển sang CUDA (cần accelerate). Dựng index theo 64 passage, lưu `partial.faiss` nguyên tử; `resume.json` nhận diện corpus và encoder, `complete.json` xác nhận index hoàn tất. `build_and_save` chỉ bỏ qua hoặc chạy tiếp khi fingerprint khớp. Phần đã xong được dùng lại, không giữ toàn bộ embedding trong RAM.
+
+Eval ghi từng câu vào `.partial.jsonl`; `retrieval/checkpoints.py` kiểm tra thứ tự qid và xử lý dòng cuối ghi dở. Config, corpus, qrels và index/component đều được hash để không trộn checkpoint của hai thí nghiệm. `iter_jsonl` + metric hỗ trợ iterator giúp không giữ toàn bộ top-100 của hàng nghìn truy vấn trong RAM. Run hoàn tất cùng fingerprint được dùng lại.
+
+CLI `run_week2 --skip-dense` ghép hybrid từ các dense index đã dựng. Kaggle v2 tách ba encoder thành ba ô, log đầy đủ ghi file, notebook chỉ in trạng thái ngắn. Không nhúng ZIP/PDF trong ô code: dùng notebook nhỏ đi cùng `TV2_week2_bundle_v2.zip` dưới Kaggle Input. Snapshot ZIP sau mỗi subprocess kết thúc, kể cả lỗi; khi kernel bị dừng, chạy lại trong cùng working directory sẽ tiếp tục checkpoint còn trên đĩa. Khi reset hoàn toàn phiên, phải cung cấp ZIP đã tải qua Input và đặt RESUME_ARCHIVE.
+
+Đã kiểm tra CPU bằng OOM giả lập, ngắt index sau 64 passage, phục hồi run sau từng câu, invalidation corpus đổi và metric iterator. Chưa xác minh peak VRAM trên Kaggle thực.
+
+### Kết quả E2.4 và thống kê HasAns
+
+Đã kiểm tra và nhập ZIP E2.4 ngày 26/11/2026, gồm val/test, run top-100 và index e5-base. `results/retrieval/week2_import_validation.json` ghi kiểm tra metric và phần còn thiếu. Metadata `n_answerable` đếm cờ answerable; `n_queries_with_gold_pids` đếm câu có PID đúng. ViQuAD NoAns vẫn có đoạn nguồn, nên hai số này khác nhau. Eval cũng cập nhật metadata cache bản cũ, không cần chạy lại encoder.
+
+## Chốt ma trận tuần 2 — 26/11/2026
+
+Đã có đủ E2.4–E2.8 val/test và ba trial alpha trên val. Lựa chọn val: BGE-M3, weighted alpha=0,5; test weighted R@10=94,55%, MRR@10=81,61%. `dense_best.yaml`, `hybrid_best.yaml`, `hybrid_rrf_selected.yaml` là config có commit được, ghép đúng encoder/alpha đã chạy. Các config mặc định ban đầu và bảng v1 giữ nguyên để tái lập thí nghiệm cũ.
+
+Handoff TV3: khi chạy E3.3 dùng `--set retriever_config=configs/retrieval/dense_best.yaml`; E3.4 dùng `--set retriever_config=configs/retrieval/hybrid_best.yaml`. Các override này thay retriever ở lượt chạy mới; không viết lại kết quả RAG/reader cũ. Index thật đã có ở outputs/retrieval, factory chỉ nạp encoder khi search.
+
+Đã kiểm tra đủ 15 run/metric và 4 dense index. Xem results/retrieval/week2_import_validation.json. Quy chế đã có cả BM25/dense; kết quả 25 câu là smoke v1. Ngày 27/11/2026 đã hoàn tất bộ 60 câu có audit nguồn; E6.1 toàn bộ bộ mới thuộc kế hoạch tuần 3.
+
+### Kho quy chế đủ dữ liệu tuần 2
+
+T2-TV2-06 đã hoàn tất ngày 27/11/2026: bộ 60 câu, qrels, audit nguồn, snapshot 25 cũ. Config quyche_bm25/quyche_dense được cố định vào snapshot25-v1 cho smoke cũ; quyche_bm25_60/quyche_dense_60 dùng đủ 60. QC-BM25-60 là kiểm tra CPU thêm: R@10=85% toàn bộ 60 (100% trên 51 câu có gold). Không so trực tiếp 85% với 72% smoke vì số lượng/NoAns khác nhau; giữ ngưỡng, index và siêu tham số, không tune trên test.
+
+## Tuần 3: ablation, lỗi và quy chế
+
+`run_week3.py` bắt buộc sweep.split=val. E2.9: 2 chế độ stopword × 4 k1 × 3 b = 24 trial. Grid dùng postings/NumPy nhưng công thức và tie-break theo PID khớp BM25Retriever (test score/rank và baseline thực E2.2). Tokenize một lần; không giữ toàn bộ ma trận tất cả câu hỏi × corpus. Stopwords=True trước đây là no-op, nay dùng 20 từ chức năng cố định, giữ phủ định/từ hỏi; danh sách có trong JSON kết quả.
+
+E2.10: RRF k=10/30/60/100 và weighted alpha=0,3/0,5/0,7, N=20/50/100; replay từ E2.2_val và E2.5_val, dùng đúng HybridRetriever production. Không yêu cầu encode lại; không khai độ trễ phục vụ từ replay. Chỉ chọn trên val theo Recall@10 rồi MRR@10. BM25 cache có thể trả ít hơn N nếu không đủ đoạn khớp; không bù PID giả. Các config *_week3_selected không thay config tuần 2 đã đóng băng và chưa có kết quả test cho cấu hình mới.
+
+Curve k=1..100 lấy từ test 3.814 câu và cấu hình tuần 2 cố định. Mẫu lỗi 50 câu lấy reservoir seed42 từ 208 miss top-10; CSV công khai chỉ có PID/qid/nhãn/lý do. Ngữ cảnh thật để outputs/ không commit theo quy định dữ liệu. Nhãn đối chiếu bằng AI, không khai là người gán độc lập. Trong 208 miss có 107 NoAns và 101 HasAns; mẫu có 28/22. Không suy tỷ lệ nhóm nguyên nhân của mẫu ra toàn bộ tập. Một số NoAns đổi chủ thể khỏi gold; cờ substring answer cũng có thể dương tính giả (Nga trong Singapore).
+
+E6.1: BM25, BGE-M3, weighted alpha0,5 (cố định từ val ViQuAD). Mỗi truy vấn xếp theo Điều duy nhất (doc_id + article_number), bỏ Điều trùng trước tính k. Mẫu số retrieval = 51 HasAns; 9 NoAns tách riêng, không bị tính thành thất bại tìm đoạn có đáp án. E6.1.json có status partial/complete và missing_systems, chỉ complete khi đủ cả ba hệ thống trên cùng hash nguồn/protocol. Dùng GPU `eval_quyche.py --build-dense` cho index BGE mới của 145 đoạn; script kiểm tra PID/corpus/encoder để không nạp nhầm index ViQuAD.
+
+E6.3: so sánh BM25 cố định theo Điều, theo Khoản và window200 (stride100, gồm tiền tố Điều) trên bộ quy chế 60 câu. Không chọn chunking dựa trên test; chỉ báo cáo so sánh. Gold là Điều, không phải khẳng định mọi window chứa span đáp án. Reranker E2.11 là TC, chưa chạy trong đợt này.
+
+Kết quả E6.1 cuối đã nhập/kiểm chứng: BM25/BGE-M3/hybrid R@1=82,35/92,16/94,12%, MRR@10=89,62/94,61/96,41%; R@10 đều 100% trên 51 HasAns. Xem results/retrieval/week3_import_validation.json. Đầu việc chính tuần 3 TV2 hoàn tất; E2.11 tùy chọn chưa chạy.

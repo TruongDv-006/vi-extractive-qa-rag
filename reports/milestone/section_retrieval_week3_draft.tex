@@ -1,0 +1,46 @@
+% TV2 cung cấp: số thực 27/11/2026; TV1 chọn phần phù hợp giới hạn trang.
+\subsection{Truy hồi: ablation và phân tích lỗi}
+Chúng tôi thử 24 cấu hình BM25 trên 3.522 câu validation: bật/tắt 20 từ chức năng cố định,
+$k_1\in\{0.9,1.2,1.5,2.0\}$ và $b\in\{0.5,0.75,0.9\}$.
+Bản tính grid dùng NumPy được đối chiếu điểm và thứ hạng với BM25 tham chiếu;
+cấu hình gốc tái lập đúng kết quả E2.2. Cấu hình có stopword, $k_1=0.9$, $b=0.75$
+đạt Recall@10 92,96\% và MRR@10 81,25\% trên validation, so với Recall@10 92,53\% của gốc.
+Các số này là lựa chọn trên validation, chưa phải bằng chứng cải thiện trên test.
+
+Đối với fusion, chúng tôi replay run BM25 và BGE-M3 đã có với 21 cấu hình:
+RRF-$k\in\{10,30,60,100\}$, weighted $\alpha\in\{0.3,0.5,0.7\}$,
+và số ứng viên mỗi retriever $N\in\{20,50,100\}$.
+Theo tiêu chí Recall@10 rồi MRR@10 đã quy định, RRF-$k=10$, $N=100$ được chọn
+với Recall@10 96,37\% và MRR@10 82,07\% trên validation.
+Weighted $\alpha=0.5$, $N=100$ có Recall@10 thấp hơn (96,22\%) nhưng MRR@10 cao hơn (84,89\%).
+Chúng tôi không thay các kết quả test đã đóng băng và không dùng replay để báo độ trễ encoder.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../../results/figures/recall_at_k.pdf}
+\caption{Recall@k trên test 3.814 câu với cấu hình tuần 2 cố định; không chọn tham số từ test.}
+\label{fig:tv2-recall-curve}
+\end{figure}
+
+\paragraph{Lỗi truy hồi.}
+Trong 208 câu mà hybrid tuần 2 trượt gold PID ở top-10, có 101 HasAns và 107 NoAns.
+Mẫu 50 câu lấy reservoir với seed 42 gồm 22 HasAns và 28 NoAns; đối chiếu nguồn bằng AI,
+không khai là người gán độc lập. Nhóm lỗi gồm 23 câu thiếu ngữ cảnh/tiền đề mơ hồ,
+16 lệch thực thể hoặc số liệu, 8 lệch từ vựng/diễn đạt, và 3 có nguồn liên quan ở PID khác.
+Không gán lỗi tách từ khi chưa có bằng chứng tokenizer.
+Một số NoAns đổi chủ thể khỏi đoạn gốc, nên miss PID không đồng nghĩa sai relevance.
+Ngoài ra, khớp chuỗi đáp án có thể dương tính giả, chẳng hạn chuỗi ``Nga'' nằm trong ``Singapore''.
+Tỷ lệ nhóm lỗi trong mẫu 50 không được ngoại suy thành tỷ lệ toàn bộ test.
+
+\paragraph{Quy chế.}
+Bộ quy chế có 60 câu, gồm 51 HasAns và 9 NoAns. Đánh giá theo Điều duy nhất
+sau khi gộp các Khoản, mẫu số retrieval chỉ gồm 51 HasAns.
+BM25 cấu hình cố định đạt Recall@1 82,35\%, Recall@10 100\%, MRR@10 89,62\%.
+BGE-M3 đạt Recall@1 92,16\%, MRR@10 94,61\%; hybrid weighted $\alpha=0.5$
+(cố định từ validation ViQuAD) đạt Recall@1 94,12\%, MRR@10 96,41\%.
+Recall@10 cả ba hệ thống đều 100\%. Kết quả GPU được tính lại từ run và đối chiếu hash nguồn/code;
+không chọn lại tham số từ test quy chế. Tập nhỏ, chưa suy ra ý nghĩa thống kê từ chênh lệch này.
+E6.3 trên BM25 so sánh theo Điều (51 chunk), Khoản (183), window 200 từ (186);
+Recall@1 lần lượt 82,35/82,35/84,31\% và Recall@10 đều 100\%.
+Đây là so sánh cố định trên test quy chế, không chọn chunking từ test;
+chưa suy ra hiệu quả dense hay ý nghĩa thống kê từ chênh lệch một câu.

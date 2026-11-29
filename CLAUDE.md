@@ -124,3 +124,15 @@ python app/app.py --config configs/demo/demo.yaml
 | [docs/07-on-tap-van-dap.md](docs/07-on-tap-van-dap.md) | Ngân hàng câu hỏi vấn đáp |
 | [docs/08-tai-lieu-tham-khao.md](docs/08-tai-lieu-tham-khao.md) | Bài báo cần đọc, BibTeX |
 | [docs/modules/](docs/modules/README.md) | Đặc tả chi tiết từng module và file |
+
+### TV2 tuần 2 — hoàn tất code và ma trận retrieval, 26/11/2026
+
+Đã pull main e5bf331, hoàn thiện dense/hybrid/factory/quy chế/Makefile/CI và sửa Kaggle OOM bằng batch nhỏ, fp16 từ đầu, checkpoint, metric streaming, notebook gọn + ZIP riêng. Đã kiểm thử CPU và nhận đủ kết quả Kaggle E2.4–E2.8 val/test, 3 alpha trial và 2 smoke quy chế. Tất cả 15 JSON khớp metric tái tính; 4 dense index hợp lệ.
+
+Chọn BGE-M3 và hybrid weighted alpha=0,5 chỉ trên val. Test hybrid R@10=94,55%, MRR@10=81,61%. Dùng configs/retrieval/dense_best.yaml và hybrid_best.yaml cho tích hợp tiếp; các config gốc vẫn giữ để tái lập kết quả cũ. Kho quy chế 51 Điều/145 chunk, có BM25/dense index và bộ 60 qrels đã đối chiếu nguồn ngày 27/11/2026 (51 HasAns/9 NoAns). T2-TV2-01–07 hoàn tất về code, dữ liệu và thí nghiệm; CI/PR của cả nhóm là bước tích hợp tiếp theo, không phải phần dữ liệu TV2 còn thiếu. Chi tiết ở docs/tv2-week2-status.md.
+
+### TV2 tuần 3 — hoàn tất đầu việc chính 27/11/2026
+
+Theo yêu cầu mới của người dùng, chỉ sửa working tree và hướng dẫn tự commit; không git add/commit/push. Giữ notebook Lab08_Dot_Product.ipynb ngoài phạm vi.
+
+Đã có E2.9 (24 BM25 grid) và E2.10 (21 fusion replay), val only; curve test cố định tuần 2, mẫu 50/208 miss đã đối chiếu nguồn bằng AI, E6.3 ba cách chia chunk BM25. Stopwords=True nay lọc 20 từ chức năng thật, không còn no-op. E6.1 đủ BM25/BGE-M3/hybrid, đã kiểm chứng lại metric và hash từ ZIP GPU. Theo Điều trên 51 HasAns: R@1=82,35/92,16/94,12%, R@10 đều 100%, MRR@10=89,62/94,61/96,41%. Reranker E2.11 tùy chọn chưa chạy. Xem docs/tv2-week3-status.md.

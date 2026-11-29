@@ -1,0 +1,147 @@
+{
+  "archive_sha256": "3d467e891227baa5845bbc1ef250d809d0eaaa358ab85f5ce689b9da0ee66b65",
+  "status": "retrieval_matrix_complete",
+  "results": {
+    "E2.4.json": {
+      "all_recomputed_metrics_match": true,
+      "n_examples": 3522,
+      "n_answerable": 2363,
+      "recall@10": 89.38,
+      "mrr@10": 73.05
+    },
+    "E2.4_test.json": {
+      "all_recomputed_metrics_match": true,
+      "n_examples": 3814,
+      "n_answerable": 2653,
+      "recall@10": 89.7,
+      "mrr@10": 71.92
+    },
+    "E2.5.json": {
+      "all_recomputed_metrics_match": true,
+      "n_examples": 3522,
+      "n_answerable": 2363,
+      "recall@10": 89.44,
+      "mrr@10": 72.64
+    },
+    "E2.5_test.json": {
+      "all_recomputed_metrics_match": true,
+      "n_examples": 3814,
+      "n_answerable": 2653,
+      "recall@10": 89.01,
+      "mrr@10": 71.41
+    },
+    "E2.6.json": {
+      "all_recomputed_metrics_match": true,
+      "n_examples": 3522,
+      "n_answerable": 2363,
+      "recall@10": 77.34,
+      "mrr@10": 59.57
+    },
+    "E2.6_test.json": {
+      "all_recomputed_metrics_match": true,
+      "n_examples": 3814,
+      "n_answerable": 2653,
+      "recall@10": 75.49,
+      "mrr@10": 56.89
+    },
+    "E2.7.json": {
+      "all_recomputed_metrics_match": true,
+      "n_examples": 3522,
+      "n_answerable": 2363,
+      "recall@10": 94.63,
+      "mrr@10": 80.84
+    },
+    "E2.7_test.json": {
+      "all_recomputed_metrics_match": true,
+      "n_examples": 3814,
+      "n_answerable": 2653,
+      "recall@10": 93.21,
+      "mrr@10": 78.08
+    },
+    "E2.8.json": {
+      "all_recomputed_metrics_match": true,
+      "n_examples": 3522,
+      "n_answerable": 2363,
+      "recall@10": 96.22,
+      "mrr@10": 84.89
+    },
+    "E2.8_alpha0.3.json": {
+      "all_recomputed_metrics_match": true,
+      "n_examples": 3522,
+      "n_answerable": 2363,
+      "recall@10": 95.77,
+      "mrr@10": 84.27
+    },
+    "E2.8_alpha0.5.json": {
+      "all_recomputed_metrics_match": true,
+      "n_examples": 3522,
+      "n_answerable": 2363,
+      "recall@10": 96.22,
+      "mrr@10": 84.89
+    },
+    "E2.8_alpha0.7.json": {
+      "all_recomputed_metrics_match": true,
+      "n_examples": 3522,
+      "n_answerable": 2363,
+      "recall@10": 94.24,
+      "mrr@10": 81.16
+    },
+    "E2.8_test.json": {
+      "all_recomputed_metrics_match": true,
+      "n_examples": 3814,
+      "n_answerable": 2653,
+      "recall@10": 94.55,
+      "mrr@10": 81.61
+    },
+    "QC-BM25-smoke_test.json": {
+      "all_recomputed_metrics_match": true,
+      "n_examples": 25,
+      "n_answerable": 18,
+      "recall@10": 72.0,
+      "mrr@10": 59.9
+    },
+    "QC-DENSE-smoke_test.json": {
+      "all_recomputed_metrics_match": true,
+      "n_examples": 25,
+      "n_answerable": 18,
+      "recall@10": 72.0,
+      "mrr@10": 68.0
+    }
+  },
+  "indexes": {
+    "dense_bge_m3": {
+      "n_vectors": 4658,
+      "dimension": 1024,
+      "finite_unit_vectors": true
+    },
+    "dense_me5_base": {
+      "n_vectors": 4658,
+      "dimension": 768,
+      "finite_unit_vectors": true
+    },
+    "dense_vi_biencoder": {
+      "n_vectors": 4658,
+      "dimension": 768,
+      "finite_unit_vectors": true
+    },
+    "quyche_dense": {
+      "n_vectors": 145,
+      "dimension": 768,
+      "finite_unit_vectors": true
+    }
+  },
+  "selection_validated": true,
+  "remaining": [
+    "CI/pull-request integration follows the team workflow"
+  ],
+  "selected_dense": "configs/retrieval/dense_bge_m3.yaml",
+  "selected_alpha": 0.5,
+  "selected_hybrid": "E2.8",
+  "dataset_completion": {
+    "date": "2026-11-27",
+    "version": "quyche60-v2",
+    "n_questions": 60,
+    "source_checked": true,
+    "historical_qc_results_snapshot": "data/manual/quyche_qa_smoke25_v1.jsonl"
+  }
+}

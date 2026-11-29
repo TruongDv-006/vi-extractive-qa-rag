@@ -6,6 +6,7 @@ from collections.abc import Iterable
 
 from .normalize import normalize_for_match
 from .segment import segment
+from .stopwords import DEFAULT_STOPWORDS
 
 
 def tokenize_for_bm25(
@@ -22,9 +23,7 @@ def tokenize_for_bm25(
         tokens = segment(normalized, backend=backend).split()
     else:
         raise ValueError("mode phải là 'syllable' hoặc 'word'")
-    if stopwords is True:
-        return tokens  # Danh sách stopword dự án sẽ bổ sung khi có nguồn đã duyệt.
     if stopwords:
-        blocked = set(stopwords)
+        blocked = DEFAULT_STOPWORDS if stopwords is True else set(stopwords)
         return [token for token in tokens if token not in blocked]
     return tokens

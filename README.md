@@ -76,3 +76,13 @@ Bắt đầu từ [docs/README.md](docs/README.md). Một số file quan trọng
 ## Khai báo sử dụng AI
 
 Việc sử dụng công cụ AI được khai báo trong báo cáo cuối (mục "Khai báo sử dụng công cụ AI"), theo quy định của môn học.
+
+## TV2 — kết quả tuần 2
+
+Đã có kết quả E2.4–E2.8 val/test, toàn bộ index và smoke BM25/dense quy chế. Dense chọn theo val: BGE-M3; hybrid tốt nhất theo val: weighted alpha=0,5. Config tích hợp: `configs/retrieval/dense_best.yaml`, `configs/retrieval/hybrid_best.yaml`. Test hybrid R@10=94,55%, MRR@10=81,61%.
+
+Xem `docs/tv2-week2-status.md` và `results/README.md` để lấy số liệu, lệnh tái lập và hướng dẫn tái lập. Ngày 27/11/2026 đã hoàn tất bộ quy chế 60 câu (51 HasAns/9 NoAns), có audit nguồn và snapshot bộ smoke 25 câu cũ.
+
+## TV2 — tuần 3
+
+Chạy phần CPU: `python scripts/retrieval/run_week3.py` (E2.9/E2.10 chỉ val, curve/error từ test đã chốt). `python scripts/retrieval/eval_quyche.py --chunking` chạy E6.3; `--systems bm25` chạy phần BM25 của E6.1. Đã nhập và kiểm chứng kết quả GPU E6.1 đủ ba hệ thống trên 145 đoạn/60 câu; hybrid đạt R@1=94,12%, R@10=100%, MRR@10=96,41% theo Điều trên 51 HasAns. Các đầu việc chính tuần 3 TV2 đã hoàn tất; E2.11 là tùy chọn chưa chạy. Trạng thái chi tiết và hướng dẫn tự commit: docs/tv2-week3-status.md. Không có commit tự động trong các CLI.

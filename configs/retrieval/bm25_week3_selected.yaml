@@ -1,0 +1,8 @@
+# E2.9: selected only on val; frozen week-2 configs are unchanged.
+base: bm25_word.yaml
+exp_id: E2.9-selected
+index_dir: outputs/retrieval/bm25_week3_selected
+bm25:
+  k1: 0.9
+  b: 0.75
+  stopwords: true
