@@ -1,23 +1,24 @@
 {
-  "dataset_version": "quyche60-v2",
-  "date": "2026-11-27",
+  "dataset_version": "quyche85-v3",
+  "date": "2026-11-29",
   "source_sha256": "244addf2f614dec7a8804264a5ac966c3785bc7a49d8f23daf1069df05298f93",
   "annotation_method": "AI-assisted source checking; author denotes responsible project member",
   "human_review_claimed": false,
   "status": "source_checked",
   "summary": {
-    "n_questions": 60,
-    "n_answerable": 51,
-    "n_unanswerable": 9,
+    "n_questions": 85,
+    "n_answerable": 72,
+    "n_unanswerable": 13,
     "authors": {
       "tv3": 25,
-      "tv2": 35
+      "tv2": 35,
+      "tv1": 25
     },
     "ready_for_benchmark": true,
     "warnings": []
   },
   "n_new_answer_spans_verified": 33,
-  "n_unanswerable": 9,
+  "n_unanswerable": 13,
   "records": [
     {
       "qid": "qc_q001",
@@ -958,13 +959,404 @@
       "article_refs": [],
       "answer_check": "not_specified_in_fixed_source",
       "reason": "Câu hỏi yêu cầu thông tin/thông báo cụ thể ngoài văn bản 3626: mức tiền, lịch riêng, điều kiện ký túc xá, thủ tục tiến sĩ hoặc hạn phúc khảo không được nêu."
+    },
+    {
+      "qid": "qc_q061",
+      "gold_pids": [
+        "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-18:khoan-1"
+      ],
+      "article_refs": [
+        "Điều 18, Khoản 1"
+      ],
+      "answer_check": "literal_in_gold",
+      "evidence": [
+        {
+          "pid": "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-18:khoan-1",
+          "page_start": 15,
+          "quote": "Điều 18. Kế hoạch đào tạo 1. Đại học Quốc gia Hà Nội ban hành kế hoạch năm học trước ngày 30 tháng 6 hàng năm."
+        }
+      ]
+    },
+    {
+      "qid": "qc_q062",
+      "gold_pids": [
+        "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-18:khoan-5"
+      ],
+      "article_refs": [
+        "Điều 18, Khoản 5"
+      ],
+      "answer_check": "literal_in_gold",
+      "evidence": [
+        {
+          "pid": "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-18:khoan-5",
+          "page_start": 15,
+          "quote": "Điều 18. Kế hoạch đào tạo 5. Chậm nhất 01 tháng trước khi học kỳ mới bắt đầu, đơn vị đào tạo thông báo: a) Thời khóa biểu của lớp học phần dự kiến giảng dạy trong học kỳ, gồm các thông tin: tên học phần, số"
+        }
+      ]
+    },
+    {
+      "qid": "qc_q063",
+      "gold_pids": [
+        "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-20:khoan-2"
+      ],
+      "article_refs": [
+        "Điều 20, Khoản 2"
+      ],
+      "answer_check": "literal_in_gold",
+      "evidence": [
+        {
+          "pid": "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-20:khoan-2",
+          "page_start": 16,
+          "quote": "thường được bố trí đều trong các tuần của học kỳ. Trong trường hợp cần thiết phải xếp lịch học tập trung thời gian, số giờ giảng đối với một học phần bất kỳ không vượt quá 15 giờ/tuần và 4 giờ/ngày."
+        }
+      ]
+    },
+    {
+      "qid": "qc_q064",
+      "gold_pids": [
+        "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-20:khoan-3"
+      ],
+      "article_refs": [
+        "Điều 20, Khoản 3"
+      ],
+      "answer_check": "literal_in_gold",
+      "evidence": [
+        {
+          "pid": "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-20:khoan-3",
+          "page_start": 16,
+          "quote": "theo phương thức trực tuyến và không thấp hơn chất lượng lớp học theo phương thức trực tiếp; b) Đối với đào tạo theo hình thức chính quy và vừa làm vừa học, tối đa 30% tổng khối lượng của chương trình đào tạo được thực hiện bằng lớp học trực tuyến. Trong trường hợp thiên tai, dịch bệnh phức tạp và các trường hợp bất khả"
+        }
+      ]
+    },
+    {
+      "qid": "qc_q065",
+      "gold_pids": [
+        "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-20:khoan-2"
+      ],
+      "article_refs": [
+        "Điều 20, Khoản 2"
+      ],
+      "answer_check": "literal_in_gold",
+      "evidence": [
+        {
+          "pid": "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-20:khoan-2",
+          "page_start": 16,
+          "quote": "số thứ tự lớp học phần; c) Thủ trưởng đơn vị đào tạo quy định số lượng sinh viên tối thiểu và tối đa cho mỗi lớp học phần. Lớp học phần sẽ không được tổ chức nếu số sinh viên đăng ký ít hơn số lượng sinh viên tối thiểu đã quy định, khi đó sinh viên phải đăng ký học phần khác nếu chưa đủ khối lượng học tập tối thiểu cho mỗi học kỳ; d) Thời khóa biểu của các lớp học phần bình thường được"
+        }
+      ]
+    },
+    {
+      "qid": "qc_q066",
+      "gold_pids": [
+        "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-22:khoan-3"
+      ],
+      "article_refs": [
+        "Điều 22, Khoản 3"
+      ],
+      "answer_check": "literal_in_gold",
+      "evidence": [
+        {
+          "pid": "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-22:khoan-3",
+          "page_start": 20,
+          "quote": "trình đào tạo mới. 3. Đơn vị đào tạo công khai quy định việc công nhận kết quả học tập và chuyển đổi tín chỉ. Khối lượng tối đa được công nhận, chuyển đổi không vượt quá 50% khối lượng học tập tối thiểu của chương trình đào tạo; riêng đối với ngành đào tạo giáo viên thực hiện theo hướng dẫn của Bộ Giáo dục và Đào tạo."
+        }
+      ]
+    },
+    {
+      "qid": "qc_q067",
+      "gold_pids": [
+        "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-22:khoan-4"
+      ],
+      "article_refs": [
+        "Điều 22, Khoản 4"
+      ],
+      "answer_check": "literal_in_gold",
+      "evidence": [
+        {
+          "pid": "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-22:khoan-4",
+          "page_start": 20,
+          "quote": "tín chỉ trong trao đổi sinh viên: Việc đánh giá và công nhận lẫn nhau số lượng tín chỉ mà sinh viên tích lũy tại cơ sở đào tạo ngoài Đại học Quốc gia Hà Nội không vượt quá 25% tổng khối lượng của chương trình đào tạo."
+        }
+      ]
+    },
+    {
+      "qid": "qc_q068",
+      "gold_pids": [
+        "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-24:khoan-1"
+      ],
+      "article_refs": [
+        "Điều 24, Khoản 1"
+      ],
+      "answer_check": "literal_in_gold",
+      "evidence": [
+        {
+          "pid": "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-24:khoan-1",
+          "page_start": 21,
+          "quote": "học các học phần giáo dục quốc phòng - an ninh, giáo dục thể chất 1. Đối tượng được miễn, tạm hoãn học học phần giáo dục quốc phòng - an ninh a) Đối tượng được miễn học toàn bộ học phần - Sinh viên có bằng tốt nghiệp học viện, trường sĩ quan quân đội, công an; - Sinh viên đã có chứng chỉ giáo dục quốc phòng - an ninh; - Sinh viên là người"
+        }
+      ]
+    },
+    {
+      "qid": "qc_q069",
+      "gold_pids": [
+        "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-24:khoan-1"
+      ],
+      "article_refs": [
+        "Điều 24, Khoản 1"
+      ],
+      "answer_check": "literal_in_gold",
+      "evidence": [
+        {
+          "pid": "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-24:khoan-1",
+          "page_start": 21,
+          "quote": "học, miễn thi học phần, nội dung trong chương trình giáo dục quốc phòng - an ninh: Sinh viên có giấy xác nhận kết quả học tập các học phần, nội dung đó đạt từ 5,0 điểm trở lên theo thang điểm 10. c) Đối tượng được miễn học các nội dung thực hành kỹ năng quân sự - Sinh viên là tu sỹ thuộc các tôn giáo; - Sinh viên là người khuyết tật, có giấy xác nhận"
+        }
+      ]
+    },
+    {
+      "qid": "qc_q070",
+      "gold_pids": [
+        "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-25"
+      ],
+      "article_refs": [
+        "Điều 25, Khoản 2"
+      ],
+      "answer_check": "literal_in_gold",
+      "evidence": [
+        {
+          "pid": "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-25",
+          "page_start": 23,
+          "quote": "hai được xác định cho người học theo nguyên tắc: người học được bảo lưu kết quả học tập đối với những học phần trong chương trình đào tạo ngành học thứ nhất có từ 80% trở lên nội dung tương đương với nội dung học phần trong chương trình đào tạo của ngành học mới và điểm học phần đạt từ điểm D trở lên; những học phần có nội dung tương đương từ 50% đến dưới 80% thì người học không được bảo lưu kết quả học tập nhưng có thể tự học và dự thi để lấy điểm; những"
+        }
+      ]
+    },
+    {
+      "qid": "qc_q071",
+      "gold_pids": [
+        "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-27:khoan-3"
+      ],
+      "article_refs": [
+        "Điều 27, Khoản 3"
+      ],
+      "answer_check": "literal_in_gold",
+      "evidence": [
+        {
+          "pid": "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-27:khoan-3",
+          "page_start": 25,
+          "quote": "nếu vi phạm một trong các trường hợp sau: - Có một học phần nâng cao, bổ sung đạt điểm F; - Có điểm trung bình chung các học phần tính đến thời điểm xét, đạt dưới 2,5; - Bị kỷ luật trong thời gian học từ mức khiển trách trở lên. b) Khi chuyển sang học chương trình đào tạo chuẩn chính quy, các học phần nâng cao, bổ sung được"
+        }
+      ]
+    },
+    {
+      "qid": "qc_q072",
+      "gold_pids": [
+        "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-27:khoan-2"
+      ],
+      "article_refs": [
+        "Điều 27, Khoản 2"
+      ],
+      "answer_check": "literal_in_gold",
+      "evidence": [
+        {
+          "pid": "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-27:khoan-2",
+          "page_start": 25,
+          "quote": "giải đáp, phân tích, tổng kết; d) Hướng dẫn sinh viên phương pháp học, phương pháp trình bày, tham gia nghiên cứu khoa học; đ) Bố trí thời gian học trên lớp tối đa 70% tổng thời lượng học phần, dành thời gian còn lại cho sinh viên tự học, nhưng giảng viên phải có nội dung, chương trình, tài liệu cho phần tự học, tự nghiên cứu và phải có kế hoạch,"
+        }
+      ]
+    },
+    {
+      "qid": "qc_q073",
+      "gold_pids": [
+        "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-28"
+      ],
+      "article_refs": [
+        "Điều 28, Khoản 1"
+      ],
+      "answer_check": "literal_in_gold",
+      "evidence": [
+        {
+          "pid": "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-28",
+          "page_start": 28,
+          "quote": "lũy tối thiểu bằng khối lượng thiết kế theo kế hoạch học tập chuẩn của chương trình đào tạo; c) Điểm trung bình chung các học phần tính đến thời điểm xét đạt từ 2,50 trở lên; d) Không bị cảnh báo học tập hoặc bị xét thi hành kỷ luật; đ) Đơn vị đào tạo còn chỉ tiêu đối với ngành đào tạo sinh viên muốn chuyển đến; e) Được sự đồng ý"
+        }
+      ]
+    },
+    {
+      "qid": "qc_q074",
+      "gold_pids": [
+        "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-28"
+      ],
+      "article_refs": [
+        "Điều 28, Khoản 2"
+      ],
+      "answer_check": "literal_in_gold",
+      "evidence": [
+        {
+          "pid": "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-28",
+          "page_start": 28,
+          "quote": "ngành đào tạo) và thủ trưởng đơn vị đào tạo (đối với các trường thành viên), Giám đốc Đại học Quốc gia Hà Nội (đối với các đơn vị đào tạo trực thuộc). 2. Không xem xét chuyển ngành học đối với sinh viên đã học từ năm thứ hai. 3. Kết quả học tập của các học phần đã tích lũy của sinh viên chuyển ngành hoặc chuyển hình thức đào tạo sẽ được xem xét để bảo lưu và công nhận tương đương"
+        }
+      ]
+    },
+    {
+      "qid": "qc_q075",
+      "gold_pids": [
+        "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-29:khoan-3"
+      ],
+      "article_refs": [
+        "Điều 29, Khoản 3"
+      ],
+      "answer_check": "literal_in_gold",
+      "evidence": [
+        {
+          "pid": "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-29:khoan-3",
+          "page_start": 28,
+          "quote": "Các điều kiện về trình độ tiếng Việt hoặc ngoại ngữ (là ngôn ngữ học tập trong chương trình đào tạo): a) Có trình độ tiếng Việt hoặc ngoại ngữ cần dùng đạt chuẩn bậc 4 trở lên trước khi được tiếp nhận vào học. Việc kiểm tra do Trường Đại học Khoa học Xã hội và Nhân văn (đối với tiếng Việt) và Trường Đại học Ngoại ngữ (đối với ngoại"
+        }
+      ]
+    },
+    {
+      "qid": "qc_q076",
+      "gold_pids": [
+        "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-32:khoan-2"
+      ],
+      "article_refs": [
+        "Điều 32, Khoản 2"
+      ],
+      "answer_check": "literal_in_gold",
+      "evidence": [
+        {
+          "pid": "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-32:khoan-2",
+          "page_start": 31,
+          "quote": "cứu khoa học của sinh viên 2. Mức điểm thưởng được quy định như sau: a) Đạt giải thưởng cấp Đại học Quốc gia Hà Nội, cấp Bộ Giáo dục và Đào tạo: Giải nhất: 0,20 điểm Giải nhì: 0,15 điểm Giải ba: 0,10 điểm Giải khuyến khích: 0,07 điểm b) Đạt giải thưởng cấp đơn vị đào tạo: Giải nhất: 0,10 điểm Giải nhì: 0,07 điểm Giải ba:"
+        }
+      ]
+    },
+    {
+      "qid": "qc_q077",
+      "gold_pids": [
+        "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-32:khoan-3"
+      ],
+      "article_refs": [
+        "Điều 32, Khoản 3"
+      ],
+      "answer_check": "literal_in_gold",
+      "evidence": [
+        {
+          "pid": "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-32:khoan-3",
+          "page_start": 31,
+          "quote": "Điều 32. Điểm thưởng thành tích nghiên cứu khoa học của sinh viên 3. Nếu sinh viên đạt nhiều giải thưởng nghiên cứu khoa học ở các cấp thì chỉ cộng điểm thưởng một lần ở mức giải cao nhất."
+        }
+      ]
+    },
+    {
+      "qid": "qc_q078",
+      "gold_pids": [
+        "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-32:khoan-1"
+      ],
+      "article_refs": [
+        "Điều 32, Khoản 1"
+      ],
+      "answer_check": "literal_in_gold",
+      "evidence": [
+        {
+          "pid": "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-32:khoan-1",
+          "page_start": 31,
+          "quote": "vào điểm trung bình chung học kỳ, điểm trung bình chung tích lũy để làm căn cứ xét học bổng, xét chuyển tiếp vào học ở bậc sau đại học và các quyền lợi khác, không dùng để xếp loại học lực hoặc xác định hạng tốt nghiệp."
+        }
+      ]
+    },
+    {
+      "qid": "qc_q079",
+      "gold_pids": [
+        "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-34:khoan-1"
+      ],
+      "article_refs": [
+        "Điều 34, Khoản 1"
+      ],
+      "answer_check": "literal_in_gold",
+      "evidence": [
+        {
+          "pid": "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-34:khoan-1",
+          "page_start": 34,
+          "quote": "nhiệm là giảng viên đã hết thời gian tập sự theo quy định, sẵn sàng nhận nhiệm vụ, có trách nhiệm, tận tâm với công việc được giao; Cố vấn học tập là cán bộ có trình độ thạc sĩ trở lên, có ít nhất 2 năm trực tiếp giảng dạy, am hiểu chương trình đào tạo. Các trường hợp đặc biệt do thủ trưởng đơn vị đào tạo quy định."
+        }
+      ]
+    },
+    {
+      "qid": "qc_q080",
+      "gold_pids": [
+        "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-45"
+      ],
+      "article_refs": [
+        "Điều 45, Khoản 2"
+      ],
+      "answer_check": "literal_in_gold",
+      "evidence": [
+        {
+          "pid": "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-45",
+          "page_start": 47,
+          "quote": "sau: a) Xuất sắc: Điểm trung bình chung học kỳ từ 3,60 đến 4,00 b) Giỏi: Điểm trung bình chung học kỳ từ 3,20 đến 3,59 c) Khá: Điểm trung bình chung học kỳ từ 2,50 đến 3,19 d) Trung bình: Điểm trung bình chung học kỳ từ 2,00 đến 2,49 đ) Yếu: Điểm trung bình chung học kỳ đạt dưới 2,0 nhưng chưa thuộc trường hợp bị buộc thôi học."
+        }
+      ]
+    },
+    {
+      "qid": "qc_q081",
+      "gold_pids": [
+        "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-51"
+      ],
+      "article_refs": [
+        "Điều 51"
+      ],
+      "answer_check": "literal_in_gold",
+      "evidence": [
+        {
+          "pid": "quyche:3626-21-10-2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022:dieu-51",
+          "page_start": 52,
+          "quote": "Điều 51. Hiệu lực thi hành Quy chế này có hiệu lực thi hành kể từ ngày ký và áp dụng cho các khóa tuyển sinh từ năm 2022 trở đi. Những quy định trước đây trái với Quy chế này đều bãi bỏ. Trường hợp đặc biệt, đơn vị báo cáo Giám đốc Đại học Quốc gia Hà Nội xem xét quyết định./."
+        }
+      ]
+    },
+    {
+      "qid": "qc_q082",
+      "gold_pids": [],
+      "article_refs": [],
+      "answer_check": "not_specified_in_fixed_source",
+      "reason": "Văn bản 3626 chỉ quy định chuẩn đầu ra ngoại ngữ theo Khung 6 bậc (Điều 13); không nêu chứng chỉ IELTS hay mức điểm miễn học tiếng Anh."
+    },
+    {
+      "qid": "qc_q083",
+      "gold_pids": [],
+      "article_refs": [],
+      "answer_check": "not_specified_in_fixed_source",
+      "reason": "Điều 8 chỉ định nghĩa ký hiệu hệ số học phí học lại (h2) trong công thức; giá trị cụ thể do thủ trưởng đơn vị đào tạo xây dựng, không nêu trong văn bản 3626."
+    },
+    {
+      "qid": "qc_q084",
+      "gold_pids": [],
+      "article_refs": [],
+      "answer_check": "not_specified_in_fixed_source",
+      "reason": "Điều 31 giao thủ trưởng đơn vị đào tạo quy định cụ thể số giờ chuẩn hướng dẫn NCKH; văn bản 3626 không nêu con số."
+    },
+    {
+      "qid": "qc_q085",
+      "gold_pids": [],
+      "article_refs": [],
+      "answer_check": "not_specified_in_fixed_source",
+      "reason": "Văn bản 3626 không quy định ngưỡng điểm rèn luyện hay học bổng khuyến khích học tập."
     }
   ],
-  "dataset_sha256": "0c678d6ee01820f84ef28c2d71b9185cfff9359f85de20729323c9dc62f0256d",
+  "dataset_sha256": "87dc551c9c97ef51c7e59b8233599f2d684c3377226da348df0c80521d4ba360",
   "historical_smoke": {
     "n_questions": 25,
     "manual_snapshot": "data/manual/quyche_qa_smoke25_v1.jsonl",
     "qrels_snapshot": "data/processed/qrels/quyche_smoke25_v1.jsonl"
   },
-  "fingerprint_encoding": "canonical JSON, UTF-8, sorted keys, separators comma/colon"
+  "fingerprint_encoding": "canonical JSON, UTF-8, sorted keys, separators comma/colon",
+  "tv1_additions": {
+    "qids": "qc_q061–qc_q085",
+    "n_answerable": 21,
+    "n_unanswerable": 4,
+    "note": "Câu TV1 soạn có hỗ trợ AI từ các Điều chưa được hỏi; đáp án trích nguyên văn gold chunk, kiểm tra bằng audit_questions."
+  }
 }

@@ -109,7 +109,7 @@ def test_source_audit_is_bound_to_data_source_and_evidence():
         audit_questions(rows, corpus, audit, fingerprint, "pdf")
 
 
-def test_full_dataset_has_sixty_unique_questions_and_fifteen_percent_noans():
+def test_full_dataset_has_85_unique_questions_and_fifteen_percent_noans():
     from pathlib import Path
 
     from viqa.common.io import read_json, read_jsonl
@@ -118,9 +118,11 @@ def test_full_dataset_has_sixty_unique_questions_and_fifteen_percent_noans():
     root = Path(__file__).resolve().parents[1]
     rows = read_jsonl(root / "data/manual/quyche_qa_test.jsonl")
     summary = validate_questions(rows)
-    assert summary["n_questions"] == 60
-    assert summary["n_answerable"] == 51
-    assert summary["n_unanswerable"] == 9
+    # v3 (29/11): 60 câu TV2/TV3 + 25 câu TV1 (qc_q061–085); NoAns 13/85 ≈ 15%.
+    assert summary["n_questions"] == 85
+    assert summary["n_answerable"] == 72
+    assert summary["n_unanswerable"] == 13
+    assert summary["authors"] == {"tv1": 25, "tv2": 35, "tv3": 25}
     assert summary["ready_for_benchmark"]
     audit = read_json(root / "results/data/quyche_qa_source_audit.json")
     assert audit["dataset_sha256"] == questions_fingerprint(rows)

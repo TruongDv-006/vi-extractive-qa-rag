@@ -10,12 +10,13 @@
   "n_articles": 51,
   "n_chunks": 145,
   "qa": {
-    "n_questions": 60,
-    "n_answerable": 51,
-    "n_unanswerable": 9,
+    "n_questions": 85,
+    "n_answerable": 72,
+    "n_unanswerable": 13,
     "authors": {
       "tv3": 25,
-      "tv2": 35
+      "tv2": 35,
+      "tv1": 25
     },
     "ready_for_benchmark": true,
     "warnings": []
@@ -23,8 +24,8 @@
   "label_review": "source_checked",
   "source_audit": {
     "status": "source_checked",
-    "n_questions": 60,
-    "n_literal_answers": 39,
+    "n_questions": 85,
+    "n_literal_answers": 60,
     "human_review_claimed": false
   }
 }
