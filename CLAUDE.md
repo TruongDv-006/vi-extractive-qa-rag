@@ -28,7 +28,10 @@ File này là hướng dẫn chung cho **Claude Code và cả nhóm** khi làm v
   - Đã chạy `prepare_quyche.py` trên file quy chế thật (`data/raw/quyche/`, sha256 khớp bản TV2): 145 chunk, 60 qrels; mọi câu có đáp án đều ánh xạ được chunk, kết quả trùng bản TV2 đã commit.
 - **29/11/2026, E5.1 QLoRA (T3-TV1-01/02), code xong, chưa chạy GPU:** `lora/train.py` (mask loss chỉ trên câu trả lời, bỏ mẫu quá dài, `transformers.Trainer` thay `trl`), `scripts/lora/train_lora.py`, `configs/lora/qwen2.5-1.5b_qlora.yaml`, `configs/rag/rag_hybrid_lora.yaml`, `notebooks/colab/run_lora.ipynb`, `tests/test_lora_train.py`.
   - Đã chốt `max_seq_len = 2048` (batch 2 × accum 8) bằng số đo: với 1024 thì 75% mẫu SFT vượt; 2048 bỏ 101/8000 mẫu. `few_shot` giữ `false`. Cần báo TV3.
-  - Còn mở: smoke test rồi chạy đủ trên Kaggle; gộp `results/lora/E5.1.json`; câu hỏi quy chế của TV1 (hiện 60 câu chỉ của TV2, TV3); tag `v0.2-tuan2`; TODO(TV1) trong `section_qa_draft.tex`.
+  - Còn mở: smoke test rồi chạy đủ trên Kaggle; gộp `results/lora/E5.1.json`; TODO(TV1) trong `section_qa_draft.tex`.
+- **29/11/2026, bộ câu hỏi quy chế v3 (85 câu):** thêm 25 câu TV1 (`qc_q061`–`qc_q085`, 21 có đáp án, 4 NoAns, soạn có hỗ trợ AI, cần khai báo trong báo cáo). Audit `quyche85-v3` qua `audit_questions`; `prepare_quyche` ra 85 qrels; `expected_questions: 85` trong `configs/retrieval/week3.yaml`.
+  - E6.1 v3 `partial`: BM25 R@1 87,50% trên 72 HasAns (câu cũ 82,35% như v2, câu TV1 100%, tức câu TV1 quá sát từ ngữ văn bản). Kết quả 60 câu giữ ở `results/retrieval/E6.1_quyche60_v2.json`.
+  - Còn mở: dense/hybrid E6.1 trên GPU (`eval_quyche.py --build-dense`); E6.2 (TV3) chạy lại trên 85 câu bằng GPU và chấm tay 2 người; cân nhắc diễn đạt lại câu TV1 cho khó hơn.
 
 ## 2. Thành viên và phân công
 

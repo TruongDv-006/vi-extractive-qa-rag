@@ -50,7 +50,7 @@ viqa-rag/
 │   │   ├── qrels/                     viquad_val.jsonl, viquad_test.jsonl, quyche_test.jsonl  T1–T2·TV2
 │   │   └── sft/                       train.jsonl, val.jsonl (dữ liệu LoRA)                  T2·TV1
 │   ├── samples/                       [có]   (commit) README.md (nguồn), viquad_sample, corpus_sample, qrels_sample, quyche_sample (.jsonl)  T1·TV1+TV2
-│   └── manual/                        [có]   (commit) quyche_qa_test.jsonl (câu hỏi quy chế tự soạn)                    T2·cả nhóm
+│   └── manual/                        [có]   (commit) quyche_qa_test.jsonl (85 câu hỏi quy chế tự soạn)                 T2·cả nhóm
 │
 ├── src/viqa/                          [có]   package Python chính
 │   ├── README.md                      [có]
@@ -262,7 +262,7 @@ Trước khi commit, chạy `git status` để kiểm tra không có file lớn.
 - `configs/retrieval/dense_best.yaml`, `hybrid_best.yaml`, `hybrid_rrf_selected.yaml`: cấu hình chốt trên val.
 - `docs/tv2-week2-status.md`: trạng thái bàn giao TV2, kết quả và phần review còn lại.
 
-- `data/manual/quyche_qa_smoke25_v1.jsonl`: snapshot tái lập smoke cũ; `quyche_qa_test.jsonl` hiện có 60 câu.
+- `data/manual/quyche_qa_smoke25_v1.jsonl`: snapshot tái lập smoke cũ; `quyche_qa_test.jsonl` hiện có 85 câu (v3: 60 câu TV2/TV3 + 25 câu TV1 `qc_q061`–`qc_q085`).
 - `results/data/quyche_qa_source_audit.json`: fingerprint nguồn/dữ liệu, trích đoạn và PID từng câu.
 - `configs/retrieval/quyche_{bm25,dense}_60.yaml`: dùng bộ 60; config smoke cũ cố định snapshot25.
 
