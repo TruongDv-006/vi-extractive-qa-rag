@@ -16,7 +16,7 @@ import json
 from pathlib import Path
 
 # train_qa.py nằm cùng thư mục (Python tự thêm thư mục của script vào sys.path); import nó cũng
-# thêm src/ vào sys.path. TODO(TV1): đổi sang viqa.common.config khi TV2 merge (T1-TV2-03).
+# thêm src/ vào sys.path. `load_config` ở đó dùng viqa.common.config và thay `${exp_id}`.
 from train_qa import load_config
 
 from viqa.qa.train import run_eval

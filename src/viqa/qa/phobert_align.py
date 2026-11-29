@@ -80,7 +80,8 @@ def _tone_normalized(text: str) -> str:
 
     Chỉ thay một âm tiết khi bản chuẩn hóa có cùng số ký tự, nên vị trí ký tự của văn bản đã
     chuẩn hóa trùng với văn bản gốc.
-    TODO(TV1): dùng `viqa.text.normalize` khi TV2 merge (T1-TV2-04).
+    Không dùng `viqa.text.normalize` (TV2): `normalize_unicode` gộp khoảng trắng (đổi độ dài
+    chuỗi) và `normalize_tone` sửa nhầm âm tiết có phụ âm cuối ("hoàng" → "hòang").
     """
 
     def fix(m: re.Match[str]) -> str:

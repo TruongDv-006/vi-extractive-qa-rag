@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-# TODO(TV1): bỏ dòng này khi đã có pyproject.toml và `pip install -e .` (T1-TV2-01).
+# Giữ để script chạy được trên Kaggle/Colab mà không cần `pip install -e .` (như các script khác).
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from viqa.qa.predictor import QAPredictor, load_null_threshold_from_results  # noqa: E402

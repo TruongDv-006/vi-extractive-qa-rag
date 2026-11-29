@@ -18,7 +18,7 @@ Luồng `run_eval(cfg, split="test")`:
     nạp checkpoint → dự đoán val, tune lại τ → dự đoán test, áp NGUYÊN τ đó → EM/F1 test
     → cập nhật `results/qa/<exp_id>.json`. Không tune gì trên test.
 
-Các helper `_read_jsonl`, `_set_seed` là bản tạm, sẽ đổi sang `viqa.common` (TV2) khi có.
+Đọc JSONL và đặt seed dùng `viqa.common` (TV2).
 """
 
 from __future__ import annotations
@@ -38,6 +38,8 @@ import torch
 from torch.utils.data import DataLoader, TensorDataset
 from transformers import AutoTokenizer, get_linear_schedule_with_warmup
 
+from viqa.common.io import read_jsonl
+from viqa.common.seed import set_seed
 from viqa.evaluation.qa_metrics import evaluate
 from viqa.qa import phobert_align, preprocess
 from viqa.qa.model import SpanQAModel
@@ -52,21 +54,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 THRESHOLD_FILE = "null_threshold.json"  # τ đã tune trên val, lưu cạnh checkpoint
 
 
-# ---------------------------------------------------------------- tiện ích tạm (TODO: common)
-def _read_jsonl(path: str | Path) -> list[dict]:
-    """Đọc JSONL UTF-8. TODO(TV1): đổi sang `viqa.common.io.read_jsonl` khi TV2 merge."""
-    with Path(path).open(encoding="utf-8") as f:
-        return [json.loads(line) for line in f if line.strip()]
-
-
-def _set_seed(seed: int) -> None:
-    """Cố định seed. TODO(TV1): đổi sang `viqa.common.seed.set_seed` khi TV2 merge."""
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
-    torch.cuda.manual_seed_all(seed)
-
-
+# ---------------------------------------------------------------- tiện ích
 def _git_commit() -> str:
     """Hash commit hiện tại (rỗng nếu không lấy được), ghi vào file kết quả."""
     try:
@@ -223,7 +211,7 @@ def run(cfg: dict[str, Any]) -> dict[str, Any]:
     """Huấn luyện + đánh giá trên val theo config; ghi outputs/ và results/. Trả dict kết quả."""
     t0 = time.time()
     seed = int(cfg.get("seed", 42))
-    _set_seed(seed)
+    set_seed(seed)
     dcfg, tcfg = cfg["data"], cfg["train"]
     post = cfg.get("postprocess", {})
     device = _device()
@@ -232,9 +220,9 @@ def run(cfg: dict[str, Any]) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # 1) Dữ liệu
-    train_recs = subsample(_read_jsonl(_resolve(dcfg["train"])), dcfg.get("train_fraction", 1.0),
+    train_recs = subsample(read_jsonl(_resolve(dcfg["train"])), dcfg.get("train_fraction", 1.0),
                            seed)
-    val_recs = _read_jsonl(_resolve(dcfg["val"]))
+    val_recs = read_jsonl(_resolve(dcfg["val"]))
     if dcfg.get("val_limit"):  # chỉ dùng khi chạy thử nhanh / test
         val_recs = val_recs[: int(dcfg["val_limit"])]
     tokenizer = AutoTokenizer.from_pretrained(cfg["model"].get("tokenizer", cfg["model"]["name"]))
@@ -338,7 +326,7 @@ def run_eval(cfg: dict[str, Any], split: str = "test",
        `results/qa/<exp_id>.json` (giữ thông tin huấn luyện nếu file đã có).
     """
     t0 = time.time()
-    _set_seed(int(cfg.get("seed", 42)))
+    set_seed(int(cfg.get("seed", 42)))
     if split == "val":
         raise ValueError("run_eval dùng cho test; số val đã có từ lúc huấn luyện")
     dcfg = cfg["data"]
@@ -353,7 +341,7 @@ def run_eval(cfg: dict[str, Any], split: str = "test",
     _, prep_eval = make_featurizers(cfg, tokenizer)
 
     # Bước 2: τ từ val
-    val_recs = _read_jsonl(_resolve(dcfg["val"]))
+    val_recs = read_jsonl(_resolve(dcfg["val"]))
     val_feats = prep_eval(val_recs)
     val_nbest = predict_nbest(model, val_recs, val_feats, cfg, device, use_fp16)
     tau, val_preds, val_odds, val_metrics = score_with_threshold(
@@ -361,7 +349,7 @@ def run_eval(cfg: dict[str, Any], split: str = "test",
     print(f"val: τ={tau} EM={val_metrics['exact']} F1={val_metrics['f1']}", flush=True)
 
     # Bước 3: áp τ cho split cần đánh giá
-    recs = _read_jsonl(_resolve(dcfg[split]))
+    recs = read_jsonl(_resolve(dcfg[split]))
     feats = prep_eval(recs)
     nbest = predict_nbest(model, recs, feats, cfg, device, use_fp16)
     preds, null_odds = apply_null_threshold(nbest, tau)
