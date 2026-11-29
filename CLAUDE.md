@@ -25,7 +25,10 @@ File này là hướng dẫn chung cho **Claude Code và cả nhóm** khi làm v
   - Còn mở: câu hỏi quy chế của TV1 (chờ file quy chế), chốt `max_seq_len`/`few_shot` của SFT với TV3, tag `v0.2-tuan2`, TODO(TV1) trong `reports/milestone/section_qa_draft.tex`.
 - **29/11/2026, gộp nhánh vào `main`:** TV1 merge trực tiếp `tv2/bm25-inverted-index`, `tv3/week3-hallucination-demo` và `tv1/qa-xlmr-full` vào `main` rồi push (không qua PR/review). Sau merge, `pytest` cho 203 passed, 2 skipped.
   - Xung đột duy nhất ở `scripts/data/prepare_quyche.py`: giữ bản TV2 (`build_qrels` chuyển sang `viqa.data.quyche_qa`). Fallback Điều ngắn của TV3 đã được TV2 xử lý qua `meta.clause_numbers`. `build_qrels` giờ **báo lỗi** khi tham chiếu Điều/Khoản thiếu hoặc mơ hồ, không chỉ cảnh báo như bản TV3.
-  - Còn mở: chạy `prepare_quyche.py` trên file quy chế thật (chưa có `data/raw/quyche/`) để kiểm tra nhãn của TV3 qua được bước kiểm tra chặt.
+  - Đã chạy `prepare_quyche.py` trên file quy chế thật (`data/raw/quyche/`, sha256 khớp bản TV2): 145 chunk, 60 qrels; mọi câu có đáp án đều ánh xạ được chunk, kết quả trùng bản TV2 đã commit.
+- **29/11/2026, E5.1 QLoRA (T3-TV1-01/02), code xong, chưa chạy GPU:** `lora/train.py` (mask loss chỉ trên câu trả lời, bỏ mẫu quá dài, `transformers.Trainer` thay `trl`), `scripts/lora/train_lora.py`, `configs/lora/qwen2.5-1.5b_qlora.yaml`, `configs/rag/rag_hybrid_lora.yaml`, `notebooks/colab/run_lora.ipynb`, `tests/test_lora_train.py`.
+  - Đã chốt `max_seq_len = 2048` (batch 2 × accum 8) bằng số đo: với 1024 thì 75% mẫu SFT vượt; 2048 bỏ 101/8000 mẫu. `few_shot` giữ `false`. Cần báo TV3.
+  - Còn mở: smoke test rồi chạy đủ trên Kaggle; gộp `results/lora/E5.1.json`; câu hỏi quy chế của TV1 (hiện 60 câu chỉ của TV2, TV3); tag `v0.2-tuan2`; TODO(TV1) trong `section_qa_draft.tex`.
 
 ## 2. Thành viên và phân công
 
