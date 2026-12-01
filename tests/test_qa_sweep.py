@@ -94,3 +94,31 @@ def test_rejects_duplicate_param_values() -> None:
     with pytest.raises(ValueError, match="cùng giá trị"):
         merge_sweep([_result("a", 2e-5, 50.0), _result("b", 2e-5, 51.0)], "E1.7",
                     "train.learning_rate")
+
+
+def test_cli_grid_sweep_with_repeated_param(tmp_path) -> None:
+    # Gọi đúng dòng lệnh như notebook run_qa: --param lặp lại rồi mới đến các file. Bản cũ dùng
+    # nargs="+" làm argparse nuốt luôn các file vào --param (lỗi trên Kaggle ngày 01/12/2026).
+    import json
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    files = []
+    for exp, length, f1 in (("E1.5-L256-S64", 256, 50.0), ("E1.5-L384-S64", 384, 55.0)):
+        path = tmp_path / f"{exp}.json"
+        path.write_text(json.dumps(_grid_result(exp, length, 64, f1)), encoding="utf-8")
+        files.append(str(path))
+    out = tmp_path / "E1.5.json"
+    script = Path(__file__).resolve().parents[1] / "scripts" / "qa" / "merge_sweep.py"
+    proc = subprocess.run(
+        [sys.executable, str(script), "--sweep-id", "E1.5", "--param", "preprocess.max_length",
+         "--param", "preprocess.doc_stride", *files, "--out", str(out)],
+        capture_output=True, text=True, encoding="utf-8",
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+    )
+    assert proc.returncode == 0, proc.stderr
+    merged = json.loads(out.read_text(encoding="utf-8"))
+    assert merged["param"] == ["preprocess.max_length", "preprocess.doc_stride"]
+    assert merged["best"]["exp_id"] == "E1.5-L384-S64"

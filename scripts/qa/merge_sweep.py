@@ -5,9 +5,10 @@ Task: T2-TV1-06 (TV1). Logic nằm trong `viqa.qa.sweep.merge_sweep`.
 Cách chạy (sau khi đã chạy train_qa.py cho từng giá trị, KHÔNG chạy eval_qa.py):
     python scripts/qa/merge_sweep.py --sweep-id E1.7 --param train.learning_rate \
         results/qa/E1.7-lr2e-5.json results/qa/E1.7-lr3e-5.json results/qa/E1.7-lr5e-5.json
-Sweep dạng lưới (E1.5) truyền nhiều khóa sau --param:
+Sweep dạng lưới (E1.5): lặp lại --param cho mỗi khóa. Không dùng nargs="+" vì khi đó argparse
+nuốt luôn các đường dẫn file đứng sau vào --param (lỗi gặp trên Kaggle ngày 01/12/2026):
     python scripts/qa/merge_sweep.py --sweep-id E1.5 \
-        --param preprocess.max_length preprocess.doc_stride results/qa/E1.5-*.json
+        --param preprocess.max_length --param preprocess.doc_stride results/qa/E1.5-*.json
 """
 
 from __future__ import annotations
@@ -28,8 +29,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("files", nargs="+", type=Path, help="file kết quả của từng lần chạy")
     parser.add_argument("--sweep-id", required=True, help="exp_id của sweep, vd. E1.7")
-    parser.add_argument("--param", required=True, nargs="+",
-                        help="khóa tham số, vd. train.learning_rate; nhiều khóa cho sweep lưới")
+    parser.add_argument("--param", required=True, action="append",
+                        help="khóa tham số, vd. train.learning_rate; lặp lại cho sweep lưới")
     parser.add_argument("--out", type=Path, default=None,
                         help="file đầu ra (mặc định results/qa/<sweep_id>.json)")
     args = parser.parse_args()
