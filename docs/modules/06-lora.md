@@ -170,6 +170,10 @@ python scripts/rag/eval_rag.py        --config configs/rag/rag_hybrid_lora.yaml
 
 Cả chuỗi trên đã gói trong `notebooks/colab/run_lora.ipynb` (smoke test bằng `SMOKE_STEPS`,
 `EVAL_SAMPLE`; bốn lần đánh giá LoRA/base × hybrid/oracle ghi ở đầu `rag_hybrid_lora.yaml`).
+Trên Kaggle T4 x2, notebook chạy song song bằng bộ lập lịch nhỏ: mỗi việc là một tiến trình chỉ
+thấy một GPU (`CUDA_VISIBLE_DEVICES`). GPU 0 huấn luyện; GPU 1 cùng lúc build index và đánh giá
+base (không cần adapter); hai lần đánh giá LoRA chờ huấn luyện xong rồi chia cho hai GPU. Không
+để `Trainer` thấy hai GPU: nó sẽ bọc mô hình 4-bit bằng `DataParallel`.
 
 ## 9. Kiểm thử
 
