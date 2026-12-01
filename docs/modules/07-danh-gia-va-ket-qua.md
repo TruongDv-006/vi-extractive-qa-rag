@@ -87,9 +87,13 @@ notebooks/analysis/          10_tv1_…, 20_tv2_…, 30_tv3_…
 | Hàm | Mô tả |
 |---|---|
 | `question_type(q)` | Luật theo từ để hỏi, **khớp theo cả âm tiết** (tránh nhầm "ai" trong "hai", "lại"): `ai` → PERSON; `khi nào`/`năm nào`/`bao giờ`/`thời gian nào` → TIME; `ở đâu`/`nơi nào` → LOCATION; `bao nhiêu`/`mấy` → NUMBER; `tại sao`/`vì sao` → WHY; `như thế nào`/`ra sao` → HOW; `gì`/`nào`/`là gì` → WHAT; còn lại → OTHER |
-| `bucketize(values, edges)` | Chia nhóm theo độ dài đáp án hoặc ngữ cảnh |
-| `breakdown(per_example, by)` | Bảng metric theo nhóm |
-| `qa_confusion(preds, refs)` | Ma trận HasAns/NoAns: đúng có đáp án, trả rỗng sai, trả lời bừa, đúng không đáp án |
+| `bucketize(values, edges)`, `bucket_label`, `bucket_order` | Chia nhóm nửa khoảng `[lo, hi)` theo độ dài đáp án hoặc ngữ cảnh (đơn vị âm tiết) |
+| `build_rows(preds, refs)` | Một dòng mỗi câu: EM/F1 (từ `qa_metrics.per_example_scores`), loại câu hỏi, nhóm độ dài, kết cục |
+| `outcome_of(...)` | Kết cục: `exact`, `partial` (lệch biên span), `wrong_span`, `false_empty` (trả rỗng sai), `hallucinated` (NoAns mà vẫn trả lời), `correct_empty` |
+| `breakdown(rows, by, order)` | Bảng metric theo nhóm, kèm số câu HasAns/NoAns của nhóm |
+| `qa_confusion(rows)` | Ma trận HasAns/NoAns × trả lời/rỗng, đếm theo kết cục, precision/recall của việc trả rỗng |
+| `select_failures(rows, n, seed)` | Chọn ví dụ lỗi chia đều theo loại lỗi, xác định theo seed |
+| `analyze(preds, refs)` | Chạy tất cả; trả `summary` (chỉ số tổng hợp, commit được) và `rows` (có văn bản ViQuAD, chỉ ghi vào outputs/) |
 | `export_failures(run, qrels, n=50, seed)` | Xuất CSV các câu retrieval bị trượt top-10 để phân loại tay (TV2) |
 
 ### 4.6 `stats.py` (TV2)
@@ -104,7 +108,7 @@ notebooks/analysis/          10_tv1_…, 20_tv2_…, 30_tv3_…
 | Script | Việc làm | Đầu ra |
 |---|---|---|
 | `scripts/eval/eval_hallucination.py` | `merge` → `agreement` → `adjudicate` → `rates` → (tùy chọn) `auto_judge` và `judge_agreement` | `results/hallucination/E4.1.json`, `E4.2.json`, `E4.3.json` |
-| `scripts/eval/error_analysis.py` | `breakdown` theo loại câu hỏi và độ dài cho QA và RAG; ma trận "truy hồi đúng/sai × trả lời đúng/sai" | `results/<module>/<exp_id>_breakdown.json` hoặc CSV |
+| `scripts/eval/error_analysis.py --exp E1.3 [--split test]` | Phân tích lỗi QA từ `outputs/qa/<exp>/predictions_<split>.json` (RAG và ma trận "truy hồi × trả lời" chưa làm) | `results/qa/<exp>_breakdown.json` (số tổng hợp) và `outputs/qa/<exp>/failures_<split>.csv` (ví dụ lỗi có văn bản ViQuAD, KHÔNG commit) |
 | `scripts/report/make_tables.py` | Đọc `results/*/E*.json`, sinh Bảng 2–5 ([04 §4](../04-thi-nghiem-va-danh-gia.md#4-bảng-và-hình-dự-kiến-trong-báo-cáo)) dạng LaTeX (booktabs) và CSV; in đậm giá trị tốt nhất mỗi cột; tỉ lệ để 1–2 chữ số thập phân; kết quả xác định | `results/tables/*.tex`, `*.csv` |
 | `scripts/report/make_figures.py` | Hình 2–4: đường cong Recall@k, F1 theo loại câu hỏi, phân bố nhãn ảo giác. Xuất vector PDF cho báo cáo và PNG cho slide | `results/figures/*.pdf`, `*.png` |
 
@@ -122,7 +126,7 @@ python scripts/qa/eval_qa.py --config configs/qa/xlmr_base.yaml --split test
 python scripts/retrieval/eval_retrieval.py --config configs/retrieval/hybrid_rrf.yaml --split test
 python scripts/rag/eval_rag.py --config configs/rag/rag_hybrid.yaml
 python scripts/eval/eval_hallucination.py --annotations results/hallucination/annotations --method nli
-python scripts/eval/error_analysis.py --exp E1.1 --by question_type
+python scripts/eval/error_analysis.py --exp E1.3
 python scripts/report/make_tables.py && python scripts/report/make_figures.py
 ```
 
