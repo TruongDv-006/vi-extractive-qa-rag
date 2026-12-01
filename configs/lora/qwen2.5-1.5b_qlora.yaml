@@ -35,7 +35,10 @@ train:
   max_seq_len: 2048
   batch_size: 2             # chuỗi dài gấp đôi đặc tả gốc nên giảm batch, tăng accumulation
   grad_accum: 8             # batch hiệu dụng 2 × 8 = 16 (giữ như đặc tả)
-  eval_batch_size: 4
+  # Logits lúc tính loss là batch × số token × vocab 151.936, ép lên fp32. Với 4 chuỗi ~1.770 token
+  # cần ~4 GiB một lần → OOM trên T4 ở lần eval đầu (bước 100, Kaggle 01/12/2026). Batch 1 chỉ
+  # ~1,2 GiB. Không ảnh hưởng kết quả huấn luyện, chỉ làm eval chậm hơn.
+  eval_batch_size: 1
   gradient_checkpointing: true
   optim: paged_adamw_8bit
   group_by_length: true     # gom chuỗi dài gần nhau → ít padding, nhanh hơn
