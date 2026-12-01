@@ -1,0 +1,321 @@
+{
+  "exp_id": "E1.3_breakdown",
+  "module": "qa",
+  "description": "Phân tích lỗi QA của E1.3 trên test",
+  "owner": "tv1",
+  "date": "2026-12-01",
+  "source_exp": "E1.3",
+  "split": "test",
+  "predictions": "outputs/qa/E1.3/predictions_test.json",
+  "git_commit": "c67ab6e",
+  "n": 3814,
+  "n_has_ans": 2653,
+  "n_no_ans": 1161,
+  "exact": 62.51,
+  "f1": 72.07,
+  "confusion": {
+    "matrix": {
+      "HasAns": {
+        "answer": 2193,
+        "empty": 460
+      },
+      "NoAns": {
+        "answer": 331,
+        "empty": 830
+      }
+    },
+    "outcomes": {
+      "exact": {
+        "n": 1554,
+        "pct": 40.74
+      },
+      "partial": {
+        "n": 572,
+        "pct": 15.0
+      },
+      "wrong_span": {
+        "n": 67,
+        "pct": 1.76
+      },
+      "false_empty": {
+        "n": 460,
+        "pct": 12.06
+      },
+      "hallucinated": {
+        "n": 331,
+        "pct": 8.68
+      },
+      "correct_empty": {
+        "n": 830,
+        "pct": 21.76
+      }
+    },
+    "empty_precision": 64.34,
+    "empty_recall": 71.49
+  },
+  "by_question_type": [
+    {
+      "group": "WHY",
+      "n": 272,
+      "share": 7.13,
+      "n_has_ans": 196,
+      "n_no_ans": 76,
+      "exact": 53.31,
+      "f1": 66.65
+    },
+    {
+      "group": "HOW",
+      "n": 356,
+      "share": 9.33,
+      "n_has_ans": 246,
+      "n_no_ans": 110,
+      "exact": 51.69,
+      "f1": 67.38
+    },
+    {
+      "group": "TIME",
+      "n": 315,
+      "share": 8.26,
+      "n_has_ans": 220,
+      "n_no_ans": 95,
+      "exact": 76.19,
+      "f1": 79.89
+    },
+    {
+      "group": "NUMBER",
+      "n": 324,
+      "share": 8.5,
+      "n_has_ans": 230,
+      "n_no_ans": 94,
+      "exact": 69.14,
+      "f1": 76.02
+    },
+    {
+      "group": "LOCATION",
+      "n": 214,
+      "share": 5.61,
+      "n_has_ans": 147,
+      "n_no_ans": 67,
+      "exact": 58.41,
+      "f1": 66.18
+    },
+    {
+      "group": "PERSON",
+      "n": 347,
+      "share": 9.1,
+      "n_has_ans": 238,
+      "n_no_ans": 109,
+      "exact": 66.57,
+      "f1": 71.11
+    },
+    {
+      "group": "WHAT",
+      "n": 1926,
+      "share": 50.5,
+      "n_has_ans": 1332,
+      "n_no_ans": 594,
+      "exact": 62.46,
+      "f1": 72.88
+    },
+    {
+      "group": "OTHER",
+      "n": 60,
+      "share": 1.57,
+      "n_has_ans": 44,
+      "n_no_ans": 16,
+      "exact": 53.33,
+      "f1": 62.62
+    }
+  ],
+  "by_question_type_has_ans": [
+    {
+      "group": "WHY",
+      "n": 196,
+      "share": 7.39,
+      "n_has_ans": 196,
+      "n_no_ans": 0,
+      "exact": 46.43,
+      "f1": 64.95
+    },
+    {
+      "group": "HOW",
+      "n": 246,
+      "share": 9.27,
+      "n_has_ans": 246,
+      "n_no_ans": 0,
+      "exact": 44.72,
+      "f1": 67.43
+    },
+    {
+      "group": "TIME",
+      "n": 220,
+      "share": 8.29,
+      "n_has_ans": 220,
+      "n_no_ans": 0,
+      "exact": 74.09,
+      "f1": 79.39
+    },
+    {
+      "group": "NUMBER",
+      "n": 230,
+      "share": 8.67,
+      "n_has_ans": 230,
+      "n_no_ans": 0,
+      "exact": 65.22,
+      "f1": 74.91
+    },
+    {
+      "group": "LOCATION",
+      "n": 147,
+      "share": 5.54,
+      "n_has_ans": 147,
+      "n_no_ans": 0,
+      "exact": 51.7,
+      "f1": 63.01
+    },
+    {
+      "group": "PERSON",
+      "n": 238,
+      "share": 8.97,
+      "n_has_ans": 238,
+      "n_no_ans": 0,
+      "exact": 66.81,
+      "f1": 73.43
+    },
+    {
+      "group": "WHAT",
+      "n": 1332,
+      "share": 50.21,
+      "n_has_ans": 1332,
+      "n_no_ans": 0,
+      "exact": 58.71,
+      "f1": 73.77
+    },
+    {
+      "group": "OTHER",
+      "n": 44,
+      "share": 1.66,
+      "n_has_ans": 44,
+      "n_no_ans": 0,
+      "exact": 52.27,
+      "f1": 64.94
+    }
+  ],
+  "by_answer_length": [
+    {
+      "group": "<2",
+      "n": 268,
+      "share": 10.1,
+      "n_has_ans": 268,
+      "n_no_ans": 0,
+      "exact": 62.69,
+      "f1": 68.9
+    },
+    {
+      "group": "[2, 4)",
+      "n": 616,
+      "share": 23.22,
+      "n_has_ans": 616,
+      "n_no_ans": 0,
+      "exact": 64.29,
+      "f1": 71.74
+    },
+    {
+      "group": "[4, 7)",
+      "n": 538,
+      "share": 20.28,
+      "n_has_ans": 538,
+      "n_no_ans": 0,
+      "exact": 64.5,
+      "f1": 74.99
+    },
+    {
+      "group": "[7, 11)",
+      "n": 372,
+      "share": 14.02,
+      "n_has_ans": 372,
+      "n_no_ans": 0,
+      "exact": 62.1,
+      "f1": 77.75
+    },
+    {
+      "group": "[11, 21)",
+      "n": 508,
+      "share": 19.15,
+      "n_has_ans": 508,
+      "n_no_ans": 0,
+      "exact": 60.24,
+      "f1": 77.54
+    },
+    {
+      "group": "≥21",
+      "n": 351,
+      "share": 13.23,
+      "n_has_ans": 351,
+      "n_no_ans": 0,
+      "exact": 30.2,
+      "f1": 58.55
+    }
+  ],
+  "by_context_length": [
+    {
+      "group": "<100",
+      "n": 10,
+      "share": 0.26,
+      "n_has_ans": 10,
+      "n_no_ans": 0,
+      "exact": 80.0,
+      "f1": 85.88
+    },
+    {
+      "group": "[100, 150)",
+      "n": 1690,
+      "share": 44.31,
+      "n_has_ans": 1200,
+      "n_no_ans": 490,
+      "exact": 63.14,
+      "f1": 72.64
+    },
+    {
+      "group": "[150, 200)",
+      "n": 1280,
+      "share": 33.56,
+      "n_has_ans": 879,
+      "n_no_ans": 401,
+      "exact": 60.7,
+      "f1": 71.24
+    },
+    {
+      "group": "[200, 300)",
+      "n": 694,
+      "share": 18.2,
+      "n_has_ans": 466,
+      "n_no_ans": 228,
+      "exact": 63.4,
+      "f1": 71.04
+    },
+    {
+      "group": "≥300",
+      "n": 140,
+      "share": 3.67,
+      "n_has_ans": 98,
+      "n_no_ans": 42,
+      "exact": 65.71,
+      "f1": 76.82
+    }
+  ],
+  "answer_length_edges": [
+    2,
+    4,
+    7,
+    11,
+    21
+  ],
+  "context_length_edges": [
+    100,
+    150,
+    200,
+    300
+  ],
+  "length_unit": "syllable"
+}
