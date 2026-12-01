@@ -44,6 +44,52 @@ def test_rejects_test_split_and_empty() -> None:
         merge_sweep([], "E1.7", "train.learning_rate")
 
 
+def _grid_result(exp_id: str, max_length: int, stride: int, f1: float) -> dict:
+    r = _result(exp_id, 3e-5, f1)
+    r["config"]["preprocess"] = {"max_length": max_length, "doc_stride": stride}
+    return r
+
+
+def test_grid_sweep_over_two_params() -> None:
+    # E1.5: lưới max_length × doc_stride; sắp theo bộ (max_length, doc_stride), giữ kiểu int.
+    results = [_grid_result("E1.5-L512-S64", 512, 64, 54.0),
+               _grid_result("E1.5-L256-S128", 256, 128, 50.0),
+               _grid_result("E1.5-L256-S64", 256, 64, 51.0),
+               _grid_result("E1.5-L384-S128", 384, 128, 55.0)]
+    params = ["preprocess.max_length", "preprocess.doc_stride"]
+    merged = merge_sweep(results, "E1.5", params)
+    assert [r["exp_id"] for r in merged["runs"]] == [
+        "E1.5-L256-S64", "E1.5-L256-S128", "E1.5-L384-S128", "E1.5-L512-S64"]
+    assert merged["runs"][0]["preprocess.max_length"] == 256
+    assert isinstance(merged["runs"][0]["preprocess.max_length"], int)
+    assert merged["best"]["exp_id"] == "E1.5-L384-S128"
+    assert merged["param"] == params
+
+
+def test_grid_rejects_duplicate_combination_only() -> None:
+    # Trùng một khóa là bình thường trong lưới; chỉ trùng cả bộ giá trị mới là lỗi.
+    params = ["preprocess.max_length", "preprocess.doc_stride"]
+    ok = [_grid_result("a", 256, 64, 50.0), _grid_result("b", 256, 128, 51.0)]
+    assert len(merge_sweep(ok, "E1.5", params)["runs"]) == 2
+    with pytest.raises(ValueError, match="cùng giá trị"):
+        merge_sweep([_grid_result("a", 256, 64, 50.0), _grid_result("b", 256, 64, 51.0)],
+                    "E1.5", params)
+
+
+def test_string_param_values() -> None:
+    # E1.6: segmenter là chuỗi, không phải số.
+    results = []
+    for exp_id, seg, f1 in (("E1.6-vncorenlp", "vncorenlp", 60.0), ("E1.6-syllable", "syllable",
+                                                                    55.0)):
+        r = _result(exp_id, 3e-5, f1)
+        r["config"]["preprocess"] = {"segmenter": seg}
+        results.append(r)
+    merged = merge_sweep(results, "E1.6", "preprocess.segmenter")
+    assert [r["preprocess.segmenter"] for r in merged["runs"]] == ["syllable", "vncorenlp"]
+    assert merged["best"]["exp_id"] == "E1.6-vncorenlp"
+    assert merged["param"] == "preprocess.segmenter"
+
+
 def test_rejects_duplicate_param_values() -> None:
     with pytest.raises(ValueError, match="cùng giá trị"):
         merge_sweep([_result("a", 2e-5, 50.0), _result("b", 2e-5, 51.0)], "E1.7",

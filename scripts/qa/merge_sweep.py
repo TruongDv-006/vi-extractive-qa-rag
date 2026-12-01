@@ -5,6 +5,9 @@ Task: T2-TV1-06 (TV1). Logic nằm trong `viqa.qa.sweep.merge_sweep`.
 Cách chạy (sau khi đã chạy train_qa.py cho từng giá trị, KHÔNG chạy eval_qa.py):
     python scripts/qa/merge_sweep.py --sweep-id E1.7 --param train.learning_rate \
         results/qa/E1.7-lr2e-5.json results/qa/E1.7-lr3e-5.json results/qa/E1.7-lr5e-5.json
+Sweep dạng lưới (E1.5) truyền nhiều khóa sau --param:
+    python scripts/qa/merge_sweep.py --sweep-id E1.5 \
+        --param preprocess.max_length preprocess.doc_stride results/qa/E1.5-*.json
 """
 
 from __future__ import annotations
@@ -25,7 +28,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("files", nargs="+", type=Path, help="file kết quả của từng lần chạy")
     parser.add_argument("--sweep-id", required=True, help="exp_id của sweep, vd. E1.7")
-    parser.add_argument("--param", required=True, help="khóa tham số, vd. train.learning_rate")
+    parser.add_argument("--param", required=True, nargs="+",
+                        help="khóa tham số, vd. train.learning_rate; nhiều khóa cho sweep lưới")
     parser.add_argument("--out", type=Path, default=None,
                         help="file đầu ra (mặc định results/qa/<sweep_id>.json)")
     args = parser.parse_args()
@@ -36,7 +40,8 @@ def main() -> None:
     out.write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
     for row in merged["runs"]:
         mark = "  ← tốt nhất" if row["exp_id"] == merged["best"]["exp_id"] else ""
-        print(f"{args.param}={row[args.param]:g}: F1 val = {row['f1']} "
+        values = ", ".join(f"{p}={row[p]}" for p in args.param)
+        print(f"{values}: F1 val = {row['f1']} "
               f"(EM {row['exact']}, HasAns F1 {row['HasAns_f1']}, "
               f"NoAns {row['NoAns_exact']}){mark}")
     print("Đã ghi", out)

@@ -24,7 +24,7 @@ src/viqa/qa/
 ├── train.py             T1–T2 thiết lập huấn luyện, đánh giá theo epoch, lưu checkpoint
 ├── postprocess.py       T2   n-best, ngưỡng null, chuyển span về văn bản
 ├── predictor.py         T2   API suy luận cho reader pipeline và demo
-└── sweep.py             T2   gộp kết quả sweep siêu tham số (E1.7) thành một file
+└── sweep.py             T2   gộp kết quả sweep siêu tham số (E1.5, E1.6, E1.7) thành một file
 configs/qa/
 ├── xlmr_base.yaml       T1   (E1.0, E1.1, E1.5, E1.7 dùng chung, khác nhau qua --set)
 ├── xlmr_large.yaml      T2   (E1.3)
@@ -34,7 +34,7 @@ scripts/qa/
 ├── train_qa.py          T1
 ├── eval_qa.py           T1–T2
 ├── predict_qa.py        T2   chạy thử một (câu hỏi, đoạn văn)
-└── merge_sweep.py       T2   gộp results/qa/E1.7-lr*.json thành results/qa/E1.7.json
+└── merge_sweep.py       T2   gộp results/qa/E1.x-*.json thành results/qa/E1.x.json
 notebooks/colab/run_qa.ipynb                 T1
 notebooks/analysis/10_tv1_qa-error-analysis.ipynb   T3
 ```
@@ -123,7 +123,7 @@ Tokenizer của PhoBERT là loại **chậm, không có `offset_mapping`**, và 
 | `train_qa.py --config ...` | Seed → tracking → tiền xử lý (theo `model.type`) → huấn luyện → hậu xử lý trên val → ghi τ |
 | `eval_qa.py --config ... --split test [--checkpoint dir\|hub_id]` | Gọi `train.run_eval`: nạp checkpoint tốt nhất → dự đoán val, tune τ → dự đoán test, áp nguyên τ → `qa_metrics.evaluate` → cập nhật `results/qa/<exp_id>.json` (giữ số huấn luyện ở `train_val_metrics`, `history`). Bootstrap CI thêm khi có `evaluation/stats.py` (TV2) |
 | `predict_qa.py --checkpoint ... --question ... --context ...` | Chạy thử nhanh, in n-best |
-| `merge_sweep.py --sweep-id E1.7 --param train.learning_rate <files>` | Gộp các lần chạy của một sweep (chỉ split val) thành `results/qa/E1.7.json`, chọn tốt nhất theo F1 val. Mỗi lần chạy E1.7 dùng XLM-R-base, 1 epoch, `save_checkpoint=false`, không chạy `eval_qa` |
+| `merge_sweep.py --sweep-id E1.7 --param train.learning_rate <files>` | Gộp các lần chạy của một sweep (chỉ split val) thành `results/qa/E1.7.json`, chọn tốt nhất theo F1 val. Mỗi lần chạy E1.7 dùng XLM-R-base, 1 epoch, `save_checkpoint=false`, không chạy `eval_qa`. Sweep lưới truyền nhiều khóa: E1.5 `--param preprocess.max_length preprocess.doc_stride` (XLM-R-base, 1 epoch); E1.6 `--param preprocess.segmenter` (PhoBERT-base, cấu hình E1.2). Cả hai đã cài sẵn trong `RUNS`/`SWEEPS` của `run_qa.ipynb` |
 
 ## 6. Cấu hình (`configs/qa/*.yaml`)
 
@@ -136,7 +136,7 @@ Tokenizer của PhoBERT là loại **chậm, không có `offset_mapping`**, và 
 | `data.train_fraction` | 1.0 | 1.0 | 0,2 cho smoke E1.0 |
 | `preprocess.max_length` / `doc_stride` | 384 / 128 | 256 / 128 | |
 | `preprocess.max_question_tokens` | 64 | 64 | |
-| `preprocess.segmenter` | — | `vncorenlp` | E1.6 tắt bằng `none` |
+| `preprocess.segmenter` | — | `vncorenlp` | E1.6 tắt bằng `syllable` (không ghép từ) |
 | `train.learning_rate` | 3e-5 | 3e-5 | Bản large dùng 1,5e-5 |
 | `train.num_epochs` / `batch_size` / `grad_accum` | 3 / 16 / 1 | 3 / 16 / 1 | Bản large: 2 / 4 / 8 |
 | `train.warmup_ratio` / `weight_decay` / `fp16` / `gradient_checkpointing` | 0.1 / 0.01 / true / false | như bên trái | Bản large bật gradient checkpointing |
