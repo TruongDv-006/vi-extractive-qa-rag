@@ -170,6 +170,36 @@ class PadCollator:
         return {k: torch.tensor(v, dtype=torch.long) for k, v in batch.items()}
 
 
+def compat_training_kwargs(
+    supported: set[str], *, warmup_ratio: float, group_by_length: bool
+) -> dict[str, Any]:
+    """Đổi hai tham số bị đổi tên ở transformers v5 sang đúng tên của bản đang cài.
+
+    `supported` là tên các trường của `TrainingArguments` (lấy bằng `dataclasses.fields`).
+    - Warmup: v4 có `warmup_ratio`; v5 bỏ nó, `warmup_steps` nhận số thực trong [0, 1) và
+      hiểu là tỉ lệ trên tổng số bước. Với v5 ta truyền float để không bị hiểu thành số bước.
+    - Gom chuỗi cùng độ dài: v4 có `group_by_length=True`; v5 dùng
+      `train_sampling_strategy="group_by_length"` (mặc định "random").
+    Lỗi gặp trên Kaggle ngày 01/12/2026: `unexpected keyword argument 'warmup_ratio'`.
+    """
+    if not 0.0 <= warmup_ratio < 1.0:
+        raise ValueError(f"warmup_ratio phải nằm trong [0, 1), nhận {warmup_ratio}")
+    kwargs: dict[str, Any] = {}
+    if "warmup_ratio" in supported:
+        kwargs["warmup_ratio"] = warmup_ratio
+    elif "warmup_steps" in supported:
+        kwargs["warmup_steps"] = float(warmup_ratio)
+    else:
+        raise TypeError("TrainingArguments không có warmup_ratio lẫn warmup_steps")
+    if "group_by_length" in supported:
+        kwargs["group_by_length"] = group_by_length
+    elif "train_sampling_strategy" in supported:
+        kwargs["train_sampling_strategy"] = "group_by_length" if group_by_length else "random"
+    elif group_by_length:
+        raise TypeError("TrainingArguments không hỗ trợ gom chuỗi theo độ dài")
+    return kwargs
+
+
 # ---------------------------------------------------------------- phần GPU
 def load_qlora_model(cfg: Mapping[str, Any]) -> tuple[Any, Any]:
     """Nạp tokenizer và mô hình nền 4-bit NF4, rồi gắn LoRA. Trả về (model, tokenizer).
@@ -258,7 +288,15 @@ def run(cfg: dict[str, Any]) -> dict[str, Any]:
     trainable, total = model.get_nb_trainable_parameters()
     print(f"Tham số huấn luyện: {trainable:,} / {total:,} ({100 * trainable / total:.2f}%)")
 
-    args = TrainingArguments(
+    import dataclasses
+
+    supported = {f.name for f in dataclasses.fields(TrainingArguments)}
+    version_kwargs = compat_training_kwargs(
+        supported,
+        warmup_ratio=tcfg["warmup_ratio"],
+        group_by_length=tcfg.get("group_by_length", True),
+    )
+    common_kwargs = dict(
         output_dir=str(output_dir),
         run_name=cfg["exp_id"],
         seed=cfg["seed"],
@@ -266,7 +304,6 @@ def run(cfg: dict[str, Any]) -> dict[str, Any]:
         max_steps=tcfg.get("max_steps", -1),  # > 0 thì ghi đè num_epochs (dùng cho smoke test)
         learning_rate=tcfg["learning_rate"],
         lr_scheduler_type=tcfg["scheduler"],
-        warmup_ratio=tcfg["warmup_ratio"],
         weight_decay=tcfg.get("weight_decay", 0.0),
         max_grad_norm=tcfg.get("max_grad_norm", 1.0),
         per_device_train_batch_size=tcfg["batch_size"],
@@ -276,7 +313,6 @@ def run(cfg: dict[str, Any]) -> dict[str, Any]:
         gradient_checkpointing_kwargs={"use_reentrant": False},
         optim=tcfg["optim"],
         fp16=True,
-        group_by_length=tcfg.get("group_by_length", True),
         logging_steps=tcfg.get("logging_steps", 10),
         eval_strategy="steps",
         eval_steps=tcfg["eval_steps"],
@@ -290,6 +326,11 @@ def run(cfg: dict[str, Any]) -> dict[str, Any]:
         dataloader_num_workers=cfg.get("num_workers", 0),
         report_to=["wandb"] if use_wandb else [],
     )
+    all_kwargs = {**common_kwargs, **version_kwargs}
+    unknown = sorted(set(all_kwargs) - supported)
+    if unknown:  # báo hết một lần, không để Kaggle lỗi lần lượt từng tham số
+        raise TypeError(f"TrainingArguments của bản transformers này không có: {unknown}")
+    args = TrainingArguments(**all_kwargs)
     trainer = Trainer(
         model=model,
         args=args,

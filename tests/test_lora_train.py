@@ -7,6 +7,7 @@ import pytest
 from viqa.lora.train import (
     IGNORE_INDEX,
     chat_template_ids,
+    compat_training_kwargs,
     pad_batch,
     tokenize_sft_example,
     tokenize_sft_split,
@@ -171,3 +172,28 @@ def test_chat_template_ids_rejects_non_integer_output():
 
     with pytest.raises(TypeError, match="số nguyên"):
         chat_template_ids(TextTokenizer(), _example()["messages"], add_generation_prompt=True)
+
+
+V4_FIELDS = {"warmup_ratio", "warmup_steps", "group_by_length"}
+V5_FIELDS = {"warmup_steps", "train_sampling_strategy"}  # v5 bỏ warmup_ratio và group_by_length
+
+
+def test_compat_training_kwargs_v4_keeps_old_names():
+    kw = compat_training_kwargs(V4_FIELDS, warmup_ratio=0.03, group_by_length=True)
+    assert kw == {"warmup_ratio": 0.03, "group_by_length": True}
+
+
+def test_compat_training_kwargs_v5_uses_new_names():
+    # Lỗi thật trên Kaggle: v5 không nhận warmup_ratio. warmup_steps phải là float (< 1 = tỉ lệ),
+    # nếu là int 0 thì sẽ thành "0 bước warmup".
+    kw = compat_training_kwargs(V5_FIELDS, warmup_ratio=0.03, group_by_length=True)
+    assert kw == {"warmup_steps": 0.03, "train_sampling_strategy": "group_by_length"}
+    assert isinstance(compat_training_kwargs(V5_FIELDS, warmup_ratio=0, group_by_length=False)[
+        "warmup_steps"], float)
+    assert compat_training_kwargs(V5_FIELDS, warmup_ratio=0.0, group_by_length=False)[
+        "train_sampling_strategy"] == "random"
+
+
+def test_compat_training_kwargs_rejects_bad_ratio():
+    with pytest.raises(ValueError, match="warmup_ratio"):
+        compat_training_kwargs(V5_FIELDS, warmup_ratio=1.5, group_by_length=True)
