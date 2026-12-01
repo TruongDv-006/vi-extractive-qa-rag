@@ -1,0 +1,35 @@
+{
+  "exp_id": "E5.1-base-oracle",
+  "module": "rag",
+  "description": "E5.1, oracle (đoạn vàng), Qwen2.5-1.5B-Instruct 4-bit, không adapter (base)",
+  "owner": "tv3",
+  "date": "2026-12-01",
+  "config_path": "configs/rag/rag_hybrid_lora.yaml",
+  "split": "test",
+  "n_examples": 1000,
+  "metrics": {
+    "exact": 20.0,
+    "f1": 41.68,
+    "contain": 33.8,
+    "has_ans_exact": 24.57,
+    "has_ans_f1": 55.72,
+    "has_ans_contain": 44.4,
+    "no_ans_exact": 9.54,
+    "no_ans_f1": 9.54,
+    "refusal_precision": 48.33,
+    "refusal_recall": 9.54,
+    "refusal_f1": 15.93,
+    "false_refusal_rate": 4.45,
+    "citation_acc": 53.3,
+    "latency_retrieve_ms": 0.0,
+    "latency_generate_ms": 768.28,
+    "latency_total_ms": 768.28,
+    "n_total": 1000,
+    "n_has_ans": 696,
+    "n_no_ans": 304,
+    "retrieval_hit_f1": 55.72
+  },
+  "artifacts": {
+    "predictions": "outputs/rag/E5.1-base-oracle/test.jsonl"
+  }
+}
