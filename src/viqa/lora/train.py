@@ -43,10 +43,34 @@ class ChatTokenizer(Protocol):
 
     def apply_chat_template(
         self, conversation: list[dict[str, str]], *, tokenize: bool, add_generation_prompt: bool
-    ) -> list[int]: ...
+    ) -> Any: ...
 
 
 # ---------------------------------------------------------------- phần thuần (CPU)
+def chat_template_ids(
+    tokenizer: ChatTokenizer, messages: list[dict[str, str]], add_generation_prompt: bool
+) -> list[int]:
+    """Gọi `apply_chat_template(tokenize=True)` và luôn trả về `list[int]`.
+
+    Kiểu trả về khác nhau giữa các phiên bản transformers: v4 trả list id, còn v5 trả
+    `BatchEncoding` (một dict có `input_ids`, `attention_mask`). Nếu gọi `list()` thẳng lên dict
+    thì chỉ được danh sách **tên khóa**, prompt và chuỗi đầy đủ trông "bằng nhau" và mọi mẫu bị
+    báo câu trả lời rỗng (lỗi gặp trên Kaggle ngày 01/12/2026). Hàm này lấy `input_ids` nếu
+    là dict, đổi tensor/mảng về list, bỏ chiều batch 1, rồi kiểm tra mọi phần tử là số nguyên.
+    """
+    out: Any = tokenizer.apply_chat_template(
+        messages, tokenize=True, add_generation_prompt=add_generation_prompt
+    )
+    if isinstance(out, Mapping):
+        out = out["input_ids"]
+    if hasattr(out, "tolist"):  # torch.Tensor hoặc numpy.ndarray
+        out = out.tolist()
+    ids = list(out)
+    if len(ids) == 1 and isinstance(ids[0], list | tuple):  # dạng batch [[...]]
+        ids = list(ids[0])
+    if not all(isinstance(i, int) and not isinstance(i, bool) for i in ids):
+        raise TypeError(f"apply_chat_template không trả về danh sách id số nguyên: {ids[:5]!r}")
+    return ids
 def tokenize_sft_example(
     example: Mapping[str, Any], tokenizer: ChatTokenizer, max_seq_len: int
 ) -> dict[str, list[int]] | None:
@@ -66,12 +90,8 @@ def tokenize_sft_example(
     messages = [dict(m) for m in example["messages"]]
     if not messages or messages[-1]["role"] != "assistant":
         raise ValueError(f"{example.get('id')}: mẫu SFT phải kết thúc bằng lượt assistant")
-    prompt_ids = list(
-        tokenizer.apply_chat_template(messages[:-1], tokenize=True, add_generation_prompt=True)
-    )
-    full_ids = list(
-        tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=False)
-    )
+    prompt_ids = chat_template_ids(tokenizer, messages[:-1], add_generation_prompt=True)
+    full_ids = chat_template_ids(tokenizer, messages, add_generation_prompt=False)
     if full_ids[: len(prompt_ids)] != prompt_ids:
         raise ValueError(f"{example.get('id')}: prompt không phải tiền tố của chuỗi đầy đủ")
     if len(full_ids) <= len(prompt_ids):

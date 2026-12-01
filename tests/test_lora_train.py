@@ -4,7 +4,13 @@ from __future__ import annotations
 
 import pytest
 
-from viqa.lora.train import IGNORE_INDEX, pad_batch, tokenize_sft_example, tokenize_sft_split
+from viqa.lora.train import (
+    IGNORE_INDEX,
+    chat_template_ids,
+    pad_batch,
+    tokenize_sft_example,
+    tokenize_sft_split,
+)
 
 PAD = 0
 
@@ -29,6 +35,26 @@ class BrokenPrefixTokenizer(FakeChatTokenizer):
             conversation, tokenize=tokenize, add_generation_prompt=add_generation_prompt
         )
         return [*ids, 1] if add_generation_prompt else ids
+
+
+class DictChatTokenizer(FakeChatTokenizer):
+    """Giống transformers v5: `tokenize=True` trả dict (BatchEncoding), không phải list id."""
+
+    def apply_chat_template(self, conversation, *, tokenize, add_generation_prompt):
+        ids = super().apply_chat_template(
+            conversation, tokenize=tokenize, add_generation_prompt=add_generation_prompt
+        )
+        return {"input_ids": ids, "attention_mask": [1] * len(ids)} if tokenize else ids
+
+
+class BatchedChatTokenizer(FakeChatTokenizer):
+    """Trả id có chiều batch [[...]] (như khi return_tensors được bật rồi gọi tolist)."""
+
+    def apply_chat_template(self, conversation, *, tokenize, add_generation_prompt):
+        ids = super().apply_chat_template(
+            conversation, tokenize=tokenize, add_generation_prompt=add_generation_prompt
+        )
+        return [ids] if tokenize else ids
 
 
 def _example(answer: str = "1765 [2]", is_impossible: bool = False, doc: str = "Đoạn văn.") -> dict:
@@ -128,3 +154,20 @@ def test_pad_batch_right_padding():
     assert batch["input_ids"] == [[5, 6, 7], [8, PAD, PAD]]
     assert batch["attention_mask"] == [[1, 1, 1], [1, 0, 0]]
     assert batch["labels"] == [[-100, 6, 7], [8, -100, -100]]
+
+
+@pytest.mark.parametrize("tok_cls", [DictChatTokenizer, BatchedChatTokenizer])
+def test_chat_template_output_types_give_same_labels(tok_cls):
+    # Lỗi thật trên Kaggle (transformers v5): apply_chat_template trả dict, list(dict) chỉ còn
+    # tên khóa nên mọi mẫu bị báo "câu trả lời rỗng". Kết quả phải giống hệt tokenizer trả list.
+    expected = tokenize_sft_example(_example(), FakeChatTokenizer(), max_seq_len=10_000)
+    assert tokenize_sft_example(_example(), tok_cls(), max_seq_len=10_000) == expected
+
+
+def test_chat_template_ids_rejects_non_integer_output():
+    class TextTokenizer(FakeChatTokenizer):
+        def apply_chat_template(self, conversation, *, tokenize, add_generation_prompt):
+            return "không phải id"
+
+    with pytest.raises(TypeError, match="số nguyên"):
+        chat_template_ids(TextTokenizer(), _example()["messages"], add_generation_prompt=True)
