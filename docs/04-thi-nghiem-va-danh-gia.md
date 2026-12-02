@@ -190,6 +190,12 @@ Gợi ý để giải thích kết quả: câu hỏi ViQuAD được người g�
 1. **Lấy mẫu:** chọn 60 câu từ test1000 (40 có đáp án, 20 không), seed 42, lưu danh sách vào `results/hallucination/sample_qids.txt`. Với 3 điều kiện ta có **180 mẫu**.
 2. **Gán nhãn mù:** `sample_for_annotation.py` xáo thứ tự và bỏ cột điều kiện khỏi file người gán thấy; file khóa để riêng ([03 §3.9](03-luong-du-lieu-va-giao-dien.md#39-gán-nhãn-ảo-giác-resultshallucinationannotations-tv3-tạo-cả-nhóm-điền)).
 3. **Phân công:** 50 mẫu chung để cả 3 người cùng gán (tính κ), 130 mẫu còn lại chia đều. Mỗi người khoảng 93 mẫu, mất 1,5–2 giờ.
+   - **Được phép dùng LLM để gán nhãn** (quyết định của trưởng nhóm, 02/12/2026), với điều kiện ghi rõ nguồn gốc: mọi dòng do LLM gán có cột `note` bắt đầu bằng `[LLM]`, và bảng nguồn nhãn dưới đây phải được cập nhật. Khi báo cáo, κ có annotator là LLM phải được gọi đúng tên (vd. "đồng thuận giữa 2 người và 1 LLM"), không gọi là κ giữa 3 người; mục "Khai báo sử dụng công cụ AI" phải nêu việc này. LLM gán nhãn phải khác bộ chấm tự động ở bước 6 để phép so độ khớp ở E4.2 còn ý nghĩa.
+
+   | File | Người/LLM gán | Ghi chú |
+   |---|---|---|
+   | `batch1_tv1.csv` | LLM: Claude Opus 5.5 (Claude Code), theo `guideline.md`, theo yêu cầu của TV1 | 74/74 mẫu, ngày 02/12/2026; TV1 cần rà lại trước khi tính κ |
+   | `batch1_tv2.csv`, `batch1_tv3.csv` | TV2, TV3 (người) | |
 4. **Bộ nhãn:**
 
 | Nhãn | Định nghĩa |

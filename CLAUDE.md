@@ -38,7 +38,8 @@ File này là hướng dẫn chung cho **Claude Code và cả nhóm** khi làm v
   - Phân tích lỗi QA: `evaluation/error_analysis.py` + `scripts/eval/error_analysis.py`; E1.3 test ra `results/qa/E1.3_breakdown.json` (ví dụ lỗi có văn bản ViQuAD chỉ ở `outputs/`).
   - Kaggle đã lên **transformers v5**: `apply_chat_template(tokenize=True)` trả dict; `TrainingArguments` bỏ `warmup_ratio`, `group_by_length`. `lora/train.py` tự nhận phiên bản (`chat_template_ids`, `compat_training_kwargs`). Eval khi train phải dùng `eval_batch_size: 1` (logits fp32 × vocab 151.936 gây OOM ở batch 4).
   - Runner `run_lora.ipynb` chạy song song trên T4×2 (train GPU 0; index + eval base GPU 1); mỗi tiến trình chỉ thấy một GPU. Output Kaggle tải về nên giải nén vào `outputs/kaggle/`, không vào `results/`.
-  - Còn mở: gán nhãn ảo giác `batch1_tv1.csv` (0/74); gửi `outputs/rag/E5.1-lora-hybrid/test.jsonl` cho TV3 (đợt 2); báo TV3 `max_seq_len = 2048` và `eval_rag.py` hard-code `owner: "tv3"`; CI bootstrap chờ `evaluation/stats.py` (TV2); nộp milestone, tag `v0.3-milestone`.
+  - `batch1_tv1.csv` (74/74) do LLM (Claude) gán theo quyết định của TV1, có ghi nguồn ở docs/04 §8 và cột `note` `[LLM]`; TV1 cần rà lại và báo TV2, TV3.
+  - Còn mở: gửi `outputs/rag/E5.1-lora-hybrid/test.jsonl` cho TV3 (đợt 2); báo TV3 `max_seq_len = 2048` và `eval_rag.py` hard-code `owner: "tv3"`; CI bootstrap chờ `evaluation/stats.py` (TV2); nộp milestone, tag `v0.3-milestone`.
 
 ## 2. Thành viên và phân công
 

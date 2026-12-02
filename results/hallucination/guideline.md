@@ -20,6 +20,11 @@
 - Trong file **hoàn toàn không có thông tin về mô hình, cấu hình hay điều kiện sinh (`exp_id`, `condition`, `qid`)**. Thứ tự các mẫu đã được xáo trộn ngẫu nhiên.
 - Người gán tuyệt đối không tự ý mở file khóa (`key_batch*.csv`) trong suốt quá trình chấm để tránh thiên lệch chủ quan.
 
+### 1.3 Gán nhãn bằng LLM (bổ sung 02/12/2026)
+- Được phép dùng LLM để gán nhãn thay cho một thành viên. Mỗi dòng do LLM gán phải có cột `note` bắt đầu bằng `[LLM]`, và phải ghi tên mô hình vào bảng nguồn nhãn ở `docs/04-thi-nghiem-va-danh-gia.md` §8.
+- LLM cũng tuân thủ nguyên tắc mù: chỉ được đọc file CSV cá nhân, không được đọc file khóa.
+- Khi tính và báo cáo κ, phải ghi rõ annotator nào là LLM.
+
 ---
 
 ## 2. Hệ thống 6 nhãn đánh giá (Taxonomy)
