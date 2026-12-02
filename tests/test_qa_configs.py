@@ -38,7 +38,7 @@ def test_config_is_consistent(path: Path) -> None:
 
 
 def test_large_configs_use_memory_savers() -> None:
-    for name in ("xlmr_large.yaml", "phobert_large.yaml"):
+    for name in ("xlmr_large.yaml", "phobert_large.yaml", "phobert_large_matched_steps.yaml"):
         tr = load_config(REPO_ROOT / "configs" / "qa" / name, [])["train"]
         assert tr["gradient_checkpointing"] and tr["batch_size"] <= 4
 
