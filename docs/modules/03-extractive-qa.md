@@ -29,7 +29,9 @@ configs/qa/
 ├── xlmr_base.yaml       T1   (E1.0, E1.1, E1.5, E1.7 dùng chung, khác nhau qua --set)
 ├── xlmr_large.yaml      T2   (E1.3)
 ├── phobert_base.yaml    T2   (E1.2, E1.6)
-└── phobert_large.yaml   T2–T3 (E1.4, tùy chọn)
+├── phobert_base_v1.yaml T4  (E1.8: phobert-base v1, cấu hình E1.2)
+├── phobert_large.yaml   T2–T3 (E1.4, tùy chọn)
+└── phobert_large_matched_steps.yaml  T4 (E1.9: large, số bước bằng E1.2)
 scripts/qa/
 ├── train_qa.py          T1
 ├── eval_qa.py           T1–T2

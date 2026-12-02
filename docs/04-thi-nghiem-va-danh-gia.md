@@ -82,6 +82,8 @@ Mọi metric RAG được phân tách theo **(a)** có hay không có đáp án 
 | E1.5 | Ablation độ dài | `max_length` ∈ {256, 384, 512} × stride ∈ {64, 128} | val | MR | T3 |
 | E1.6 | Ablation tách từ | PhoBERT có tách từ và không tách từ | val | MR | T3 |
 | E1.7 | Sweep lr | {2e-5, 3e-5, 5e-5}, 1 epoch | val | MR | T2 |
+| E1.8 | PhoBERT-base v1 (`vinai/phobert-base`) | Y hệt E1.2, chỉ đổi checkpoint pretrain (20GB thay vì 140GB): tách dữ liệu pretrain khỏi kích thước khi so với E1.4. **Chưa chạy** | test | TC | T4 |
+| E1.9 | PhoBERT-large, số bước bằng E1.2 | Như E1.4 nhưng batch 4 × grad-acc 4, 3 epoch (≈ 3·N/16 bước như E1.2; lr giữ 1,5e-5). **Chưa chạy** | test | TC | T4 |
 
 ### E2: Retrieval (TV2)
 
