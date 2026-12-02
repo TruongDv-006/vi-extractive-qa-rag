@@ -1,0 +1,49 @@
+% 3. Method (khoảng 2 trang).
+% Cung cấp nội dung: TV1 (QA, QLoRA), TV2 (retrieval), TV3 (RAG, prompt). TV1 biên tập.
+% Bắt buộc: Hình 1 kiến trúc; hàm loss; cửa sổ trượt và ngưỡng null; BM25, dense, fusion;
+% prompt; QLoRA; Bảng "nhóm tự cài vs dùng thư viện" (docs/06 §5, CLAUDE.md §7).
+% Số liệu (nếu có) lấy từ results/, không lấy từ trí nhớ.
+\section{Phương pháp}
+\label{sec:method}
+
+\paragraph{Tổng quan.}
+% TODO(TV1): Hình 1: sơ đồ hai hệ thống và điểm gặp nhau ở E3.8 (reader sau retriever).
+%   File hình đặt ở ../shared/figures/ (TV2 sinh bằng scripts/report/ nếu là hình số liệu).
+\todo{Đoạn tổng quan và Hình 1 kiến trúc (TV1).}
+
+\subsection{Extractive QA}
+\label{sec:method_qa}
+% TODO(TV1): span head và loss (CE_start + CE_end)/2; cửa sổ trượt tự cài (max_length,
+%   doc_stride); n-best; null_odds và ngưỡng τ tune trên val; căn chỉnh ký tự <-> từ <-> subword
+%   cho PhoBERT. Có thể chuyển gọn từ reports/milestone/section_qa_draft.tex.
+Nhóm fine-tune XLM-R \citep{conneau-etal-2020-unsupervised} và PhoBERT
+\citep{nguyen-tuan-nguyen-2020-phobert}.
+\todo{Mô tả mô hình QA (TV1).}
+
+\subsection{Truy hồi}
+\label{sec:method_retrieval}
+% TODO(TV2): BM25 tự cài (inverted index, IDF), dense (BGE-M3 + FAISS), hybrid (RRF, weighted
+%   alpha), chunking kho quy chế.
+\todo{Mô tả retriever (TV2).}
+
+\subsection{Sinh câu trả lời kèm nguồn}
+\label{sec:method_rag}
+% TODO(TV3): LLM đã chốt, prompt (có prompt_version), đánh số đoạn, câu từ chối chuẩn,
+%   hậu xử lý trích nguồn, greedy decoding.
+\todo{Mô tả pipeline RAG và prompt (TV3).}
+
+\subsection{QLoRA cho LLM nhỏ}
+\label{sec:method_lora}
+% TODO(TV1): dữ liệu SFT (đoạn gốc + 2--4 đoạn nhiễu BM25, có mẫu NoAns), mask loss chỉ trên
+%   câu trả lời, NF4 4-bit, r = 16, max_seq_len = 2048. Có thể chuyển gọn từ
+%   reports/milestone/section_lora_draft.tex.
+Nhóm dùng QLoRA \citep{dettmers2023qlora}.
+\todo{Mô tả QLoRA (TV1).}
+
+\subsection{Phần nhóm tự cài và phần dùng thư viện}
+\label{sec:method_impl}
+% TODO(TV1): Bảng tự cài vs thư viện. Mỗi người điền dòng của module mình (CLAUDE.md §2, §7):
+%   tự cài: BM25, span head và loss, tiền/hậu xử lý QA, căn chỉnh span PhoBERT, fusion hybrid,
+%   pipeline RAG, các metric, đánh giá ảo giác;
+%   thư viện: transformers, sentence-transformers, FAISS, peft, bitsandbytes, Gradio...
+\todo{Bảng tự cài vs thư viện (TV1 tổng hợp, TV2 và TV3 điền phần mình).}

@@ -1,0 +1,29 @@
+% 5. Analysis (khoảng 1,75 trang).
+% Cung cấp nội dung: cả nhóm. TV1 biên tập.
+% Bắt buộc: ablation; phân tích lỗi (loại câu hỏi, lỗi truy hồi); ảo giác (Bảng 5, Hình 4);
+% ví dụ đầu ra tốt và xấu. Kết quả không như kỳ vọng thì nêu giả thuyết kèm bằng chứng.
+% Lưu ý giấy phép: ví dụ trích từ ViQuAD phải ngắn, ghi nguồn; không dán ngữ cảnh dài.
+\section{Phân tích}
+\label{sec:analysis}
+
+\subsection{Ablation}
+% TODO(TV1): E1.5 (max_length/doc_stride), E1.6 (PhoBERT có/không tách từ), E1.7 (lr).
+% TODO(TV2): E2.9 lưới BM25, E2.10 fusion, E6.3 cách chia chunk.
+% TODO(TV3): top-k (E3.6), few-shot nếu có.
+\todo{Ablation (cả nhóm).}
+
+\subsection{Phân tích lỗi}
+% TODO(TV1): E1.3 theo loại câu hỏi, độ dài đáp án, ma trận HasAns/NoAns
+%   (results/qa/E1.3_breakdown.json); phân rã khoảng cách E3.8 so với oracle.
+% TODO(TV2): 50 lỗi truy hồi (results/retrieval/error_analysis_50.csv), ghi rõ nhãn có AI hỗ trợ.
+\todo{Phân tích lỗi (TV1, TV2).}
+
+\subsection{Ảo giác}
+% TODO(TV3): Bảng 5, Hình 4: phân bố 6 nhãn theo điều kiện (closed-book, RAG-hybrid, + LoRA);
+%   độ đồng thuận (gọi đúng là "giữa 2 người và 1 LLM" nếu dùng batch1_tv1.csv, docs/04 §8);
+%   độ khớp bộ chấm tự động với nhãn tay.
+\todo{Đánh giá ảo giác (TV3).}
+
+\subsection{Ví dụ đầu ra}
+% TODO(TV3): 1--2 ví dụ tốt và 1--2 ví dụ xấu (kho quy chế ưu tiên, không vướng giấy phép).
+\todo{Ví dụ tốt và xấu (TV3).}

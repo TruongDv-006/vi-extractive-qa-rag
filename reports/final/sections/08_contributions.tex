@@ -1,0 +1,54 @@
+% Đóng góp của thành viên (bắt buộc, không tính vào 8 trang).
+% Cung cấp nội dung: TV1 (bản nháp 02/12/2026). Mỗi thành viên đọc lại dòng của mình.
+%
+% Nguồn của cột "Phần việc chính": phân công module ở CLAUDE.md §2, cột "Người" của sổ thí nghiệm
+% results/README.md, trường "author" trong data/manual/quyche_qa_test.jsonl, và lịch sử git
+% (git log --author, chỉ đọc).
+%
+% Số commit theo tác giả tại 02/12/2026 (git shortlog -sn --all), chỉ để tham khảo:
+%   TruongDv-006 137, Hoan1710 24, DoDuyHung2346 19, "Truong Dinh Van" 3.
+%   KHÔNG dùng số commit để tính %: số commit phụ thuộc thói quen chia commit, và nhiều commit
+%   của TV1 là tài liệu, báo cáo và merge.
+% TODO(TV1): xác nhận "Truong Dinh Van" (3 commit, README.md và .gitignore) là tài khoản thứ hai
+%   của TV1.
+%
+% TODO(TV1): điền cột % (đang để ?? màu đỏ) sau khi cả nhóm thống nhất (tổng 100%). Ghi cách ước lượng trong một câu
+%   dưới bảng (vd. theo giờ làm thực tế so với docs/01 §3, hay theo đồng thuận của nhóm).
+\section*{Đóng góp của thành viên}
+\label{sec:contributions}
+
+Bảng~\ref{tab:contrib} liệt kê phần việc chính của từng thành viên. Cả ba người cùng viết phần của
+mình trong báo cáo và cùng review chéo code và báo cáo.
+\todo{Một câu nêu cách ước lượng tỉ lệ đóng góp (TV1).}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\columnwidth}
+                >{\raggedright\arraybackslash}p{0.58\columnwidth}
+                >{\centering\arraybackslash}p{0.07\columnwidth}@{}}
+\toprule
+\textbf{Thành viên} & \textbf{Phần việc chính} & \textbf{\%} \\
+\midrule
+Đinh Văn Trường (TV1, trưởng nhóm)
+  & Dữ liệu ViQuAD 2.0; fine-tune XLM-R và PhoBERT (E1.1--E1.7): cửa sổ trượt, n-best, ngưỡng
+    null, căn chỉnh span cho PhoBERT; phân tích lỗi QA; pipeline retriever + reader (E3.8);
+    dữ liệu SFT và QLoRA (E5.1); 25 câu hỏi quy chế; viết và biên tập các báo cáo.
+  & \textcolor{red}{??} \\
+\addlinespace
+Đỗ Duy Hưng (TV2)
+  & Hạ tầng chung (chuẩn hóa văn bản, cấu hình, CI); BM25 tự cài, dense, hybrid và các thí
+    nghiệm truy hồi (E2.x, E6.1, E6.3); kho quy chế, chia chunk, qrels; phân tích lỗi truy hồi;
+    sinh bảng và hình; 35 câu hỏi quy chế; gán nhãn ảo giác.
+  & \textcolor{red}{??} \\
+\addlinespace
+Nguyễn Tiến Hoan (TV3)
+  & LLM và prompt; pipeline RAG và các thí nghiệm RAG (E3.x); metric RAG; giao thức và công cụ
+    gán nhãn ảo giác; demo Gradio; slide; 25 câu hỏi quy chế; gán nhãn ảo giác.
+  & \textcolor{red}{??} \\
+\bottomrule
+\end{tabular}
+\caption{Phần việc chính và tỉ lệ đóng góp ước tính của từng thành viên.}
+\label{tab:contrib}
+\end{table}
+% TODO(TV2, TV3): đọc lại dòng của mình, bổ sung việc còn thiếu (vd. thí nghiệm tuần 4).

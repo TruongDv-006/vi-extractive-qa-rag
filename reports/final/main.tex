@@ -1,0 +1,76 @@
+% Báo cáo cuối -- Đề tài 10: Hỏi đáp tiếng Việt bằng extractive QA và RAG
+% Biên dịch bằng XeLaTeX:  cd reports/final && latexmk main.tex
+% (Overleaf: Menu -> Compiler -> XeLaTeX, upload kèm acl.sty, acl_natbib.bst, references.bib,
+%  thư mục sections/ và các hình, bảng dùng tới trong ../shared)
+%
+% TRẠNG THÁI (02/12/2026): mới là KHUNG. Mỗi mục là một file trong sections/, đầu file ghi người
+% cung cấp nội dung (theo docs/06 §5 và task T4-ALL-01 ở docs/01 §10). TV1 viết và biên tập toàn
+% bộ. Đã có bản nháp: Đóng góp thành viên và Khai báo sử dụng công cụ AI (TV1).
+%
+% Thứ tự mục theo đề (docs/06 §5, đủ 11 mục): Abstract, 1 Introduction, 2 Related Work, 3 Method,
+% 4 Experiments, 5 Analysis, 6 Conclusion, Limitations, Đóng góp thành viên (kèm Khai báo AI),
+% References, Appendix.
+% Giới hạn: 8 trang nội dung (Abstract đến hết Conclusion). Limitations, Đóng góp thành viên,
+% References và Appendix không tính vào 8 trang.
+%
+% Trước khi nộp: xóa \todo{...} còn sót (tìm "TODO" trong sections/), chạy checklist docs/06 §7,
+% đặt tên PDF là NhomXX_DeTai10.pdf.
+\documentclass[11pt]{article}
+
+% Chế độ không ẩn danh (bắt buộc theo đề), khổ A4 là mặc định của acl.sty.
+\usepackage[final]{acl}
+
+% Tiếng Việt với XeLaTeX (giống proposal, milestone): TeX Gyre Termes là bản Times đủ dấu.
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setmonofont{Inconsolatazi4}[Scale=MatchLowercase]
+\usepackage[vietnamese]{babel}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+
+% Hình và bảng sinh từ results/ bằng scripts/report/ (TV2) nằm ở ../shared.
+\graphicspath{{../shared/figures/}{figures/}}
+
+% Đánh dấu chỗ chưa viết trong bản nháp: hiện chữ đỏ trong PDF để không bỏ sót.
+% Trước khi nộp, đổi thân lệnh thành rỗng để chắc không còn dấu nào lọt vào PDF.
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{Hỏi đáp tiếng Việt: trích xuất câu trả lời và truy hồi kết hợp sinh}
+% TODO(TV1): chốt tiêu đề cuối cùng.
+
+% MSSV lấy từ milestone đã nộp. TODO(TV1): xác nhận lại MSSV của TV1 và TV2
+% (CLAUDE.md §2 vẫn để trống), thêm số nhóm nếu đề yêu cầu.
+\author{Đinh Văn Trường \\ 24022478 \And
+  Đỗ Duy Hưng \\ 24022346 \And
+  Nguyễn Tiến Hoan \\ 24022334 \AND
+  Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{sections/00_abstract}
+\end{abstract}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_method}
+\input{sections/04_experiments}
+\input{sections/05_analysis}
+\input{sections/06_conclusion}
+
+% ---- Các mục dưới đây không tính vào giới hạn 8 trang ----
+\input{sections/07_limitations}
+\input{sections/08_contributions}
+\input{sections/09_ai_declaration}
+
+\bibliography{references}
+
+\appendix
+\input{sections/10_appendix}
+
+\end{document}

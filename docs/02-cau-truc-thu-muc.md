@@ -31,7 +31,8 @@ viqa-rag/
 ├── configs/                           [có]   cấu hình thí nghiệm (YAML)
 │   ├── README.md                      [có]
 │   ├── base.yaml                      T1·TV2 seed, đường dẫn, W&B, thiết bị
-│   ├── qa/                            [có]   xlmr_base, xlmr_large, phobert_base, phobert_large (.yaml)       T1–T2·TV1
+│   ├── qa/                            [có]   xlmr_base, xlmr_large, phobert_base, phobert_large,
+│   │                                         phobert_base_v1 (E1.8), phobert_large_matched_steps (E1.9)      T1–T4·TV1
 │   ├── retrieval/                     [có]   bm25_syllable, bm25_word, dense_me5_base, dense_bge_m3,
 │   │                                         dense_vi_biencoder, hybrid_rrf, hybrid_weighted, rerank_bge      T1–T3·TV2
 │   ├── rag/                           [có]   closed_book, rag_bm25, rag_dense, rag_hybrid, rag_oracle,
@@ -108,7 +109,14 @@ viqa-rag/
 │   ├── proposal/                      [có]   main.tex, latexmkrc (XeLaTeX), NhomXX_DeTai10_Proposal.pdf     T1·TV1
 │   ├── milestone/                     [có]   main.tex, latexmkrc, NhomXX_DeTai10_Milestone.pdf; section_*_draft.tex     T3·TV1
 │   ├── giai-thich/                    [gitignore] tài liệu giải thích cá nhân của TV1, chỉ có ở máy local   T2·TV1
-│   └── final/                         [có]   main.tex, sections/*.tex, NhomXX_DeTai10.pdf                    T4·TV1
+│   └── final/                         [có]   khung main.tex (\input từng mục), latexmkrc (XeLaTeX, dùng ../shared); NhomXX_DeTai10.pdf   T4·TV1
+│       └── sections/                  [có]   mỗi mục một file, đầu file ghi người cung cấp nội dung (docs/06 §5)
+│           ├── 00_abstract.tex · 01_introduction.tex · 02_related_work.tex · 03_method.tex   (khung, TODO)
+│           ├── 04_experiments.tex · 05_analysis.tex · 06_conclusion.tex                       (khung, TODO)
+│           ├── 07_limitations.tex           Hạn chế (TV2), không tính 8 trang                (khung, TODO)
+│           ├── 08_contributions.tex         Đóng góp thành viên, bảng kèm % (TV1)            (nháp, chờ điền %)
+│           ├── 09_ai_declaration.tex        Khai báo sử dụng công cụ AI (TV1)                (nháp)
+│           └── 10_appendix.tex              Phụ lục (cả nhóm)                                 (khung, TODO)
 │
 ├── slides/                            [có]   README.md, NhomXX_DeTai10_slides.pdf (T4·TV3)
 │
