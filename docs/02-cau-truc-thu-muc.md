@@ -97,7 +97,7 @@ viqa-rag/
 │   ├── qa/ retrieval/ rag/ lora/      [có]   E*.json, llm_smoke_test.md, lora/sft_data_v1.md
 │   ├── hallucination/                 [có]   guideline.md, sample_qids.txt, E4.*.json
 │   │   └── annotations/               [có]   batch*_tv*.csv (nhãn tay), key_batch*.csv
-│   ├── figures/                       [có]   *.pdf / *.png cho báo cáo
+│   ├── figures/                       [có]   *.pdf / *.png cho báo cáo (recall_at_k, qa_f1_by_question_type, qa_outcomes_e1.6)
 │   └── tables/                        [có]   *.tex / *.csv cho báo cáo; v1_summary.md (bảng v1 điền tay, T2·TV1)
 │
 ├── outputs/                           (ignore, tự sinh) qa/, retrieval/, rag/, lora/, cache/

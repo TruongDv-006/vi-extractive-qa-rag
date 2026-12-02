@@ -111,6 +111,7 @@ notebooks/analysis/          10_tv1_…, 20_tv2_…, 30_tv3_…
 | `scripts/eval/error_analysis.py --exp E1.3 [--split test]` | Phân tích lỗi QA từ `outputs/qa/<exp>/predictions_<split>.json` (RAG và ma trận "truy hồi × trả lời" chưa làm) | `results/qa/<exp>_breakdown.json` (số tổng hợp) và `outputs/qa/<exp>/failures_<split>.csv` (ví dụ lỗi có văn bản ViQuAD, KHÔNG commit) |
 | `scripts/report/make_tables.py` | Đọc `results/*/E*.json`, sinh Bảng 2–5 ([04 §4](../04-thi-nghiem-va-danh-gia.md#4-bảng-và-hình-dự-kiến-trong-báo-cáo)) dạng LaTeX (booktabs) và CSV; in đậm giá trị tốt nhất mỗi cột; tỉ lệ để 1–2 chữ số thập phân; kết quả xác định | `results/tables/*.tex`, `*.csv` |
 | `scripts/report/make_figures.py` | Hình 2–4: đường cong Recall@k, F1 theo loại câu hỏi, phân bố nhãn ảo giác. Xuất vector PDF cho báo cáo và PNG cho slide | `results/figures/*.pdf`, `*.png` |
+| `notebooks/analysis/10_tv1_qa-error-analysis.ipynb` | Phân tích lỗi QA (E1.3 test, E1.6 và E1.5 val) bằng `error_analysis.analyze`; đối chiếu EM/F1 với `results/qa/*.json`; vẽ Hình 3 `qa_f1_by_question_type` và hình phụ `qa_outcomes_e1.6`. Output chỉ có số tổng hợp, không có văn bản ViQuAD | `results/figures/qa_*.pdf`, `*.png` |
 
 ## 5. Quy ước kết quả
 

@@ -28,10 +28,17 @@ File này là hướng dẫn chung cho **Claude Code và cả nhóm** khi làm v
   - Đã chạy `prepare_quyche.py` trên file quy chế thật (`data/raw/quyche/`, sha256 khớp bản TV2): 145 chunk, 60 qrels; mọi câu có đáp án đều ánh xạ được chunk, kết quả trùng bản TV2 đã commit.
 - **29/11/2026, E5.1 QLoRA (T3-TV1-01/02), code xong, chưa chạy GPU:** `lora/train.py` (mask loss chỉ trên câu trả lời, bỏ mẫu quá dài, `transformers.Trainer` thay `trl`), `scripts/lora/train_lora.py`, `configs/lora/qwen2.5-1.5b_qlora.yaml`, `configs/rag/rag_hybrid_lora.yaml`, `notebooks/colab/run_lora.ipynb`, `tests/test_lora_train.py`.
   - Đã chốt `max_seq_len = 2048` (batch 2 × accum 8) bằng số đo: với 1024 thì 75% mẫu SFT vượt; 2048 bỏ 101/8000 mẫu. `few_shot` giữ `false`. Cần báo TV3.
-  - Còn mở: smoke test rồi chạy đủ trên Kaggle; gộp `results/lora/E5.1.json`; TODO(TV1) trong `section_qa_draft.tex`.
+  - Đã chạy xong ngày 02/12/2026 (xem mục 02/12 bên dưới).
 - **29/11/2026, bộ câu hỏi quy chế v3 (85 câu):** thêm 25 câu TV1 (`qc_q061`–`qc_q085`, 21 có đáp án, 4 NoAns, soạn có hỗ trợ AI, cần khai báo trong báo cáo). Audit `quyche85-v3` qua `audit_questions`; `prepare_quyche` ra 85 qrels; `expected_questions: 85` trong `configs/retrieval/week3.yaml`.
   - E6.1 v3 `partial`: BM25 R@1 87,50% trên 72 HasAns (câu cũ 82,35% như v2, câu TV1 100%, tức câu TV1 quá sát từ ngữ văn bản). Kết quả 60 câu giữ ở `results/retrieval/E6.1_quyche60_v2.json`.
   - Còn mở: dense/hybrid E6.1 trên GPU (`eval_quyche.py --build-dense`); E6.2 (TV3) chạy lại trên 85 câu bằng GPU và chấm tay 2 người; cân nhắc diễn đạt lại câu TV1 cho khó hơn.
+- **02/12/2026, tuần 3 phần TV1, thí nghiệm GPU xong** (commit thẳng vào `main`):
+  - **E5.1** (test1000): LoRA so với base 1.5B, hybrid F1 31,43 → 49,67, oracle 41,68 → 63,60, trích nguồn đúng hybrid 22,84 → 49,71. Ở hybrid, mức tăng chủ yếu do biết từ chối (NoAns 14,47 → 69,74; HasAns F1 chỉ +2,06), đổi lại từ chối sai 5,6% → 39,08%. Adapter `truongdinh/viqa-qwen2.5-1.5b-qlora-E5.1` (private); bảng gộp bằng `scripts/lora/compare_base_lora.py` → `results/lora/E5.1.json`.
+  - **E1.5** (val, XLM-R-base 1 epoch): 6 cấu hình chỉ trong 54,30–55,22, mặc định 384×128 tốt nhất. **E1.6** (val): PhoBERT có tách từ 70,90, không tách từ 66,44, chênh lệch nằm ở NoAns.
+  - Phân tích lỗi QA: `evaluation/error_analysis.py` + `scripts/eval/error_analysis.py`; E1.3 test ra `results/qa/E1.3_breakdown.json` (ví dụ lỗi có văn bản ViQuAD chỉ ở `outputs/`).
+  - Kaggle đã lên **transformers v5**: `apply_chat_template(tokenize=True)` trả dict; `TrainingArguments` bỏ `warmup_ratio`, `group_by_length`. `lora/train.py` tự nhận phiên bản (`chat_template_ids`, `compat_training_kwargs`). Eval khi train phải dùng `eval_batch_size: 1` (logits fp32 × vocab 151.936 gây OOM ở batch 4).
+  - Runner `run_lora.ipynb` chạy song song trên T4×2 (train GPU 0; index + eval base GPU 1); mỗi tiến trình chỉ thấy một GPU. Output Kaggle tải về nên giải nén vào `outputs/kaggle/`, không vào `results/`.
+  - Còn mở: gán nhãn ảo giác `batch1_tv1.csv` (0/74); gửi `outputs/rag/E5.1-lora-hybrid/test.jsonl` cho TV3 (đợt 2); báo TV3 `max_seq_len = 2048` và `eval_rag.py` hard-code `owner: "tv3"`; CI bootstrap chờ `evaluation/stats.py` (TV2); nộp milestone, tag `v0.3-milestone`.
 
 ## 2. Thành viên và phân công
 

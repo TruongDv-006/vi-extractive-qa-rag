@@ -159,6 +159,30 @@ Số liệu lấy từ `results/qa/E1.*.json`, [results/README.md](../results/RE
 | 70 | `qa_metrics.py` (`evaluate`) | Vì sao luôn báo HasAns và NoAns riêng? | Số tổng che mất đánh đổi do τ: E1.0 có NoAns 85,59 nhưng HasAns F1 chỉ 11,10; E1.7 lr 5e-5 có HasAns cao nhất nhưng NoAns thấp nhất. Model "luôn trả rỗng" vẫn được 30,44 F1 test |
 | 71 | `train.py` | Val vừa dùng chọn epoch, vừa tune τ. Có sao không? | Có thiên lệch nhẹ: số val lạc quan hơn thực tế (vd. E1.3 val F1 74,59, test 72,07). Vì vậy chỉ báo cáo số **test**, và test không dùng để chọn bất cứ thứ gì |
 
+### 4.3 Câu hỏi về code TV1 tuần 3: ablation, phân tích lỗi, QLoRA (E1.5, E1.6, E5.1)
+
+**Ablation và phân tích lỗi QA**
+
+| # | File | Câu hỏi | Ý chính |
+|---|---|---|---|
+| 72 | `results/qa/E1.5.json` | E1.5 cho thấy gì về `max_length`/`doc_stride`? | 6 cấu hình chỉ trong 54,30–55,22 F1 val, mặc định 384×128 tốt nhất (khớp E1.7-lr3e-5 = 55,10, tức tái lập được). Đánh đổi: cửa sổ dài và stride lớn → HasAns F1 tăng (59,69 → 66,33) vì đáp án ít bị cắt giữa hai cửa sổ, nhưng NoAns giảm (43,74 → 29,77). Giả thuyết (chưa kiểm chứng): cửa sổ dài chứa nhiều câu "gần đúng" hơn nên span score dễ thắng null score; cần xem τ và null_odds từng cấu hình. Chỉ 1 epoch, chênh 0,9 F1 có thể nằm trong nhiễu seed |
+| 73 | `results/qa/E1.6.json`, `phobert_align.py` | Vì sao PhoBERT không tách từ thì kém hơn, và kém ở đâu? | PhoBERT được pretrain trên văn bản đã tách từ (`Hà_Nội`); đưa âm tiết rời là lệch phân phối với lúc pretrain. Giảm 4,46 F1 (70,90 → 66,44), nhưng HasAns F1 gần như giữ (68,57 → 67,89); giảm chủ yếu ở NoAns (75,67 → 63,50): mô hình vẫn tìm được span nhưng kém hơn trong việc nhận ra "không có đáp án" |
+| 74 | `evaluation/error_analysis.py` (`question_type`) | Vì sao phân loại câu hỏi phải khớp theo âm tiết, và vì sao có thứ tự ưu tiên? | So chuỗi con thì "ai" khớp nhầm trong "hai", "lại", "mai". Thứ tự: cụm dài trước cụm ngắn chứa nó ("như thế nào" là HOW trước "nào" là WHAT; "năm bao nhiêu" là TIME trước "bao nhiêu" là NUMBER, còn "bao nhiêu năm" là khoảng thời gian nên vẫn NUMBER) |
+| 75 | `error_analysis.py` (`outcome_of`, `qa_confusion`) | Sáu kết cục là gì, E1.3 lỗi nhiều nhất ở đâu? | exact, partial (lệch biên span), wrong_span, false_empty (trả rỗng sai), hallucinated (NoAns mà vẫn trả lời), correct_empty. E1.3 test: partial 572 > false_empty 460 > hallucinated 331 ≫ wrong_span 67 → lỗi chủ yếu là **biên** span và **quyết định null**, hiếm khi chọn sai hẳn chỗ |
+| 76 | `error_analysis.py` (`breakdown`) | Vì sao đọc F1 theo nhóm phải xem kèm số câu NoAns của nhóm? | NoAns chỉ có điểm 0 hoặc 100, nên nhóm có nhiều NoAns thì F1 dao động mạnh mà không phản ánh chất lượng trích span. Vì vậy bảng có thêm `n_no_ans` và bảng riêng chỉ trên HasAns |
+| 77 | `scripts/eval/error_analysis.py` | Vì sao ví dụ lỗi ghi vào `outputs/` mà không vào `results/`? | Ví dụ chứa câu hỏi và ngữ cảnh ViQuAD thật; giấy phép ViQuAD không cho phân phối lại. `results/` (có commit) chỉ chứa số tổng hợp |
+
+**QLoRA (E5.1)**
+
+| # | File | Câu hỏi | Ý chính |
+|---|---|---|---|
+| 78 | `lora/train.py` (`tokenize_sft_example`) | Mask loss chỉ trên câu trả lời làm thế nào? | Mã hóa hai lần bằng cùng chat template: prompt (đến `<\|im_start\|>assistant\n`) và chuỗi đầy đủ. Prompt phải là tiền tố của chuỗi đầy đủ; phần còn lại (câu trả lời + `<\|im_end\|>`) giữ nhãn, prompt gán −100 để CrossEntropy bỏ qua. Mẫu dài hơn `max_seq_len` bị **bỏ**, không cắt (cắt phải mất câu trả lời, cắt trái lệch prompt so với lúc suy luận) |
+| 79 | `configs/lora/qwen2.5-1.5b_qlora.yaml` | QLoRA gồm những gì, vì sao chạy được trên T4? | Trọng số nền lượng tử NF4 4-bit (~1 GB cho 1.5B), double quant, compute fp16 (T4 không có bf16); chỉ học ma trận LoRA A, B (r=16, α=32 → scale 2) trên attention và MLP: 18,5M/1,56B tham số (1,18%). Optimizer paged AdamW 8-bit, gradient checkpointing |
+| 80 | `configs/lora/...yaml` (`eval_batch_size`) | Vì sao train batch 2 chạy được mà eval batch 4 lại OOM? | Logits = batch × số token × vocab 151.936, ép fp32 khi tính loss: 4 chuỗi ~1.770 token cần ~4 GiB một lần. Train batch 2 ≤ 4.096 token, và `group_by_length` đưa batch dài nhất lên đầu nên trường hợp xấu nhất đã chạy qua ở bước 1. Sửa: `eval_batch_size: 1` (không đổi kết quả huấn luyện) |
+| 81 | `results/lora/E5.1.json` | LoRA tăng F1 hybrid 18 điểm. Có phải mô hình "trả lời giỏi hơn"? | Không hẳn: HasAns F1 chỉ +2,06; mức tăng chủ yếu từ NoAns (14,47 → 69,74), tức mô hình học được **từ chối**. Đổi lại từ chối sai tăng 5,6% → 39,08%. Với oracle (đoạn đúng chắc chắn có), HasAns F1 tăng rõ (+9,94) và trích nguồn đúng 53,3 → 83,19. Giả thuyết: tỉ lệ mẫu từ chối trong SFT, cộng với đoạn nhiễu của retriever, làm mô hình từ chối khi không chắc; kiểm chứng bằng E5.2 |
+| 82 | `lora/train.py` (`chat_template_ids`, `compat_training_kwargs`) | Kaggle lên transformers v5 làm hỏng gì, sửa thế nào? | (1) `apply_chat_template(tokenize=True)` trả dict thay vì list id → `list()` chỉ ra tên khóa, mọi mẫu bị báo "câu trả lời rỗng"; sửa bằng cách lấy `input_ids`. (2) `TrainingArguments` bỏ `warmup_ratio` (dùng `warmup_steps` số thực < 1) và `group_by_length` (dùng `train_sampling_strategy`); code đọc danh sách trường của bản đang cài để chọn tên, và báo mọi tham số không hỗ trợ một lần |
+| 83 | `notebooks/colab/run_lora.ipynb` | Vì sao mỗi tiến trình chỉ thấy một GPU dù máy có 2? | `Trainer` thấy 2 GPU sẽ bọc mô hình 4-bit bằng `DataParallel`, dễ lỗi. Đặt `CUDA_VISIBLE_DEVICES` cho từng tiến trình: GPU 0 train, GPU 1 build index và eval base song song (base không cần adapter), xong train thì 2 lần eval LoRA chia cho 2 GPU |
+
 ## 5. TV2: Retrieval và hạ tầng
 
 | # | Câu hỏi | Ý chính |
