@@ -94,8 +94,10 @@ vượt $100 - 16{,}81 = 83{,}19\%$. Như vậy, trong các câu HasAns mà hệ
 đều nằm nguyên văn trong đoạn được trích. Reader có thể chọn sai span, nhưng không thể bịa ra
 nội dung ngoài tài liệu.
 
-\emph{Tham khảo với RAG dùng LLM.} Trên cùng \texttt{test1000}, RAG sinh bằng
-Qwen2.5-7B-Instruct 4-bit \citep{qwen2025qwen25} với BM25 âm tiết (E3.2, phần của TV3) đạt
-F1~52,92 và mất khoảng 4.450~ms/câu, so với 133~ms/câu của reader. Hai hệ thống khác cả
-retriever lẫn bộ sinh, và số của E3.2 còn đang được kiểm tra lại, nên nhóm \textbf{chưa} rút ra
-kết luận. Phép so sánh công bằng sẽ là E3.4 (cùng retriever hybrid, sinh bằng LLM).
+\emph{So sánh với RAG dùng LLM.} Trên cùng \texttt{test1000} và cùng retriever hybrid top-5,
+RAG sinh bằng Qwen2.5-7B-Instruct 4-bit \citep{qwen2025qwen25} (E3.4, phần của TV3) đạt
+F1~53,66 và trích nguồn đúng 69,40\%, thấp hơn reader (63,72 và 71,84\%). Như vậy, với cùng
+các đoạn truy hồi, reader extractive chính xác hơn LLM 7B 10,06 F1. Độ trễ của E3.4 (khoảng
+5.036~ms/câu, so với 133~ms/câu của reader) chỉ mang tính tham khảo, vì hai lần chạy không ghi
+cùng cấu hình phần cứng.
+% Số liệu: results/rag/E3.4.json (f1, citation_acc, latency); results/rag/E3.8.json.

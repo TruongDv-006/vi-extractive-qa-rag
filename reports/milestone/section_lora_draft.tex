@@ -19,6 +19,9 @@ và retriever hybrid top-5, ở hai chế độ \emph{hybrid} và \emph{oracle} 
 tiết huấn luyện ở Phụ lục~\ref{app:tv1_lora}.
 
 % Số liệu: results/lora/E5.1.json (runs, delta_lora_minus_base). test1000: 696 HasAns, 304 NoAns.
+% Số liệu: results/rag/E3.4.json (dòng 7B, hybrid) và results/rag/E3.5.json (dòng 7B, oracle).
+% E3.4/E3.5: Qwen2.5-7B-Instruct 4-bit, cùng test1000, hybrid_rrf top-5 (oracle: top-1), prompt v1,
+% nhưng few_shot=true (configs/rag/rag_hybrid.yaml, rag_oracle.yaml); E5.1 dùng few_shot=false.
 % Tỉ lệ 32,15% mẫu SFT không có đáp án: lấy từ results/lora/sft_data_v1.md (như main.tex).
 \begin{table}[t]
 \centering\footnotesize
@@ -30,19 +33,24 @@ tiết huấn luyện ở Phụ lục~\ref{app:tv1_lora}.
  \begin{tabular}[b]{@{}c@{}}Trích\\nguồn\end{tabular} \\
 \midrule
 Hybrid & Base & 31,43 & 12,60 & 26,90 & 22,74 & \textbf{5,60} & 22,84 \\
- & LoRA & \textbf{49,67} & \textbf{41,30} & \textbf{46,20} & \textbf{53,81} & 39,08 & \textbf{49,71} \\
+ & LoRA & 49,67 & \textbf{41,30} & \textbf{46,20} & \textbf{53,81} & 39,08 & 49,71 \\
+ & 7B$^\dagger$ & \textbf{53,66} & 34,50 & 44,40 & 48,64 & 12,21 & \textbf{69,40} \\
 \midrule
-Oracle & Base & 41,68 & 20,00 & 33,80 & 15,93 & \textbf{4,45} & 53,30 \\
- & LoRA & \textbf{63,60} & \textbf{51,80} & \textbf{58,30} & \textbf{59,87} & 16,52 & \textbf{83,19} \\
+Oracle & Base & 41,68 & 20,00 & 33,80 & 15,93 & 4,45 & 53,30 \\
+ & LoRA & 63,60 & \textbf{51,80} & \textbf{58,30} & \textbf{59,87} & 16,52 & 83,19 \\
+ & 7B$^\dagger$ & \textbf{63,75} & 42,80 & 52,70 & 45,63 & \textbf{2,01} & \textbf{95,98} \\
 \bottomrule
 \end{tabular}
-\caption{Qwen2.5-1.5B-Instruct 4-bit, không và có adapter QLoRA, trên \texttt{test1000}. Từ
-chối nhầm: tỉ lệ câu HasAns bị từ chối (thấp là tốt). Một seed (42), greedy.}
+\caption{Qwen2.5-1.5B-Instruct 4-bit, không (Base) và có adapter QLoRA (LoRA), trên
+\texttt{test1000}. $^\dagger$Qwen2.5-7B-Instruct 4-bit không fine-tune (E3.4, E3.5), cùng
+retriever và prompt v1 nhưng có ví dụ few-shot. Từ chối nhầm: tỉ lệ câu HasAns bị từ chối (thấp
+là tốt). In đậm: tốt nhất trong từng chế độ. Một seed (42), greedy.}
 \label{tab:lora}
 \end{table}
 
 \paragraph{Kết quả và thảo luận.}
-Adapter cải thiện mọi chỉ số chính ở cả hai chế độ (Bảng~\ref{tab:lora}): F1 tăng 18,24 với
+So với base, adapter cải thiện F1, EM, Contain, F1 từ chối và trích nguồn ở cả hai chế độ,
+đổi lại từ chối nhầm tăng (Bảng~\ref{tab:lora}): F1 tăng 18,24 với
 hybrid và 21,92 với oracle; trích nguồn đúng tăng 26,87 và 29,89. Tuy nhiên, \emph{nguồn gốc}
 của mức tăng khác nhau giữa hai chế độ. Với hybrid, HasAns F1 chỉ tăng 2,06 (38,84 lên 40,90),
 còn EM trên câu NoAns tăng 55,27 (14,47 lên 69,74): mô hình chủ yếu học được \emph{cách từ
@@ -51,9 +59,16 @@ trả ``Không tìm thấy thông tin trong tài liệu.''. Với oracle, adapte
 án (HasAns F1 $+9{,}94$, lên 65,66) và từ chối nhầm chỉ ở mức 16,52\%. Như vậy, khi ngữ cảnh có
 nhiều đoạn nhiễu, mô hình fine-tune hay rơi vào trạng thái ``không chắc'' và chọn từ chối.
 
+% Số liệu: results/rag/E3.4.json, results/rag/E3.5.json, results/lora/E5.1.json.
+So với LLM chính 7B không fine-tune (E3.4), LoRA 1.5B kém 3,99 F1 với hybrid (49,67 so với
+53,66). LoRA 1.5B từ chối đúng nhiều hơn (EM NoAns 69,74 so với 41,12) nhưng kém xa ở câu có đáp
+án (HasAns F1 40,90 so với 59,14), từ chối nhầm nhiều hơn (39,08\% so với 12,21\%) và trích nguồn
+đúng thấp hơn (49,71 so với 69,40). Với oracle, F1 hai mô hình gần như bằng nhau (63,60 so với
+63,75, E3.5), song 7B vẫn mạnh hơn ở HasAns (78,10 so với 65,66). Lưu ý 7B được dùng prompt
+few-shot còn 1.5B thì không, nên đây chưa phải so sánh hoàn toàn cùng điều kiện.
+
 Giả thuyết của nhóm là tỉ lệ mẫu từ chối trong dữ liệu SFT (32,15\% mẫu train không có đáp án)
 cao hơn mức cần thiết khi kết hợp với retriever thật. Thí nghiệm tùy chọn E5.2 sẽ kiểm tra giả
 thuyết này bằng cách thay đổi tỉ lệ mẫu không có đáp án trong SFT. Ngoài ra, kết quả mới có một
 seed và chưa có khoảng tin cậy.
-% TODO(TV1): so sánh với LLM chính 7B (E3.4) trên cùng test1000 khi ghép phần RAG của TV3.
 % TODO(TV1): thêm CI bootstrap khi có evaluation/stats.py (TV2).
