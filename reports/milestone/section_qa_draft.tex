@@ -119,8 +119,8 @@ PhoBERT-base-v2 1,5 F1}, nhưng hai mô hình khác nhau cả kích thước l�
 (\texttt{phobert-base-v2} được pretrain thêm 120GB văn bản \citep{vinai-phobert-repo}), nên
 kết quả này \textbf{không} cho thấy mô hình lớn hơn kém hơn (phân tích ở
 Phụ lục~\ref{app:tv1_qa}).
-% TODO(TV1): nếu còn quota GPU, chạy phobert-base (v1) với cấu hình E1.2 để tách hiệu ứng
-% dữ liệu pretrain khỏi kích thước; kiểm chứng (b) bằng cách chạy E1.4 cùng số bước với E1.2.
+% TODO(TV1): chạy E1.8 (configs/qa/phobert_base_v1.yaml) và E1.9
+% (configs/qa/phobert_large_matched_steps.yaml) trên Kaggle rồi cập nhật đoạn này.
 \emph{NoAns là điểm yếu chung} (56,59--71,49 trên test), và $\tau$ tối ưu khác nhau rõ giữa các
 mô hình ($0{,}27$ đến $-1{,}47$), nên phải tune riêng cho từng checkpoint.
 
@@ -134,8 +134,8 @@ Chi tiết ở Phụ lục~\ref{app:tv1_qa}, Bảng~\ref{tab:qa_ablation}.
 \paragraph{Phân tích lỗi (E1.3, test).}
 Trên 3.814 câu, 40,74\% đúng hoàn toàn; lỗi lớn nhất là \emph{lệch biên span} (15,00\%), rồi
 \emph{trả rỗng nhầm} câu có đáp án (12,06\%) và \emph{trả lời} câu không có đáp án (8,68\%);
-chọn hẳn sai chỗ chỉ 1,76\%. Câu \emph{tại sao}, \emph{như thế nào}, \emph{ở đâu} có F1 thấp
-nhất (66,65; 67,38; 66,18), câu hỏi thời gian và số lượng cao nhất (79,89; 76,02)
+chọn hẳn sai chỗ chỉ 1,76\%. Trong các loại câu hỏi có tên, câu \emph{ở đâu}, \emph{tại sao},
+\emph{như thế nào} có F1 thấp nhất (66,18; 66,65; 67,38), câu hỏi thời gian và số lượng cao nhất (79,89; 76,02)
 (Hình~\ref{fig:qa_f1_qtype}, Phụ lục~\ref{app:tv1_qa}); đáp án từ 21 âm tiết trở lên chỉ đạt
 F1 58,55.
 % Số liệu: results/qa/E1.3_breakdown.json (confusion, by_question_type, by_answer_length).
