@@ -62,7 +62,7 @@ viqa-rag/
 │   ├── retrieval/                     [có]   __init__, base, bm25, dense, hybrid, rerank, factory             T1–T3·TV2
 │   ├── generation/                    [có]   __init__, llm, prompts, postprocess                              T1–T2·TV3
 │   ├── rag/                           [có]   __init__, pipeline (TV3), reader_pipeline (TV1)                  T2
-│   ├── lora/                          [có]   __init__, data, train                                            T2–T3·TV1
+│   ├── lora/                          [có]   __init__, data, train, compare                                   T2–T3·TV1
 │   └── evaluation/                    [có]   __init__, qa_metrics (TV1), retrieval_metrics (TV2), rag_metrics (TV3),
 │                                             hallucination (TV3), error_analysis (TV1+TV2), stats (TV2)       T1–T3
 │
@@ -72,7 +72,7 @@ viqa-rag/
 │   ├── qa/                            [có]   train_qa, eval_qa, predict_qa, merge_sweep                       TV1
 │   ├── retrieval/                     [có]   build_index, search, eval_retrieval                              TV2
 │   ├── rag/                           [có]   run_rag, eval_rag, sample_for_annotation (TV3), run_reader (TV1)
-│   ├── lora/                          [có]   build_sft_data, train_lora                                       TV1
+│   ├── lora/                          [có]   build_sft_data, train_lora, compare_base_lora                    TV1
 │   ├── eval/                          [có]   eval_hallucination (TV3), error_analysis (TV1)
 │   └── report/                        [có]   make_tables, make_figures                                        TV2
 │
@@ -198,6 +198,7 @@ YAML cho từng thí nghiệm. Mỗi file có `exp_id` và kế thừa `base.yam
 | `test_reader_pipeline.py` | Retriever giả + reader: schema 3.7 `mode = reader`, từ chối khi mọi đoạn null, top-k, chạy tiếp sau khi ngắt | TV1 |
 | `test_lora_data.py` | Mẫu SFT đúng schema 3.8, không rò rỉ qid val/test, `[i]` khớp vị trí đoạn đúng, câu từ chối chuẩn, tất định theo seed | TV1 |
 | `test_lora_train.py` | Chỉ câu trả lời assistant có nhãn (prompt = -100), mẫu quá `max_seq_len` bị bỏ chứ không cắt, template sai tiền tố thì báo lỗi, padding phải | TV1 |
+| `test_lora_compare.py` | Bảng base/LoRA: delta = LoRA − base, thứ tự dòng, báo lỗi khi thiếu lần chạy hoặc khác số câu | TV1 |
 | `test_rag_metrics.py`, `test_hallucination.py`, `test_stats.py` | Contain, metric từ chối, κ trên ma trận đồ chơi, bootstrap | TV3, TV2 |
 | `test_error_analysis.py` | Phân loại câu hỏi theo âm tiết (không nhầm "ai" trong "hai"), biên khi chia nhóm | TV1 |
 | `test_sft_data.py` | Không lọt qid của val/test, câu từ chối đúng chuẩn, chỉ số trích dẫn đúng | TV1 |

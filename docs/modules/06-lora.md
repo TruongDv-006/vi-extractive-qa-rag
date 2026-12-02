@@ -20,13 +20,15 @@ so với chính mô hình đó trước khi fine-tune, và so với LLM chính l
 src/viqa/lora/
 ├── __init__.py
 ├── data.py                 T2   ViQuAD train → hội thoại SFT (có đoạn nhiễu, xáo vị trí)
-└── train.py                T3   QLoRA (peft + transformers.Trainer), chỉ tính loss trên phần trả lời
+├── train.py                T3   QLoRA (peft + transformers.Trainer), chỉ tính loss trên phần trả lời
+└── compare.py              T3   gộp 4 lần đánh giá base/LoRA × hybrid/oracle thành results/lora/E5.1.json
 configs/lora/sft_data.yaml               T2   (dữ liệu SFT: số mẫu, đoạn nhiễu, tỉ lệ NoAns)
 configs/lora/qwen2.5-1.5b_qlora.yaml     T2–T3
 configs/rag/rag_hybrid_lora.yaml         T3   (đánh giá: generator.adapter)
 scripts/lora/
 ├── build_sft_data.py       T2
-└── train_lora.py           T3
+├── train_lora.py           T3
+└── compare_base_lora.py    T3   (CPU) tạo results/lora/E5.1.json, kèm chênh lệch LoRA − base
 notebooks/colab/run_lora.ipynb           T3
 results/lora/E5.1.json, E5.2.json        T3
 tests/test_lora_data.py                  T2
