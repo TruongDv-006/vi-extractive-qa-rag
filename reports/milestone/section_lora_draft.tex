@@ -1,0 +1,59 @@
+% =====================================================================
+% BẢN NHÁP PHẦN QLoRA (E5.1) CHO BÁO CÁO MILESTONE
+% Task: T3-TV1-01, T3-TV1-02 (TV1). Người viết và biên tập: Trường (TV1).
+% Dùng: \input{section_lora_draft} trong reports/milestone/main.tex.
+% Số liệu lấy từ results/lora/E5.1.json (gộp 4 lần chạy bằng scripts/lora/compare_base_lora.py),
+% results/lora/E5.1_train.json và configs/lora/qwen2.5-1.5b_qlora.yaml.
+% Định nghĩa metric RAG: như phần reader (Mục~\ref{sec:reader}), src/viqa/evaluation/rag_metrics.py.
+% =====================================================================
+
+\subsection{QLoRA cho LLM nhỏ (E5.1)}
+\label{sec:lora}
+
+\paragraph{Thiết lập.}
+Nhóm fine-tune Qwen2.5-1.5B-Instruct \citep{qwen2025qwen25} bằng QLoRA
+\citep{hu2022lora,dettmers2023qlora} (NF4 4-bit, $r = 16$, $\alpha = 32$, 1 epoch) trên 8.000
+mẫu SFT dựng từ ViQuAD train, mỗi mẫu có đoạn gốc và 2--4 đoạn nhiễu; loss chỉ tính trên câu
+trả lời. Mốc so sánh là chính mô hình nền 1.5B, đánh giá trên \texttt{test1000} với cùng prompt
+và retriever hybrid top-5, ở hai chế độ \emph{hybrid} và \emph{oracle} (chỉ đưa đoạn gốc). Chi
+tiết huấn luyện ở Phụ lục~\ref{app:tv1_lora}.
+
+% Số liệu: results/lora/E5.1.json (runs, delta_lora_minus_base). test1000: 696 HasAns, 304 NoAns.
+% Tỉ lệ 32,15% mẫu SFT không có đáp án: lấy từ results/lora/sft_data_v1.md (như main.tex).
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+ & & F1 & EM & Contain & \begin{tabular}[b]{@{}c@{}}F1\\từ chối\end{tabular} &
+ \begin{tabular}[b]{@{}c@{}}Từ chối\\nhầm\end{tabular} &
+ \begin{tabular}[b]{@{}c@{}}Trích\\nguồn\end{tabular} \\
+\midrule
+Hybrid & Base & 31,43 & 12,60 & 26,90 & 22,74 & \textbf{5,60} & 22,84 \\
+ & LoRA & \textbf{49,67} & \textbf{41,30} & \textbf{46,20} & \textbf{53,81} & 39,08 & \textbf{49,71} \\
+\midrule
+Oracle & Base & 41,68 & 20,00 & 33,80 & 15,93 & \textbf{4,45} & 53,30 \\
+ & LoRA & \textbf{63,60} & \textbf{51,80} & \textbf{58,30} & \textbf{59,87} & 16,52 & \textbf{83,19} \\
+\bottomrule
+\end{tabular}
+\caption{Qwen2.5-1.5B-Instruct 4-bit, không và có adapter QLoRA, trên \texttt{test1000}. Từ
+chối nhầm: tỉ lệ câu HasAns bị từ chối (thấp là tốt). Một seed (42), greedy.}
+\label{tab:lora}
+\end{table}
+
+\paragraph{Kết quả và thảo luận.}
+Adapter cải thiện mọi chỉ số chính ở cả hai chế độ (Bảng~\ref{tab:lora}): F1 tăng 18,24 với
+hybrid và 21,92 với oracle; trích nguồn đúng tăng 26,87 và 29,89. Tuy nhiên, \emph{nguồn gốc}
+của mức tăng khác nhau giữa hai chế độ. Với hybrid, HasAns F1 chỉ tăng 2,06 (38,84 lên 40,90),
+còn EM trên câu NoAns tăng 55,27 (14,47 lên 69,74): mô hình chủ yếu học được \emph{cách từ
+chối}. Cái giá là tỉ lệ từ chối nhầm tăng từ 5,60\% lên 39,08\%, tức gần 2/5 câu có đáp án bị
+trả ``Không tìm thấy thông tin trong tài liệu.''. Với oracle, adapter cải thiện cả câu có đáp
+án (HasAns F1 $+9{,}94$, lên 65,66) và từ chối nhầm chỉ ở mức 16,52\%. Như vậy, khi ngữ cảnh có
+nhiều đoạn nhiễu, mô hình fine-tune hay rơi vào trạng thái ``không chắc'' và chọn từ chối.
+
+Giả thuyết của nhóm là tỉ lệ mẫu từ chối trong dữ liệu SFT (32,15\% mẫu train không có đáp án)
+cao hơn mức cần thiết khi kết hợp với retriever thật. Thí nghiệm tùy chọn E5.2 sẽ kiểm tra giả
+thuyết này bằng cách thay đổi tỉ lệ mẫu không có đáp án trong SFT. Ngoài ra, kết quả mới có một
+seed và chưa có khoảng tin cậy.
+% TODO(TV1): so sánh với LLM chính 7B (E3.4) trên cùng test1000 khi ghép phần RAG của TV3.
+% TODO(TV1): thêm CI bootstrap khi có evaluation/stats.py (TV2).

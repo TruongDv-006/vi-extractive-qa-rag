@@ -3,7 +3,8 @@
 % Task: T2-ALL-05 (phần của TV1). Người viết và biên tập: Trường (TV1).
 % Dùng: \input{section_qa_draft} trong reports/milestone/main.tex (XeLaTeX, cần booktabs;
 % không cần amsmath).
-% Mọi số liệu lấy từ results/qa/E1.{1,2,3,4,7}.json và data/README.md (data card).
+% Mọi số liệu lấy từ results/qa/E1.{1,2,3,4,5,6,7}.json, results/qa/E1.3_breakdown.json và
+% data/README.md (data card).
 % Quy ước số: dấu phẩy thập phân, dấu chấm phân cách hàng nghìn (giống proposal).
 % =====================================================================
 
@@ -74,32 +75,10 @@ Trên UIT-ViQuAD~2.0 \citep{nguyen-etal-2020-vietnamese,nguyen2022vimrc}, val (3
 14 bài) được tách từ train theo \emph{bài viết} để tránh rò rỉ đoạn văn; train còn 24.932 câu;
 test là dev chính thức (3.814 câu, 30,44\% không có đáp án). EM/F1 tính trên âm tiết sau
 chuẩn hóa NFC, thống nhất dấu thanh, chữ thường, bỏ dấu câu; báo cáo riêng HasAns (F1) và NoAns
-(EM). Mốc dưới là baseline \emph{luôn trả rỗng} (EM~=~F1~=~30,44 trên test). Siêu tham số ở
-Bảng~\ref{tab:qa_hparams}; chung cho mọi lần chạy: AdamW, warmup 10\% rồi giảm tuyến tính,
-weight decay 0,01, cắt gradient 1,0, fp16 (T4 không hỗ trợ bf16), seed 42, một GPU T4 trên
-Kaggle. Mỗi epoch đánh giá trên val và giữ checkpoint có F1 val cao nhất. E1.2--E1.4 so sánh
-các epoch bằng F1 val ở $\tau$ tune riêng cho từng epoch; E1.1 (chạy trước khi có bước này)
-so sánh ở $\tau = 0$. Cách chọn không ảnh hưởng kết quả: F1 val tăng đều qua các epoch ở mọi
-lần chạy (với E1.1, kể cả khi tune $\tau$: 54,61 $\to$ 61,02 $\to$ 64,27), nên cả bốn đều chọn
-epoch cuối.
-
-\begin{table}[t]
-\centering\small
-\begin{tabular}{@{}lcc@{}}
-\toprule
- & Base & Large \\
-\midrule
-Learning rate & 3e-5 & 1,5e-5 \\
-Số epoch & 3 & 2 \\
-Batch hiệu dụng & 16 & 4 $\times$ 8 = 32 \\
-Gradient checkpointing & không & có \\
-Thời gian (phút) & 33,2 ; 21,5 & 89,5 ; 64,2 \\
-\bottomrule
-\end{tabular}
-\caption{Siêu tham số Extractive QA. Base: E1.1, E1.2; large: E1.3, E1.4. Thời gian ghi theo
-thứ tự XLM-R ; PhoBERT.}
-\label{tab:qa_hparams}
-\end{table}
+(EM). Mốc dưới là baseline \emph{luôn trả rỗng} (EM~=~F1~=~30,44 trên test). Mọi lần chạy dùng
+AdamW, fp16 (T4 không hỗ trợ bf16), seed 42 và một GPU T4 trên Kaggle; mỗi epoch đánh giá trên
+val và giữ checkpoint có F1 val cao nhất. Siêu tham số và cách chọn epoch ở
+Phụ lục~\ref{app:tv1_qa} (Bảng~\ref{tab:qa_hparams}).
 
 \begin{table}[t]
 \centering\footnotesize
@@ -128,35 +107,38 @@ lượt là E1.1--E1.4. NoAns là EM trên câu không có đáp án; $\tau$ đ�
 Bảng~\ref{tab:qa_results} cho kết quả test. Mọi mô hình vượt xa baseline luôn trả rỗng;
 XLM-R-large tốt nhất (F1~72,07, EM~62,51) và có NoAns cao nhất (71,49). F1 val của
 E1.1--E1.4 lần lượt là 64,37; 70,58; 74,59; 70,42, cùng thứ hạng với test. Sweep lr trên
-XLM-R-base (E1.7, 1 epoch, val) xác nhận lr~3e-5: F1 55,10, so với 53,35 (2e-5) và 54,87
-(5e-5). Lr~5e-5 có HasAns F1 cao nhất (68,80) nhưng NoAns thấp nhất (26,49 so với 39,09),
-tức thiên về trả span hơn là trả rỗng.
+XLM-R-base (E1.7, 1 epoch, val) xác nhận lr~3e-5 (F1 55,10, so với 53,35 và 54,87 ở 2e-5 và
+5e-5).
 
 \paragraph{Thảo luận.}
 \emph{PhoBERT-base-v2 hơn XLM-R-base 8,3 F1}, hơn ở cả HasAns (+8,4) lẫn NoAns (+8,1): ở
 cấp base, mô hình đơn ngữ với input tách từ thắng mô hình đa ngữ dù cửa sổ chỉ 256 token.
 \emph{Tăng kích thước có lợi cho XLM-R} (+9,5 F1), nhưng HasAns F1 của XLM-R-large vẫn thấp
-hơn PhoBERT-base-v2; lợi thế của nó chủ yếu đến từ NoAns.
-
-\emph{PhoBERT-large thấp hơn PhoBERT-base-v2 1,5 F1.} Có hai nguyên nhân khả dĩ.
-(a) \emph{Dữ liệu pretrain khác nhau} (đã kiểm chứng): theo model card,
-\texttt{phobert-large} (370M tham số) chỉ được pretrain trên 20GB văn bản Wikipedia và tin
-tức như bản \texttt{phobert-base} gốc \citep{nguyen-tuan-nguyen-2020-phobert}, còn
-\texttt{phobert-base-v2} (135M) được pretrain thêm 120GB văn bản OSCAR-2301, tổng cộng
-khoảng 140GB, gấp 7 lần \citep{vinai-phobert-repo}. Vì vậy E1.2 và E1.4 khác nhau cả về kích
-thước lẫn dữ liệu pretrain, nên kết quả này \textbf{không} cho thấy mô hình lớn hơn kém hơn.
-Phép so sánh chỉ khác kích thước phải là \texttt{phobert-base} (v1) với \texttt{phobert-large}.
-(b) \emph{Huấn luyện chưa đủ} (chưa kiểm chứng): với cùng số cửa sổ, 2 epoch $\times$ batch 32
-cho số bước cập nhật ít hơn khoảng 3 lần so với 3 epoch $\times$ batch 16 (lr cũng chỉ bằng
-một nửa), và F1 val của E1.4 vẫn tăng ở epoch cuối (66,36 $\to$ 70,42), giống XLM-R-large
-(68,70 $\to$ 74,59).
+hơn PhoBERT-base-v2; lợi thế của nó chủ yếu đến từ NoAns. \emph{PhoBERT-large thấp hơn
+PhoBERT-base-v2 1,5 F1}, nhưng hai mô hình khác nhau cả kích thước lẫn dữ liệu pretrain
+(\texttt{phobert-base-v2} được pretrain thêm 120GB văn bản \citep{vinai-phobert-repo}), nên
+kết quả này \textbf{không} cho thấy mô hình lớn hơn kém hơn (phân tích ở
+Phụ lục~\ref{app:tv1_qa}).
 % TODO(TV1): nếu còn quota GPU, chạy phobert-base (v1) với cấu hình E1.2 để tách hiệu ứng
 % dữ liệu pretrain khỏi kích thước; kiểm chứng (b) bằng cách chạy E1.4 cùng số bước với E1.2.
-Chênh lệch 1,5 F1 lại từ một seed, chưa có khoảng tin cậy, nên có thể một phần là nhiễu.
+\emph{NoAns là điểm yếu chung} (56,59--71,49 trên test), và $\tau$ tối ưu khác nhau rõ giữa các
+mô hình ($0{,}27$ đến $-1{,}47$), nên phải tune riêng cho từng checkpoint.
 
-\emph{NoAns là điểm yếu chung} (56,59--71,49 trên test). Ở epoch 1 của E1.1, với $\tau = 0$,
-mô hình gần như không trả rỗng (NoAns 5,35 trên val). $\tau$ tối ưu cũng khác nhau rõ giữa
-các mô hình ($0{,}27$ đến $-1{,}47$), nên phải tune riêng cho từng checkpoint.
+\paragraph{Ablation (E1.5, E1.6; val).}
+Độ dài cửa sổ và stride gần như không đổi F1 tổng (sáu cấu hình trong 54,30--55,22; tốt nhất
+là $384 \times 128$ đang dùng), nhưng cửa sổ dài hơn đổi NoAns lấy HasAns. Bỏ tách từ cho
+PhoBERT làm F1 giảm 4,46 (70,90 xuống 66,44), gần như toàn bộ ở NoAns (75,67 xuống 63,50).
+Chi tiết ở Phụ lục~\ref{app:tv1_qa}, Bảng~\ref{tab:qa_ablation}.
+% Số liệu: results/qa/E1.5.json, results/qa/E1.6.json (runs). Chỉ split val.
+
+\paragraph{Phân tích lỗi (E1.3, test).}
+Trên 3.814 câu, 40,74\% đúng hoàn toàn; lỗi lớn nhất là \emph{lệch biên span} (15,00\%), rồi
+\emph{trả rỗng nhầm} câu có đáp án (12,06\%) và \emph{trả lời} câu không có đáp án (8,68\%);
+chọn hẳn sai chỗ chỉ 1,76\%. Câu \emph{tại sao}, \emph{như thế nào}, \emph{ở đâu} có F1 thấp
+nhất (66,65; 67,38; 66,18), câu hỏi thời gian và số lượng cao nhất (79,89; 76,02)
+(Hình~\ref{fig:qa_f1_qtype}, Phụ lục~\ref{app:tv1_qa}); đáp án từ 21 âm tiết trở lên chỉ đạt
+F1 58,55.
+% Số liệu: results/qa/E1.3_breakdown.json (confusion, by_question_type, by_answer_length).
 
 \paragraph{Hạn chế.}
 (i) PhoBERT dự đoán ở mức từ nên không biểu diễn được đáp án có biên nằm giữa một từ ghép
@@ -164,4 +146,3 @@ các mô hình ($0{,}27$ đến $-1{,}47$), nên phải tune riêng cho từng c
 (``giải giáp quân Nhậ''). (ii) Một seed, chưa có khoảng tin cậy bootstrap. (iii) Bản large
 chỉ chạy 2 epoch nên có thể chưa hội tụ.
 % TODO(TV1): bổ sung CI khi có evaluation/stats.py (TV2).
-% TODO(TV1): ablation E1.5 (max_length/stride) và E1.6 (PhoBERT có/không tách từ) dự kiến T3.

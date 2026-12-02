@@ -3,8 +3,8 @@
 % (Overleaf: Menu -> Compiler -> XeLaTeX, upload kèm acl.sty, acl_natbib.bst, references.bib
 %  và các file section_*.tex)
 %
-% TRẠNG THÁI (21/11/2026): mới có phần của TV1 (Extractive QA, retriever + reader E3.8, tiến độ
-% và kế hoạch của TV1). Phần retrieval (TV2) và RAG dùng LLM (TV3) đánh dấu TODO bên dưới.
+% TRẠNG THÁI (02/12/2026): mới có phần của TV1 (Extractive QA kèm ablation E1.5/E1.6 và phân
+% tích lỗi, retriever + reader E3.8, QLoRA E5.1, tiến độ và kế hoạch của TV1). Phần retrieval (TV2) và RAG dùng LLM (TV3) đánh dấu TODO bên dưới.
 % Giới hạn milestone: 4 trang nội dung, nên phần TV1 sẽ phải rút gọn khi ghép đủ ba phần.
 \documentclass[11pt]{article}
 
@@ -55,6 +55,8 @@ là XLM-R-large, mô hình có F1 test cao nhất, thay cho XLM-R-base như dự
 
 \input{section_reader_draft}
 
+\input{section_lora_draft}
+
 % TODO(TV2): \input{section_retrieval_draft} -- BM25 (E2.1--E2.3), dense (E2.4--E2.6),
 %            hybrid (E2.7--E2.8).
 % TODO(TV3): \input{section_rag_draft} -- closed-book, RAG + BM25, oracle (E3.1, E3.2, E3.5).
@@ -75,12 +77,13 @@ là XLM-R-large, mô hình có F1 test cao nhất, thay cho XLM-R-base như dự
   \item Dữ liệu SFT v1 cho QLoRA, dựng từ ViQuAD train. Mỗi mẫu gồm đoạn gốc và 2--4 đoạn nhiễu
         do BM25 tìm. Bộ dữ liệu có 8.000 mẫu train và 500 mẫu val, 32,15\% mẫu train không có
         đáp án. Nhóm đã kiểm tra: không mẫu nào lấy câu hỏi hay đoạn văn từ val/test.
+  \item Tuần 3: ablation E1.5, E1.6 và phân tích lỗi QA (Mục~\ref{sec:exp_qa}); QLoRA E5.1 và
+        so sánh với mô hình nền trên \texttt{test1000} (Mục~\ref{sec:lora}).
 \end{itemize}
 
 \paragraph{Chưa xong.}
-Ablation E1.5 (\texttt{max\_length}/stride) và E1.6 (PhoBERT có/không tách từ) được dời sang
-tuần 3 để ưu tiên E1.3, E1.4 và E3.8. Khoảng tin cậy bootstrap chưa có, vì module thống kê dùng
-chung chưa được merge. Câu hỏi quy chế phần TV1 đang chờ bản quy chế đã chia chunk.
+Khoảng tin cậy bootstrap chưa có, vì module thống kê dùng chung chưa được merge. Chưa so
+sánh mô hình 1.5B đã fine-tune với LLM chính trên cùng \texttt{test1000}.
 % TODO(TV2): tiến độ chung của cả nhóm (tổng hợp từ docs/01).
 
 % =====================================================================
@@ -104,27 +107,30 @@ accumulation. E1.3 và E1.4 chạy song song trên hai GPU T4 của cùng một 
 được đẩy lên Hugging Face Hub sau mỗi lần chạy, và pipeline reader có thể chạy tiếp từ chỗ dừng
 khi phiên bị ngắt.
 
-\paragraph{Mẫu SFT dài.}
-Với 2--4 đoạn nhiễu, trung vị độ dài một mẫu là 1.237 token (tokenizer Qwen2.5). Nếu giới hạn
-1.536 token thì 18,2\% mẫu bị vượt. Nhóm đang cùng TV3 chốt độ dài tối đa và việc có dùng
-few-shot hay không, sao cho không phải cắt mất câu hỏi hoặc câu trả lời.
+\paragraph{Mẫu SFT dài và thư viện thay đổi.}
+Với 2--4 đoạn nhiễu, trung vị độ dài một mẫu là 1.232 token (tokenizer Qwen2.5), nên nhóm chọn
+giới hạn 2.048 token và bỏ (không cắt) 101/8.000 mẫu dài hơn. Trên Kaggle, \texttt{transformers}
+lên bản 5, đổi kiểu trả về của \texttt{apply\_chat\_template} và tên một số tham số huấn luyện;
+nhóm viết lớp tương thích cho cả hai phiên bản. Batch đánh giá 4 gây tràn bộ nhớ T4 vì logits
+fp32 trên từ vựng 151.936 token, nên phải giảm về 1.
 
 % =====================================================================
 \section{Kế hoạch còn lại}
 \label{sec:plan}
 
-\paragraph{Tuần 3 (TV1).}
-(i) QLoRA cho Qwen2.5-1.5B-Instruct \citep{hu2022lora,dettmers2023qlora} trên dữ liệu SFT v1
-(E5.1), rồi so sánh mô hình base với mô hình đã fine-tune trên \texttt{test1000}.
-(ii) Ablation E1.5, E1.6 và phân tích lỗi QA theo loại câu hỏi.
-(iii) Tune lại $\tau$ cho reader trong thiết lập top-5 trên val, và chạy E1.3 trên đúng
-\texttt{test1000} để có mốc so sánh cùng tập.
-(iv) Thêm khoảng tin cậy bootstrap 95\% cho các bảng.
+\paragraph{Tuần 4 (TV1).}
+(i) Kiểm tra giả thuyết về tỉ lệ mẫu từ chối trong SFT (E5.2, tùy chọn) để giảm từ chối nhầm
+của mô hình đã fine-tune. (ii) Tune lại $\tau$ cho reader trong thiết lập top-5 trên val.
+(iii) Thêm khoảng tin cậy bootstrap 95\% cho các bảng.
 
 \paragraph{Tuần 4--6.}
 Ghép kết quả của cả nhóm, viết báo cáo cuối, và rà lại mọi số liệu với \texttt{results/}.
 % TODO(TV2, TV3): kế hoạch phần retrieval, RAG, ảo giác, demo.
 
 \bibliography{references}
+
+% Phụ lục: chi tiết phần TV1 (chuyển khỏi thân bài để giữ giới hạn 4 trang).
+\appendix
+\input{appendix_tv1_draft}
 
 \end{document}

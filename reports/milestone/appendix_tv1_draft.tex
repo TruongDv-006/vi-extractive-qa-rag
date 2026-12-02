@@ -1,0 +1,121 @@
+% =====================================================================
+% PHỤ LỤC PHẦN TV1 CHO BÁO CÁO MILESTONE (chi tiết chuyển khỏi thân bài để giữ ≤ 4 trang)
+% Người viết và biên tập: Trường (TV1).
+% Dùng: \appendix rồi \input{appendix_tv1_draft} SAU \bibliography trong main.tex.
+% Số liệu: results/qa/E1.{1,2,3,4,5,6}.json, results/qa/E1.3_breakdown.json,
+% results/lora/E5.1_train.json, configs/lora/qwen2.5-1.5b_qlora.yaml.
+% =====================================================================
+
+\section{Chi tiết bổ sung: Extractive QA}
+\label{app:tv1_qa}
+
+\paragraph{Siêu tham số và chọn epoch.}
+Ngoài Bảng~\ref{tab:qa_hparams}, mọi lần chạy dùng warmup 10\% rồi giảm tuyến tính, weight
+decay 0,01, cắt gradient 1,0. E1.2--E1.4 so sánh các epoch bằng F1 val ở $\tau$ tune riêng cho
+từng epoch; E1.1 (chạy trước khi có bước này) so sánh ở $\tau = 0$. Cách chọn không ảnh hưởng
+kết quả: F1 val tăng đều qua các epoch ở mọi lần chạy (với E1.1, kể cả khi tune $\tau$: 54,61
+$\to$ 61,02 $\to$ 64,27), nên cả bốn đều chọn epoch cuối. Ở epoch 1 của E1.1, với $\tau = 0$,
+mô hình gần như không trả rỗng (NoAns 5,35 trên val). Trong sweep lr (E1.7), lr~5e-5 có HasAns F1
+cao nhất (68,80) nhưng NoAns thấp nhất (26,49 so với 39,09), tức thiên về trả span hơn là trả
+rỗng.
+
+% Số liệu: results/qa/E1.{1,2,3,4}.json (config, runtime_minutes).
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Base & Large \\
+\midrule
+Learning rate & 3e-5 & 1,5e-5 \\
+Số epoch & 3 & 2 \\
+Batch hiệu dụng & 16 & 4 $\times$ 8 = 32 \\
+Gradient checkpointing & không & có \\
+Thời gian (phút) & 33,2 ; 21,5 & 89,5 ; 64,2 \\
+\bottomrule
+\end{tabular}
+\caption{Siêu tham số Extractive QA. Base: E1.1, E1.2; large: E1.3, E1.4. Thời gian ghi theo
+thứ tự XLM-R ; PhoBERT.}
+\label{tab:qa_hparams}
+\end{table}
+
+\paragraph{PhoBERT-large thấp hơn PhoBERT-base-v2.}
+Có hai nguyên nhân khả dĩ. (a) \emph{Dữ liệu pretrain khác nhau} (đã kiểm chứng): theo model
+card, \texttt{phobert-large} (370M tham số) chỉ được pretrain trên 20GB văn bản Wikipedia và tin
+tức như bản \texttt{phobert-base} gốc \citep{nguyen-tuan-nguyen-2020-phobert}, còn
+\texttt{phobert-base-v2} (135M) được pretrain thêm 120GB văn bản OSCAR-2301, tổng cộng khoảng
+140GB, gấp 7 lần \citep{vinai-phobert-repo}. Phép so sánh chỉ khác kích thước phải là
+\texttt{phobert-base} (v1) với \texttt{phobert-large}. (b) \emph{Huấn luyện chưa đủ} (chưa kiểm
+chứng): với cùng số cửa sổ, 2 epoch $\times$ batch 32 cho số bước cập nhật ít hơn khoảng 3 lần
+so với 3 epoch $\times$ batch 16 (lr cũng chỉ bằng một nửa), và F1 val của E1.4 vẫn tăng ở
+epoch cuối (66,36 $\to$ 70,42), giống XLM-R-large (68,70 $\to$ 74,59). Chênh lệch 1,5 F1 lại
+từ một seed, chưa có khoảng tin cậy, nên có thể một phần là nhiễu.
+
+\paragraph{Ablation E1.5 và E1.6.}
+Hai ablation chỉ đánh giá trên \textbf{val} (3.522 câu), mỗi cấu hình tune $\tau$ riêng trên
+val; không cấu hình nào được chọn bằng test (Bảng~\ref{tab:qa_ablation}). \emph{E1.5} chạy
+XLM-R-base 1 epoch (như E1.7) với \texttt{max\_length} $\in \{256, 384, 512\}$ và stride
+$\in \{64, 128\}$. Sáu cấu hình chỉ cách nhau 0,92 F1; cửa sổ dài và chồng lấn nhiều thì HasAns
+F1 tăng (59,69 ở $256 \times 128$ lên 66,33 ở $512 \times 128$) còn NoAns giảm (43,74 xuống
+29,77). Một giải thích khả dĩ, chưa kiểm chứng, là mỗi đoạn có ít cửa sổ hơn nên
+$s_\mathrm{null} = \min_w$ được lấy trên ít ứng viên hơn. \emph{E1.6} chạy PhoBERT-base-v2 với
+đúng cấu hình E1.2, chỉ đổi bộ tách từ. Bỏ RDRSegmenter làm HasAns F1 chỉ giảm 0,68 nhưng NoAns
+giảm 12,17: input khác lúc pretrain làm mô hình kém chắc chắn hơn khi quyết định có đáp án hay
+không. Lần chạy có tách từ cho F1 val 70,90, gần với E1.2 (70,58), tức kết quả tái lập được.
+
+% Số liệu: results/qa/E1.5.json (runs), results/qa/E1.6.json (runs). Chỉ split val.
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Cấu hình (val) & F1 & \begin{tabular}[b]{@{}c@{}}HasAns\\F1\end{tabular} & NoAns \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{E1.5: XLM-R-base, 1 epoch, max\_length $\times$ stride}} \\
+$256 \times 64$  & 54,85 & 60,59 & 43,14 \\
+$256 \times 128$ & 54,44 & 59,69 & 43,74 \\
+$384 \times 64$  & 54,47 & 59,55 & \textbf{44,09} \\
+$384 \times 128$ & \textbf{55,22} & 64,33 & 36,67 \\
+$512 \times 64$  & 54,88 & 62,66 & 39,00 \\
+$512 \times 128$ & 54,30 & \textbf{66,33} & 29,77 \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{E1.6: PhoBERT-base-v2, cấu hình E1.2}} \\
+Có tách từ (RDRSegmenter) & \textbf{70,90} & \textbf{68,57} & \textbf{75,67} \\
+Không tách từ (âm tiết)   & 66,44 & 67,89 & 63,50 \\
+\bottomrule
+\end{tabular}
+\caption{Ablation Extractive QA trên val; $\tau$ tune riêng cho từng cấu hình. Một seed (42).}
+\label{tab:qa_ablation}
+\end{table}
+
+\paragraph{Phân tích lỗi E1.3.}
+Kết cục trên 3.814 câu test: đúng hoàn toàn 40,74\%; lệch biên span (F1 $> 0$, EM $= 0$)
+15,00\%; chọn sai chỗ (F1 $= 0$) 1,76\%; câu có đáp án nhưng trả rỗng 12,06\% (460 câu); câu
+không có đáp án mà vẫn trả lời 8,68\% (331 câu); trả rỗng đúng 21,76\%. Loại câu hỏi được gán
+bằng luật trên từ để hỏi, khớp theo âm tiết (để ``ai'' không khớp vào ``hai''). Theo độ dài đáp
+án (câu HasAns), F1 tăng đến khoảng 7--20 âm tiết (77,75; 77,54) rồi giảm còn 58,55 với đáp án
+từ 21 âm tiết (EM 30,20); một nguyên nhân khả dĩ, chưa kiểm chứng, là giới hạn độ dài span 30
+token khi hậu xử lý.
+% Số liệu: results/qa/E1.3_breakdown.json. Câu cuối là suy đoán: max_answer_tokens = 30 tính theo
+% subword, chưa đối chiếu từng câu.
+\IfFileExists{../../results/figures/qa_f1_by_question_type.pdf}{%
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../../results/figures/qa_f1_by_question_type.pdf}
+\caption{F1 của XLM-R-large (E1.3) trên test theo loại câu hỏi.}
+\label{fig:qa_f1_qtype}
+\end{figure}}{}
+
+\section{Chi tiết thiết lập QLoRA (E5.1)}
+\label{app:tv1_lora}
+
+Dữ liệu SFT v1 dựng từ ViQuAD train (8.000 mẫu); mỗi mẫu gồm đoạn gốc và 2--4 đoạn nhiễu, câu
+trả lời kèm số thứ tự nguồn hoặc câu từ chối chuẩn. Mô hình nền được lượng tử hóa NF4 4-bit
+(double quantization, tính toán fp16 vì T4 không có bf16). LoRA có $r = 16$, $\alpha = 32$,
+dropout 0,05, gắn vào mọi ma trận chiếu attention và MLP; 18,46 triệu tham số (1,18\%) được cập
+nhật. Huấn luyện 1 epoch (494 bước), lr~2e-4 với warmup 3\% và lịch cosine, batch hiệu dụng
+$2 \times 8 = 16$, gradient checkpointing, một GPU T4 trong 253,4 phút. Loss chỉ tính trên phần
+câu trả lời (token của prompt có nhãn $-100$). Mẫu dài hơn 2.048 token bị \emph{bỏ}, không cắt,
+vì cắt sẽ mất câu hỏi hoặc câu trả lời; chỉ 101/8.000 mẫu train bị bỏ. Loss train 0,200, loss
+val tốt nhất 0,164 ở bước cuối. Khi đánh giá dùng cùng prompt v1 và decoding greedy.
+% Số liệu: results/lora/E5.1_train.json (data, trainable_params, runtime_minutes, loss),
+% configs/lora/qwen2.5-1.5b_qlora.yaml.
