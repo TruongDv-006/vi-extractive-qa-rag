@@ -1,0 +1,35 @@
+{
+  "exp_id": "E5.1-lora-oracle",
+  "module": "rag",
+  "description": "E5.1, oracle (đoạn vàng), Qwen2.5-1.5B-Instruct 4-bit + adapter QLoRA E5.1",
+  "owner": "tv3",
+  "date": "2026-12-01",
+  "config_path": "configs/rag/rag_hybrid_lora.yaml",
+  "split": "test",
+  "n_examples": 1000,
+  "metrics": {
+    "exact": 51.8,
+    "f1": 63.6,
+    "contain": 58.3,
+    "has_ans_exact": 48.71,
+    "has_ans_f1": 65.66,
+    "has_ans_contain": 58.05,
+    "no_ans_exact": 58.88,
+    "no_ans_f1": 58.88,
+    "refusal_precision": 60.88,
+    "refusal_recall": 58.88,
+    "refusal_f1": 59.87,
+    "false_refusal_rate": 16.52,
+    "citation_acc": 83.19,
+    "latency_retrieve_ms": 0.0,
+    "latency_generate_ms": 804.72,
+    "latency_total_ms": 804.72,
+    "n_total": 1000,
+    "n_has_ans": 696,
+    "n_no_ans": 304,
+    "retrieval_hit_f1": 65.66
+  },
+  "artifacts": {
+    "predictions": "outputs/rag/E5.1-lora-oracle/test.jsonl"
+  }
+}
