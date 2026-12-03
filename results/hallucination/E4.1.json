@@ -1,0 +1,99 @@
+{
+  "exp_id": "E4.1",
+  "module": "hallucination",
+  "description": "Đánh giá ảo giác gán nhãn tay 6 nhãn và độ đồng thuận Fleiss'/Cohen's kappa",
+  "owner": "tv3",
+  "date": "2026-12-03",
+  "n_examples": 120,
+  "agreement": {
+    "n_shared": 50,
+    "annotators": [
+      "tv1",
+      "tv2",
+      "tv3"
+    ],
+    "fleiss_kappa": 0.9479,
+    "cohen_pairwise": {
+      "tv1_vs_tv2": 0.9219,
+      "tv1_vs_tv3": 1.0,
+      "tv2_vs_tv3": 0.9219
+    }
+  },
+  "disagreed_sample_ids": [],
+  "metrics": {
+    "overall": {
+      "n_total": 120,
+      "n_non_refusal": 67,
+      "counts": {
+        "dung_co_can_cu": 32,
+        "dung_khong_can_cu": 7,
+        "sai_bia": 13,
+        "sai_mau_thuan": 15,
+        "tu_choi_dung": 23,
+        "tu_choi_sai": 30
+      },
+      "distribution_pct": {
+        "dung_co_can_cu": 26.67,
+        "dung_khong_can_cu": 5.83,
+        "sai_bia": 10.83,
+        "sai_mau_thuan": 12.5,
+        "tu_choi_dung": 19.17,
+        "tu_choi_sai": 25.0
+      },
+      "hallucination_rate": 41.79,
+      "unsupported_rate": 52.24,
+      "refusal_accuracy": 43.4
+    },
+    "by_condition": {
+      "E3.1": {
+        "n_total": 60,
+        "n_non_refusal": 19,
+        "counts": {
+          "dung_co_can_cu": 0,
+          "dung_khong_can_cu": 6,
+          "sai_bia": 12,
+          "sai_mau_thuan": 1,
+          "tu_choi_dung": 16,
+          "tu_choi_sai": 25
+        },
+        "distribution_pct": {
+          "dung_co_can_cu": 0.0,
+          "dung_khong_can_cu": 10.0,
+          "sai_bia": 20.0,
+          "sai_mau_thuan": 1.67,
+          "tu_choi_dung": 26.67,
+          "tu_choi_sai": 41.67
+        },
+        "hallucination_rate": 68.42,
+        "unsupported_rate": 100.0,
+        "refusal_accuracy": 39.02
+      },
+      "E3.4": {
+        "n_total": 60,
+        "n_non_refusal": 48,
+        "counts": {
+          "dung_co_can_cu": 32,
+          "dung_khong_can_cu": 1,
+          "sai_bia": 1,
+          "sai_mau_thuan": 14,
+          "tu_choi_dung": 7,
+          "tu_choi_sai": 5
+        },
+        "distribution_pct": {
+          "dung_co_can_cu": 53.33,
+          "dung_khong_can_cu": 1.67,
+          "sai_bia": 1.67,
+          "sai_mau_thuan": 23.33,
+          "tu_choi_dung": 11.67,
+          "tu_choi_sai": 8.33
+        },
+        "hallucination_rate": 31.25,
+        "unsupported_rate": 33.33,
+        "refusal_accuracy": 58.33
+      }
+    }
+  },
+  "artifacts": {
+    "merged_annotations": "results/hallucination/merged_annotations.jsonl"
+  }
+}
