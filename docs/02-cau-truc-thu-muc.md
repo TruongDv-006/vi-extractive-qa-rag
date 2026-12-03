@@ -30,6 +30,7 @@ viqa-rag/
 │
 ├── configs/                           [có]   cấu hình thí nghiệm (YAML)
 │   ├── README.md                      [có]
+│   ├── hallucination/                 [có]   E4.2_nli, E4.2_llm, E4.3_refusal (.yaml)                        T4·TV3
 │   ├── base.yaml                      T1·TV2 seed, đường dẫn, W&B, thiết bị
 │   ├── qa/                            [có]   xlmr_base, xlmr_large, phobert_base, phobert_large,
 │   │                                         phobert_base_v1 (E1.8)      T1–T4·TV1
@@ -37,6 +38,7 @@ viqa-rag/
 │   │                                         dense_vi_biencoder, hybrid_rrf, hybrid_weighted, rerank_bge      T1–T3·TV2
 │   ├── rag/                           [có]   closed_book, rag_bm25, rag_dense, rag_hybrid, rag_oracle,
 │   │   │                                     reader_hybrid, rag_hybrid_lora, rag_quyche (.yaml)              T1–T3·TV3
+│   │   │                                     rag_quyche_v3 (E6.2, 85 câu, hybrid, 7B), rag_quyche_v3_cpu_lora (1.5B + LoRA, CPU)  T4·TV1
 │   │   └── subsets/test1000_qids.txt  T2·TV3 danh sách 1.000 qid test dùng chung cho mọi thí nghiệm RAG
 │   ├── lora/                          [có]   sft_data (T2), qwen2.5-1.5b_qlora (.yaml)                        T2–T3·TV1
 │   └── demo/                          [có]   demo.yaml                                                        T2·TV3
@@ -65,14 +67,16 @@ viqa-rag/
 │   ├── rag/                           [có]   __init__, pipeline (TV3), reader_pipeline (TV1)                  T2
 │   ├── lora/                          [có]   __init__, data, train, compare                                   T2–T3·TV1
 │   └── evaluation/                    [có]   __init__, qa_metrics (TV1), retrieval_metrics (TV2), rag_metrics (TV3),
-│                                             hallucination (TV3), error_analysis (TV1+TV2), stats (TV2)       T1–T3
+│                                             hallucination (TV3), error_analysis (TV1+TV2), stats (TV2),
+│                                             manual_grading (TV1, bảng chấm tay E6.2)                         T1–T4
 │
 ├── scripts/                           [có]   CLI mỏng
 │   ├── README.md                      [có]
 │   ├── data/                          [có]   download_viquad, prepare_viquad (TV1), build_corpus, prepare_quyche (TV2)
 │   ├── qa/                            [có]   train_qa, eval_qa, predict_qa, merge_sweep                       TV1
 │   ├── retrieval/                     [có]   build_index, search, eval_retrieval                              TV2
-│   ├── rag/                           [có]   run_rag, eval_rag, sample_for_annotation (TV3), run_reader (TV1)
+│   ├── rag/                           [có]   run_rag, eval_rag, sample_for_annotation (TV3), run_reader, grade_sheet (TV1),
+│   │                                         eval_refusal (E4.3), run_auto_judge (E4.2: NLI/LLM-judge)
 │   ├── lora/                          [có]   build_sft_data, train_lora, compare_base_lora                    TV1
 │   ├── eval/                          [có]   eval_hallucination (TV3), error_analysis (TV1)
 │   └── report/                        [có]   make_tables, make_figures                                        TV2
@@ -81,7 +85,8 @@ viqa-rag/
 │   ├── README.md                      [có]
 │   ├── eda/                           [có]   01_tv1_eda-viquad, 02_tv2_eda-quyche (.ipynb)
 │   ├── analysis/                      [có]   10_tv1_qa-error-analysis, 20_tv2_retrieval-analysis, 30_tv3_rag-hallucination
-│   └── colab/                         [có]   00_template_runner, run_qa, run_retrieval, run_rag, run_lora, run_demo
+│   └── colab/                         [có]   00_template_runner, run_qa, run_retrieval, run_rag, run_lora, run_demo,
+│                                             run_e62_quyche (E6.2 trên GPU, TV1), run_e42_llm_judge (E4.2 LLM-judge)
 │
 ├── tests/                             [có]   pytest (CPU, dữ liệu mẫu)
 │   ├── conftest.py                    T1·TV2 fixture dùng chung, tắt W&B
@@ -96,6 +101,7 @@ viqa-rag/
 ├── results/                           [có]   kết quả NHỎ có commit + sổ đăng ký thí nghiệm
 │   ├── README.md                      [có]   sổ đăng ký thí nghiệm
 │   ├── qa/ retrieval/ rag/ lora/      [có]   E*.json, llm_smoke_test.md, lora/sft_data_v1.md
+│   │   └── rag/annotations/           [có]   E6.2_<exp_id>_{llm,human}.csv (bảng chấm tay E6.2)        T4·TV1
 │   ├── hallucination/                 [có]   guideline.md, sample_qids.txt, E4.*.json
 │   │   └── annotations/               [có]   batch*_tv*.csv (nhãn tay), key_batch*.csv
 │   ├── figures/                       [có]   *.pdf / *.png cho báo cáo (recall_at_k, qa_f1_by_question_type, qa_outcomes_e1.6)
@@ -118,7 +124,12 @@ viqa-rag/
 │           ├── 09_ai_declaration.tex        Khai báo sử dụng công cụ AI (TV1)                (nháp)
 │           └── 10_appendix.tex              Phụ lục (cả nhóm)                                 (khung, TODO)
 │
-├── slides/                            [có]   README.md, NhomXX_DeTai10_slides.pdf (T4·TV3)
+├── slides/                            [có]   slide thuyết trình và demo (T4·TV3)
+│   ├── README.md                            Dàn ý 12 slide, người trình bày, link video
+│   ├── main.tex                             Nguồn Beamer (hình lấy từ ../reports/shared/figures) (có)
+│   ├── latexmkrc                            latexmk dùng XeLaTeX                              (có)
+│   ├── main.pdf                             Bản biên dịch; nộp với tên NhomXX_DeTai10_slides.pdf (có)
+│   └── demo_script.md                       Kịch bản demo: 5 câu hỏi, chế độ CPU, video     (có)
 │
 └── docs/                              [có]   tài liệu dự án
     ├── README.md, 00…08 (*.md)
@@ -182,7 +193,7 @@ YAML cho từng thí nghiệm. Mỗi file có `exp_id` và kế thừa `base.yam
 | `results/` | Metric JSON, bảng, hình, nhãn tay, sổ đăng ký thí nghiệm | **Có** | Dưới 5 MB mỗi file |
 | `outputs/` | Checkpoint, adapter, index FAISS/BM25, prediction đầy đủ, output RAG, cache | Không | — |
 | `reports/` | Source LaTeX và PDF đã nộp của proposal, milestone, final | **Có** (không commit file phụ khi biên dịch) | — |
-| `slides/` | PDF slide và link video demo | **Có** | Dưới 20 MB |
+| `slides/` | Nguồn Beamer `main.tex`, PDF slide, kịch bản demo `demo_script.md`, link video demo | **Có** (không commit file phụ khi biên dịch) | Dưới 20 MB |
 
 ### 3.7 `tests/`
 
@@ -208,6 +219,9 @@ YAML cho từng thí nghiệm. Mỗi file có `exp_id` và kế thừa `base.yam
 | `test_lora_train.py` | Chỉ câu trả lời assistant có nhãn (prompt = -100), mẫu quá `max_seq_len` bị bỏ chứ không cắt, template sai tiền tố thì báo lỗi, padding phải | TV1 |
 | `test_lora_compare.py` | Bảng base/LoRA: delta = LoRA − base, thứ tự dòng, báo lỗi khi thiếu lần chạy hoặc khác số câu | TV1 |
 | `test_rag_metrics.py`, `test_hallucination.py`, `test_stats.py` | Contain, metric từ chối, κ trên ma trận đồ chơi, bootstrap | TV3, TV2 |
+| `test_refusal_metrics.py` | E4.3: ma trận từ chối, metric không xác định trả None, suy ngược 4 ô từ metric đã lưu, bảng phụ trên mẫu gán nhãn | TV3 |
+| `test_auto_judge.py` | E4.2: tách đoạn ngữ cảnh, quy tắc từ chối/closed-book, chọn ngưỡng trên tập tune, đọc nhãn LLM-judge, LLM-judge với generator mock (CPU) | TV3 |
+| `test_manual_grading.py` | Bảng chấm E6.2: ghép dự đoán/đáp án/ngữ cảnh, đọc ghi CSV có BOM, công thức % đúng (chặt, nới), % ảo giác, độ đúng trích nguồn, báo lỗi nhãn sai | TV1 |
 | `test_error_analysis.py` | Phân loại câu hỏi theo âm tiết (không nhầm "ai" trong "hai"), biên khi chia nhóm | TV1 |
 | `test_sft_data.py` | Không lọt qid của val/test, câu từ chối đúng chuẩn, chỉ số trích dẫn đúng | TV1 |
 | `test_demo_backend.py` (tùy chọn) | Backend demo với retriever/reader/LLM giả, định dạng nguồn | TV3 |

@@ -62,7 +62,7 @@ Mô tả ngắn về hai hệ thống, bảng kết quả chính (đọc từ `r
 | Khóa | Ví dụ | Ý nghĩa |
 |---|---|---|
 | `corpora.viquad.corpus` / `retrievers` | `data/processed/corpus/viquad_corpus.jsonl` / `{bm25: configs/retrieval/bm25_syllable.yaml, dense: ..., hybrid: ...}` | |
-| `corpora.quyche.corpus` / `retrievers` | `data/processed/corpus/quyche_corpus.jsonl` / như trên | |
+| `corpora.quyche.corpus` / `retrievers` | `data/processed/corpus/quyche_corpus.jsonl` / `{bm25: configs/retrieval/bm25_quyche.yaml, dense: configs/retrieval/quyche_dense.yaml, hybrid: configs/retrieval/quyche_hybrid_60.yaml}` | Phải dùng config có `index_dir` riêng của kho quy chế; dùng chung config ViQuAD thì truy hồi ra PID ViQuAD. Chưa có index thì backend tự dựng BM25 âm tiết từ corpus |
 | `readers` | `{xlmr: outputs/qa/E1.1 hoặc HF id, phobert: ...}` | |
 | `llms` | `{llm: {model_id, quantization: 4bit}, llm_lora: {model_id, adapter}}` | |
 | `defaults` | `{corpus: quyche, retriever: hybrid, top_k: 5, generator: llm}` | |

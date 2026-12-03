@@ -1,0 +1,20 @@
+# Thí nghiệm E4.2 (phần NLI): bộ chấm tự động so với nhãn tay E4.1 (TV3, chạy được trên CPU).
+# Ngưỡng entailment và cách ghép premise CHỈ được chọn trên 50 mẫu chung (is_shared = true);
+# 70 mẫu còn lại là tập đánh giá giữ riêng. Theo docs/04 §8 bước 6.
+base: ../base.yaml
+exp_id: E4.2
+method: nli
+description: Bộ chấm tự động NLI (mDeBERTa-v3 đa ngữ) so với nhãn tay E4.1, 3 lớp gộp
+
+annotations: results/hallucination/merged_annotations.jsonl
+output: results/hallucination/E4.2.json
+cache_dir: outputs/hallucination/E4.2
+
+nli:
+  model_id: MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7
+  revision: b5113eb38ab63efdd7f280f8c144ea8b13f978ce
+  # Thứ tự = thứ tự ưu tiên khi hòa κ trên tập tune
+  premise_modes: [per_passage, concat]
+  max_length: 512
+  batch_size: 8
+  thresholds: null   # null = lưới 0,05..0,95 bước 0,05

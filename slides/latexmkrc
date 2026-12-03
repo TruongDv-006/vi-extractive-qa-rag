@@ -1,0 +1,4 @@
+# Cấu hình latexmk cho slide Beamer: biên dịch bằng XeLaTeX.
+# Chạy trong thư mục slides/:  latexmk main.tex   (hoặc latexmk -xelatex main.tex)
+# Hình lấy trực tiếp từ ../reports/shared/figures (khai báo \graphicspath trong main.tex).
+$pdf_mode = 5;          # 5 = xelatex

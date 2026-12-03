@@ -197,6 +197,8 @@ Gợi ý để giải thích kết quả: câu hỏi ViQuAD được người g�
    |---|---|---|
    | `batch1_tv1.csv` | LLM: Claude Opus 5.5 (Claude Code), theo `guideline.md`, theo yêu cầu của TV1 | 74/74 mẫu, ngày 02/12/2026; TV1 cần rà lại trước khi tính κ |
    | `batch1_tv2.csv`, `batch1_tv3.csv` | TV2, TV3 (người) | |
+   | `batch2_llm.csv` (E5.1, đợt 2) | LLM: Claude Opus 5.5 (Claude Code), theo `guideline.md`, theo yêu cầu của TV1 | 60/60 mẫu, ngày 03/12/2026; 1 annotator nên chưa có κ, không mù theo điều kiện; cần TV1/TV3 rà lại. Kết quả `results/hallucination/E4.1b_E5.1.json` |
+   | `batch2_human.csv` | (chưa có) | Cùng 60 mẫu, cột `label` để trống cho TV2/TV3 gán ý kiến thứ hai |
 4. **Bộ nhãn:**
 
 | Nhãn | Định nghĩa |

@@ -1,0 +1,52 @@
+% =====================================================================
+% PHẦN KẾT QUẢ TRUY HỒI CHO BÁO CÁO MILESTONE (TV2 cung cấp nội dung, TV1 biên tập)
+% Số liệu: results/retrieval/E2.{1,2,4,5,6,7,8}.json (val) và E2.*_test.json (test),
+% E2.3.json, E2.9.json, E2.10.json, E6.1.json (85 câu, v3), E6.3.json; tổng hợp ở
+% results/tables/retrieval.csv và regulation.csv. Lựa chọn encoder/alpha: week2_selection.json.
+% Chi tiết ablation, lỗi truy hồi và quy chế: section_retrieval_week3_draft.tex (Phụ lục D).
+% =====================================================================
+
+\subsection{Truy hồi}
+\label{sec:exp_retrieval}
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & Val & \multicolumn{3}{c}{Test} \\
+\cmidrule(lr){2-2}\cmidrule(l){3-5}
+Retriever & R@10 & R@1 & R@10 & MRR@10 \\
+\midrule
+BM25 âm tiết (E2.1) & 91,68 & 64,45 & 88,57 & 72,70 \\
+BM25 từ (E2.2) & 92,53 & 66,39 & 88,73 & 74,05 \\
+\midrule
+mE5-base (E2.4) & 89,38 & 62,51 & 89,70 & 71,92 \\
+BGE-M3 (E2.5) & 89,44 & 62,43 & 89,01 & 71,41 \\
+vi-bi-encoder (E2.6) & 77,34 & 47,75 & 75,49 & 56,89 \\
+\midrule
+Hybrid RRF (E2.7) & 94,63 & 69,85 & 93,21 & 78,08 \\
+Hybrid weighted (E2.8) & \textbf{96,22} & \textbf{74,28} & \textbf{94,55} & \textbf{81,61} \\
+\bottomrule
+\end{tabular}
+\caption{Truy hồi đoạn trên kho 4.658 đoạn ViQuAD (val 3.522 câu, test 3.814 câu). mE5-base:
+multilingual-e5-base; vi-bi-encoder: vietnamese-bi-encoder. Hybrid
+trộn BM25 từ với BGE-M3 (100 ứng viên mỗi hệ; RRF $k = 60$; weighted $\alpha = 0{,}5$).}
+\label{tab:retrieval}
+\end{table}
+
+\paragraph{Kết quả.}
+Bảng~\ref{tab:retrieval}. BM25 tự cài khớp thư viện tham chiếu (E2.3, top-10 trùng 100\%).
+Tách từ giúp BM25 hơn nhẹ (MRR@10 test 74,05 so với 72,70). Dense đơn lẻ không hơn BM25 ở
+R@1 và MRR@10, nhưng trộn hai hệ cho mức tăng rõ, tức hai hệ bổ sung cho nhau: weighted
+$\alpha = 0{,}5$ đạt R@10 test 94,55\%, hơn BM25 từ 5,82 điểm. BGE-M3 được chọn vì R@10 val
+cao nhất (89,44 so với 89,38 của e5-base), dù trên test e5-base nhỉnh hơn; nhóm giữ lựa chọn
+theo val. Ablation trên val (E2.9) chọn BM25 có 20 stopword, $k_1 = 0{,}9$, $b = 0{,}75$ (R@10
+92,96\%); replay 21 cấu hình trộn (E2.10) cho RRF $k = 10$ R@10 96,37\%, weighted $\alpha = 0{,}5$
+MRR@10 84,89\%. Các cấu hình này chưa chạy trên test. Trong mẫu 50 câu hybrid trượt top-10, 23 câu
+do câu hỏi thiếu ngữ cảnh hoặc mơ hồ, 16 câu lệch thực thể hoặc số liệu (Phụ lục~\ref{app:retrieval}).
+
+\paragraph{Kho quy chế (E6.1).}
+Trên 72 câu có đáp án (đánh giá theo Điều), BM25, BGE-M3 và hybrid weighted (cấu hình cố định
+từ ViQuAD) đạt R@1 lần lượt 87,50/91,67/95,83\% và MRR@10 92,65/94,38/97,45\%; R@10 cả ba đều
+100\%. Tập nhỏ và 25 câu mới soạn bám sát từ ngữ văn bản, nên chưa kết luận về chênh lệch.

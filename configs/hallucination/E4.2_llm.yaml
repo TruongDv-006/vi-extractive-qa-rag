@@ -1,0 +1,22 @@
+# Thí nghiệm E4.2 (phần LLM-judge): chạy trên Kaggle T4 (notebooks/colab/run_e42_llm_judge.ipynb).
+# Rubric 3 mức (co_can_cu / mot_phan / khong_can_cu), greedy. Cách gộp "mot_phan" về 2 lớp
+# chỉ được chọn trên 50 mẫu chung; báo cáo trên 70 mẫu còn lại.
+# E3.1/E3.4 sinh bằng Qwen2.5-7B-Instruct; docs/04 §8 yêu cầu judge khác hoặc lớn hơn bộ sinh,
+# nên mặc định dùng Qwen2.5-14B-Instruct 4-bit (khoảng 9–10 GB, vừa T4). Vẫn cùng họ Qwen:
+# phải nêu hạn chế thiên lệch cùng họ trong báo cáo.
+base: ../base.yaml
+exp_id: E4.2
+method: llm
+description: LLM-judge (rubric 3 mức) so với nhãn tay E4.1, 3 lớp gộp
+
+annotations: results/hallucination/merged_annotations.jsonl
+output: results/hallucination/E4.2.json
+cache_dir: outputs/hallucination/E4.2
+
+judge:
+  model_id: Qwen/Qwen2.5-14B-Instruct
+  quantization: 4bit
+  max_new_tokens: 16
+  batch_size: 4
+  # Mô hình sinh của các điều kiện được chấm, để ghi cảnh báo thiên lệch cùng model
+  generator_model_ids: [Qwen/Qwen2.5-7B-Instruct]

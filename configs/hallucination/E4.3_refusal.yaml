@@ -1,0 +1,42 @@
+# Thí nghiệm E4.3: khả năng từ chối trên câu không có đáp án (TV3, chạy CPU).
+# Gộp refusal precision/recall/F1 và false refusal rate của các hệ thống E3.x và E5.1.
+# Hệ thống có file dự đoán cục bộ thì tính lại và đối chiếu với JSON đã lưu;
+# hệ thống chỉ có JSON thì suy ngược 4 ô đếm từ metric % đã lưu.
+base: ../base.yaml
+exp_id: E4.3
+description: Khả năng từ chối trên câu NoAns, gộp E3.1–E3.8 và E5.1 (base/LoRA × hybrid/oracle)
+
+references: data/processed/viquad/test.jsonl
+qrels: data/processed/qrels/viquad_test.jsonl
+subset_file: configs/rag/subsets/test1000_qids.txt
+# Mẫu gán nhãn E4.1 (60 câu × điều kiện), dùng cho E3.1/E3.4 khi không có dự đoán test1000
+annotations: results/hallucination/merged_annotations.jsonl
+output: results/hallucination/E4.3.json
+
+systems:
+  - {name: E3.1, result: results/rag/E3.1.json, predictions: null,
+     note: "closed-book Qwen2.5-7B; JSON đã lưu là val_smoke_200 (prompt v0), chỉ có refusal_rate"}
+  - {name: E3.2, result: results/rag/E3.2.json, predictions: outputs/rag/E3.2/test.jsonl}
+  - {name: E3.3, result: results/rag/E3.3.json, predictions: outputs/rag/E3.3/test.jsonl}
+  - {name: E3.4, result: results/rag/E3.4.json, predictions: outputs/rag/E3.4/test.jsonl}
+  - {name: E3.5, result: results/rag/E3.5.json, predictions: outputs/rag/E3.5/test.jsonl}
+  - {name: E3.6, result: results/rag/E3.6.json, predictions: null}
+  - {name: E3.7, result: results/rag/E3.7.json, predictions: null}
+  - {name: E3.8, result: results/rag/E3.8.json, predictions: outputs/rag/E3.8/test.jsonl}
+  - {name: E5.1-base-hybrid, result: results/lora/E5.1-base-hybrid.json,
+     predictions: outputs/rag/E5.1-base-hybrid/test.jsonl}
+  - {name: E5.1-lora-hybrid, result: results/lora/E5.1-lora-hybrid.json,
+     predictions: outputs/rag/E5.1-lora-hybrid/test.jsonl}
+  - {name: E5.1-base-oracle, result: results/lora/E5.1-base-oracle.json,
+     predictions: outputs/rag/E5.1-base-oracle/test.jsonl}
+  - {name: E5.1-lora-oracle, result: results/lora/E5.1-lora-oracle.json,
+     predictions: outputs/rag/E5.1-lora-oracle/test.jsonl}
+# Bảng gộp E5.1.json: dùng để đối chiếu thêm với các dòng trong "runs"
+e5_1_summary: results/lora/E5.1.json
+
+notes:
+  - "E3.1 (closed-book): results/rag/E3.1.json là lượt val_smoke_200 (prompt v0, bộ dò từ chối riêng của run_closed_book_smoke) với refusal_rate = 0, nên trên lượt đó precision không xác định (0/0) và recall = 0; không có metric từ chối test1000 và file dự đoán test1000 không có ở máy này. Số E3.1 duy nhất trên test là bảng phụ annotation_subsample (60 câu của E4.1: 40 HasAns, 20 NoAns), trong đó E3.1 từ chối 41/60 câu, tức lượt test của E3.1 khác hẳn lượt smoke. Không đưa E3.1 vào cùng bảng với các hệ thống test1000."
+  - "E3.2, E3.4, E3.5: file dự đoán test1000 chỉ có trên Kaggle của TV3, nên 4 ô đếm được suy ngược từ recall và false_refusal_rate đã lưu; precision/F1 tính lại từ 4 ô khớp số đã lưu (consistent_with_stored). Chưa tách được false refusal theo truy hồi trúng/trượt cho các hệ thống này."
+  - "E3.3, E3.6, E3.7 chưa có kết quả (not_run)."
+  - "Bảng phụ annotation_subsample chỉ có 20 câu NoAns mỗi điều kiện nên dao động lớn: E3.4 trên mẫu có recall 25,00% so với 41,12% trên test1000. Chỉ dùng để mô tả E3.1, không dùng để xếp hạng."
+  - "Metric RAG tính trên test1000 (304 NoAns, 696 HasAns). Từ chối câu HasAns khi retriever không lấy được đoạn đúng là hợp lý (docs/04 §2.3), nên false_refusal_by_retrieval tách hai nhóm này."

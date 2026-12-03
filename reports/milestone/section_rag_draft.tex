@@ -1,54 +1,90 @@
 % =====================================================================
-% BẢN SOẠN THẢO PHẦN RAG (METHOD & EXPERIMENTS) CHO BÁO CÁO MILESTONE
-% Thành viên phụ trách: Hoan (TV3 - MSSV: 24022334)
+% PHẦN KẾT QUẢ RAG CHO BÁO CÁO MILESTONE
+% Nội dung RAG/LLM: Hoan (TV3, 24022334); reader E3.8 và QLoRA E5.1: Trường (TV1).
+% TV1 biên tập và gộp (03/12/2026) từ bản nháp RAG của TV3, section_reader_draft.tex và
+% section_lora_draft.tex để vừa giới hạn 4 trang.
+% Số liệu: results/rag/E3.{1,2,4,5,8}.json, results/lora/E5.1-{base,lora}-{hybrid,oracle}.json,
+% results/lora/E5.1.json, results/hallucination/E4.1.json.
+% Lưu ý:
+%  - 60 mẫu closed-book của E4.1 lấy từ test1000 (lần chạy closed-book trên test, nhãn condition
+%    "E3.1"), KHÁC với số E3.1 trong results/rag/E3.1.json (200 câu val, prompt v0).
+%    TODO(TV3): xác nhận prompt/lần chạy closed-book dùng cho E4.1.
+%  - E3.1 chạy trên 200 câu val với prompt v0 (split val_smoke_200), KHÔNG cùng tập test1000.
+%  - E3.2 có citation_acc = 0,00 (nghi lỗi pipeline/metric) nên không đưa vào bảng.
+%  - E3.4, E3.8 dùng configs/retrieval/hybrid_rrf.yaml (BM25 từ + multilingual-e5-base, RRF),
+%    khác cấu hình hybrid đã chốt ở Bảng retrieval (BGE-M3, weighted).
+%  - E3.4/E3.5 dùng few_shot = true; E5.1 dùng few_shot = false.
+%  - Dòng reader oracle: results/rag/E3.8.json, mục oracle_reference.
 % =====================================================================
 
-\subsection{Hệ thống Hỏi đáp Tăng cường Truy hồi (RAG)}
-\label{sec:method_rag}
-
-Hệ thống RAG của chúng tôi tuân theo kiến trúc hai chặng (\textit{two-stage retrieve-and-generate}):
-\begin{enumerate}
-    \item \textbf{Chặng truy hồi (Retrieval):} Nhận câu hỏi $q$, truy vấn qua kho ngữ cảnh $\mathcal{C}$ để trích xuất $k$ đoạn văn bản liên quan nhất $\{p_1, p_2, \dots, p_k\}$ kèm điểm số tương đồng tương ứng.
-    \item \textbf{Chặng tạo sinh (Generation):} Đóng gói các đoạn văn bản đã đánh số thứ tự $[1] \dots [k]$ cùng câu hỏi $q$ vào cấu trúc prompt chuẩn hóa, đưa vào mô hình ngôn ngữ lớn để sinh ra câu trả lời trực tiếp kèm trích dẫn số thứ tự đoạn văn bản chứng minh.
-\end{enumerate}
-
-\paragraph{Mô hình Ngôn ngữ Lớn (LLM):}
-Dựa trên kết quả thử nghiệm sơ bộ (\textit{smoke test}) trên phần cứng Kaggle Tesla T4 (16GB VRAM), chúng tôi lựa chọn \texttt{Qwen/Qwen2.5-7B-Instruct} lượng tử hóa 4-bit (NF4, tính toán fp16 qua \texttt{bitsandbytes}) làm bộ sinh chính. Mô hình đạt tốc độ sinh $\approx 10$ token/giây, chiếm dụng bộ nhớ chỉ $2.65$ GB VRAM và có khả năng tuân thủ định dạng tiếng Việt vượt trội. Mô hình \texttt{Qwen2.5-3B-Instruct} (fp16) được sử dụng làm phương án dự phòng tốc độ cao.
-
-\paragraph{Thiết kế Prompt và Few-shot (v1):}
-Nhằm chuẩn hóa định dạng câu trả lời và giảm thiểu hiện tượng ảo giác, chúng tôi thiết kế prompt phiên bản \texttt{v1} áp dụng kỹ thuật \textit{few-shot in-context learning} gồm 2 ví dụ đối chứng:
-\begin{itemize}
-    \item \textit{Ví dụ có đáp án:} Hướng dẫn mô hình trả lời ngắn gọn (cụm từ hoặc một câu) và bắt buộc kèm theo ký hiệu trích dẫn $[i]$ ở cuối câu trả lời (ví dụ: \textit{``1765 [1]''}).
-    \item \textit{Ví dụ không có đáp án:} Hướng dẫn mô hình từ chối trả lời dứt khoát theo mẫu câu chuẩn hóa: \textit{``Không tìm thấy thông tin trong tài liệu.''} khi các đoạn văn bản truy hồi không đủ dữ kiện chứng minh.
-\end{itemize}
-
-\paragraph{Hậu xử lý và Nhận diện từ chối:}
-Đầu ra thô từ LLM được xử lý qua mô-đun hậu xử lý chuyên biệt: (1) Cắt bỏ phần lặp lại prompt; (2) Trích xuất toàn bộ nhãn trích dẫn $[i]$ qua biểu thức chính quy và ánh xạ chính xác sang mã định danh tài liệu $\text{pid} \in \mathcal{C}$; (3) Nhận diện hành vi từ chối (\textit{abstained}) dựa trên tập từ khóa ngữ nghĩa đã chuẩn hóa (như \textit{``không tìm thấy thông tin''}, \textit{``tôi không biết''}, \textit{``không được đề cập''}). Nếu phát hiện từ chối, câu trả lời được gán về rỗng ($""$) nhằm phục vụ đánh giá chính xác trên tập câu hỏi không có đáp án (\textit{No-Ans}).
-
-% =====================================================================
-\subsection{Kết quả Thí nghiệm RAG trên Tập Benchmark 1.000 câu}
+\subsection{RAG trên ViQuAD}
 \label{sec:exp_rag}
 
-Chúng tôi tiến hành đánh giá ma trận RAG trên tập con cố định gồm 1.000 câu hỏi (\texttt{test1000}) được lấy mẫu phân tầng ngẫu nhiên (seed 42) từ tập kiểm tra của UIT-ViQuAD 2.0, bảo toàn đúng tỉ lệ 69.6\% câu có đáp án (696 câu) và 30.4\% câu không có đáp án (304 câu).
+\paragraph{Hệ thống.}
+Các đoạn top-$k$ được đánh số \texttt{[1]}\dots\texttt{[k]} và đưa vào prompt \texttt{v1} cùng
+câu hỏi; LLM sinh câu trả lời ngắn kèm \texttt{[i]}. Hậu xử lý tách nhãn \texttt{[i]} thành
+\texttt{pid} nguồn và nhận diện từ chối bằng tập cụm từ chuẩn hóa (câu từ chối được chấm như
+chuỗi rỗng). Reader E3.8 thay LLM bằng XLM-R-large (E1.3): đọc từng đoạn với ngưỡng $\tau$ của
+val, lấy span điểm cao nhất trong các đoạn không bị coi là null, và từ chối khi cả 5 đoạn đều
+null. Hệ 1.5B dùng Qwen2.5-1.5B-Instruct, có hoặc không có adapter QLoRA
+\citep{hu2022lora,dettmers2023qlora} ($r = 16$, 1 epoch trên 8.000 mẫu SFT dựng từ ViQuAD train,
+mỗi mẫu có đoạn gốc và 2--4 đoạn nhiễu do BM25 tìm; Phụ lục~\ref{app:tv1_lora}).
 
-\begin{table}[ht]
-\centering
-\small
-\begin{tabular}{lccccc}
-\hline
-\textbf{Thí nghiệm} & \textbf{Chế độ} & \textbf{EM (\%)} & \textbf{F1 (\%)} & \textbf{HasAns F1} & \textbf{Refusal F1} \\
-\hline
-\textbf{E3.1} & Closed-book & 0.50 & 5.23 & 7.81 & 0.00 \\
-\textbf{E3.2} & RAG (BM25) & \textbf{35.00} & \textbf{52.92} & \textbf{56.78} & \textbf{50.66} \\
-\textbf{E3.5} & RAG (Oracle) & \multicolumn{4}{c}{\textit{(Đang cập nhật)}} \\
-\hline
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+ & Bộ sinh & F1 & \begin{tabular}[b]{@{}c@{}}HasAns\\F1\end{tabular} & NoAns &
+ \begin{tabular}[b]{@{}c@{}}Từ chối\\nhầm\end{tabular} &
+ \begin{tabular}[b]{@{}c@{}}Trích\\nguồn\end{tabular} \\
+\midrule
+BM25 & 7B & 52,92 & 56,78 & 44,08 & 13,07 & -- \\
+\midrule
+Hybrid & 7B & 53,66 & 59,14 & 41,12 & 12,21 & 69,40 \\
+ & 1.5B & 31,43 & 38,84 & 14,47 & 5,60$^*$ & 22,84 \\
+ & 1.5B+LoRA & 49,67 & 40,90 & \textbf{69,74} & 39,08 & 49,71 \\
+ & Reader & \textbf{63,72} & \textbf{65,68} & 59,21 & 16,81 & \textbf{71,84} \\
+\midrule
+Oracle & 7B & 63,75 & \textbf{78,10} & 30,92 & 2,01 & \textbf{95,98} \\
+ & 1.5B & 41,68 & 55,72 & 9,54 & 4,45 & 53,30 \\
+ & 1.5B+LoRA & 63,60 & 65,66 & 58,88 & 16,52 & 83,19 \\
+ & Reader & \textbf{71,58} & 71,52 & \textbf{71,71} & -- & -- \\
+\bottomrule
 \end{tabular}
-\caption{So sánh hiệu năng giữa Closed-book baseline (E3.1) và RAG với BM25 (E3.2) trên 1.000 câu hỏi kiểm tra.}
-\label{tab:rag_results}
+\caption{RAG trên \texttt{test1000} (696 HasAns, 304 NoAns), top-5, greedy, một seed. 7B: E3.2,
+E3.4, E3.5; 1.5B: E5.1; Reader: XLM-R-large (E3.8, oracle là E1.3). 7B/1.5B:
+Qwen2.5-Instruct 4-bit, prompt \texttt{v1} (7B có few-shot, 1.5B không). Hybrid ở đây là RRF
+(BM25 từ + e5-base). Oracle: chỉ đưa đoạn gốc. $^*$Từ chối nhầm thấp vì hầu như không từ chối
+(NoAns 14,47). --: chưa có số hợp lệ hoặc không áp dụng. In đậm: tốt nhất trong
+từng khối, trừ cột từ chối nhầm.}
+\label{tab:rag}
 \end{table}
 
-\paragraph{Phân tích kết quả:}
-\begin{itemize}
-    \item \textbf{Mốc cận dưới (Closed-book E3.1):} Khi không có ngữ cảnh hỗ trợ, LLM chỉ đạt F1 $5.23\%$ và tỉ lệ từ chối là $0.00\%$. Điều này phản ánh rõ hạn chế của mô hình nền khi đối mặt với các câu hỏi tri thức đặc thù tiếng Việt: mô hình có xu hướng cố gắng đoán mò thay vì nhận thức được việc thiếu thông tin, dẫn tới ảo giác trầm trọng.
-    \item \textbf{Hiệu quả của RAG (E3.2):} Khi tích hợp bộ truy hồi BM25 với top-$5$ đoạn văn bản, F1 tổng thể tăng vọt gấp hơn 10 lần (đạt \textbf{52.92\%}, trong đó tập Has-Ans đạt \textbf{56.78\%}). Đồng thời, cơ chế few-shot giúp mô hình nhận thức tốt hơn về ranh giới tri thức, nâng F1 từ chối trên tập No-Ans lên mức \textbf{50.66\%} với độ trễ truy hồi cực nhanh chỉ $\approx 16$ ms/câu.
-\end{itemize}
+\paragraph{Kết quả.}
+Bảng~\ref{tab:rag}. Không có tài liệu, LLM 7B gần như không trả lời được (E3.1, closed-book:
+F1~5,23 trên 200 câu val với prompt \texttt{v0}, không từ chối câu nào; không cùng tập nên không
+đưa vào bảng). Có truy hồi, 7B đạt F1 52,92 (BM25) và 53,66 (hybrid); với đoạn đúng (oracle)
+HasAns F1 lên 78,10 nhưng NoAns chỉ 30,92, tức 7B hiếm khi từ chối khi đoạn trông liên quan.
+\emph{Reader extractive tốt hơn LLM 7B 10,06 F1} trên cùng các đoạn hybrid và trích nguồn đúng
+nhiều hơn (71,84 so với 69,40\%); vì chỉ trích span có sẵn, câu trả lời của reader luôn nằm
+nguyên văn trong đoạn được trích. So với chính nó ở chế độ oracle, reader mất 7,86 F1, tách
+được thành truy hồi trượt 3,19 (đoạn gốc nằm trong top-5 ở 631/696 câu HasAns, R@5 90,66\%),
+đoạn nhiễu 0,87 và từ chối NoAns kém đi 3,80 (Phụ lục~\ref{app:reader}).
+
+\emph{QLoRA} tăng F1 của mô hình 1.5B thêm 18,24 (hybrid) và 21,92 (oracle). Với hybrid, mức
+tăng chủ yếu do học được cách từ chối (NoAns 14,47 lên 69,74, HasAns F1 chỉ thêm 2,06), đổi lại
+từ chối nhầm tăng từ 5,60 lên 39,08\%. Giả thuyết là tỉ lệ 32,15\% mẫu SFT không có đáp án quá
+cao khi ngữ cảnh có nhiều đoạn nhiễu. LoRA 1.5B vẫn kém 7B 3,99 F1 với hybrid, ngang 7B với
+oracle (63,60 so với 63,75), nhưng 7B dùng few-shot nên chưa phải so sánh cùng điều kiện.
+
+\subsection{Đánh giá ảo giác (E4.1)}
+\label{sec:exp_halluc}
+
+Ba thành viên gán 6 nhãn (đúng có/không căn cứ, sai bịa, sai mâu thuẫn ngữ cảnh, từ chối
+đúng/sai) cho 120 câu trả lời trên \texttt{test1000}: 60 của closed-book và 60 của RAG hybrid (E3.4). Trên 50
+mẫu chung, Fleiss $\kappa = 0{,}948$ \citep{fleiss1971kappa}. Tỉ lệ ảo giác (sai bịa hoặc mâu
+thuẫn, trên các câu không từ chối) giảm từ 68,42\% (closed-book) xuống 31,25\% (RAG); lỗi chính
+của RAG là \emph{mâu thuẫn ngữ cảnh} (14/60 mẫu), không phải bịa. \textbf{Lưu ý:} nhãn của TV1
+do LLM gán theo hướng dẫn và quyết định của TV1, nên $\kappa$ có liên quan TV1 (TV1--TV3 bằng
+1,000) cần đọc thận trọng; sẽ được rà lại trước báo cáo cuối.

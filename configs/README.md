@@ -19,6 +19,7 @@ Mọi siêu tham số, đường dẫn dữ liệu và tên mô hình đều đ�
 | `retrieval/` | `bm25_syllable.yaml`, `bm25_word.yaml`, `dense_me5_base.yaml`, `dense_bge_m3.yaml`, `dense_vi_biencoder.yaml`, `hybrid_rrf.yaml`, `hybrid_weighted.yaml`, `rerank_bge.yaml` (tùy chọn) | TV2 | T1–T3 |
 | `rag/` | `closed_book.yaml`, `rag_bm25.yaml`, `rag_dense.yaml`, `rag_hybrid.yaml`, `rag_oracle.yaml`, `reader_hybrid.yaml`, `rag_hybrid_lora.yaml`, `rag_quyche.yaml` | TV3 (`reader_hybrid`: TV1) | T1–T3 |
 | `lora/` | `qwen2.5-1.5b_qlora.yaml` | TV1 | T2–T3 |
+| `hallucination/` | `E4.2_nli.yaml` (NLI, CPU), `E4.2_llm.yaml` (LLM-judge, Kaggle), `E4.3_refusal.yaml` (gộp metric từ chối) | TV3 | T3–T4 |
 | `demo/` | `demo.yaml` | TV3 | T2 |
 
 Ý nghĩa từng khóa của mỗi loại config được mô tả trong doc của module tương ứng (mục "Cấu hình").

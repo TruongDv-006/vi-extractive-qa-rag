@@ -6,8 +6,16 @@
 \label{sec:related}
 
 \paragraph{QA tiếng Việt và đọc hiểu máy.}
-% TODO(TV1): SQuAD 2.0 và câu hỏi không có đáp án, UIT-ViQuAD/ViQuAD 2.0, XLM-R, PhoBERT.
-\todo{Đoạn QA tiếng Việt (TV1).}
+Extractive QA thường được giải bằng encoder pretrained với một lớp dự đoán vị trí bắt
+đầu và kết thúc của span \citep{devlin-etal-2019-bert}. SQuAD~2.0
+\citep{rajpurkar-etal-2018-know} bổ sung câu hỏi không có đáp án, buộc mô hình phải biết
+từ chối; cách làm phổ biến là so điểm span tốt nhất với điểm của token CLS qua một ngưỡng.
+Với tiếng Việt, UIT-ViQuAD \citep{nguyen-etal-2020-vietnamese} xây dựng bộ dữ liệu theo
+kiểu SQuAD trên Wikipedia, và UIT-ViQuAD~2.0 trong thử thách VLSP 2021
+\citep{nguyen2022vimrc} thêm câu hỏi không có đáp án. Hai họ encoder thường dùng là
+XLM-R \citep{conneau-etal-2020-unsupervised}, đa ngôn ngữ và nhận trực tiếp văn bản âm tiết, và
+PhoBERT \citep{nguyen-tuan-nguyen-2020-phobert}, đơn ngữ và cần input đã tách từ bằng
+VnCoreNLP \citep{vu-etal-2018-vncorenlp}.
 
 \paragraph{Truy hồi thưa, dày và kết hợp.}
 % TODO(TV2): BM25, DPR, multilingual-e5, BGE-M3, RRF, FAISS.
@@ -20,9 +28,20 @@ biểu diễn dense. RRF cộng nghịch đảo thứ hạng để kết hợp c
 điểm \citep{cormack2009rrf}; nhóm đối chiếu với tổng có trọng số sau chuẩn hóa điểm.
 
 \paragraph{RAG và ảo giác.}
-% TODO(TV3): RAG, khảo sát ảo giác, LLM-as-a-judge, Qwen2.5.
-\todo{Đoạn RAG và ảo giác (TV3).}
+\citet{lewis2020rag} kết hợp retriever dày với bộ sinh seq2seq và huấn luyện chung hai phần;
+tri thức được cập nhật bằng cách thay kho tài liệu thay vì huấn luyện lại. Nhóm dùng biến thể
+đơn giản hơn: không huấn luyện retriever cùng bộ sinh, chỉ đưa top-$k$ đoạn vào prompt của một
+LLM đã instruction-tune. \citet{ji2023survey} phân biệt ảo giác nội sinh (mâu thuẫn với nguồn)
+và ngoại sinh (không kiểm chứng được từ nguồn); bộ nhãn ảo giác của nhóm theo cách chia này.
+Để chấm tự động, RAGAS \citep{es-etal-2024-ragas} dùng LLM đo độ trung thực với ngữ cảnh, còn
+mô hình NLI huấn luyện trên XNLI \citep{conneau-etal-2018-xnli} có thể kiểm tra quan hệ kéo
+theo cho tiếng Việt. \citet{zheng2023judging} cho thấy LLM-as-a-judge khớp khá với người
+nhưng có thiên lệch (vị trí, độ dài, ưu ái câu trả lời của chính mình), nên bộ chấm cần được so
+với nhãn tay trước khi dùng. Bộ sinh của nhóm thuộc họ Qwen2.5 \citep{qwen2025qwen25}, gồm các
+mô hình mở từ 0,5B đến 72B tham số, hỗ trợ nhiều ngôn ngữ trong đó có tiếng Việt.
 
 \paragraph{Tinh chỉnh hiệu quả tham số.}
-% TODO(TV1): LoRA, QLoRA.
-\todo{Đoạn PEFT/LoRA (TV1).}
+LoRA \citep{hu2022lora} đóng băng trọng số gốc và chỉ học một cập nhật hạng thấp
+$\Delta W = BA$ cho các ma trận chiếu, nên số tham số cần huấn luyện giảm nhiều bậc.
+QLoRA \citep{dettmers2023qlora} lượng tử hóa mô hình nền về 4-bit NF4 và học adapter LoRA
+trên đó, cho phép fine-tune LLM cỡ vài tỉ tham số trên một GPU 16GB như T4.

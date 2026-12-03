@@ -68,6 +68,10 @@ notebooks/analysis/          10_tv1_…, 20_tv2_…, 30_tv3_…
 | `contain(pred, golds)` | Một đáp án đã chuẩn hóa là chuỗi con của dự đoán đã chuẩn hóa |
 | `refusal_metrics(outputs, references)` | Lớp dương là `is_impossible`; trả precision, recall, F1 và `false_refusal_rate` |
 | `citation_accuracy(outputs, qrels)` | Trên câu có đáp án và không bị từ chối: `cited_pids` có chứa đoạn đúng |
+| `refusal_scores(tp, fp, fn, tn)` | (Đã cài, E4.3) P/R/F1 từ chối và false refusal rate từ 4 ô đếm; trả `None` khi mẫu số bằng 0 (vd. mô hình không bao giờ từ chối) thay vì 0 như `evaluate_rag` |
+| `refusal_breakdown(outputs, references, qrels)` | (Đã cài, E4.3) Cùng quy tắc từ chối/NoAns với `evaluate_rag`; thêm 4 ô đếm và tách false refusal theo truy hồi trúng/trượt gold pid |
+| `refusal_counts_from_metrics(metrics)` | (Đã cài, E4.3) Suy ngược TP/FP từ recall và false_refusal_rate đã lưu khi không có file dự đoán; kiểm tra precision/F1 suy ra khớp số đã lưu |
+| `compare_refusal_metrics(recomputed, stored)` | (Đã cài, E4.3) Đối chiếu số tính lại với JSON đã lưu, trả các khóa lệch |
 | `evaluate(outputs, references, qrels)` | Trả EM/F1/Contain trên câu có đáp án, metric từ chối, trích dẫn, độ trễ (median, p95 cho phần truy hồi và phần sinh). Thêm `breakdown` theo (có/không đáp án) × (đoạn đúng có trong top-k hay không) |
 
 ### 4.4 `hallucination.py` (TV3)
@@ -81,6 +85,8 @@ notebooks/analysis/          10_tv1_…, 20_tv2_…, 30_tv3_…
 | `rates(labels_by_condition)` | Phân bố nhãn, hallucination rate, unsupported rate theo từng điều kiện |
 | `auto_judge(samples, method, cfg)` | `method="nli"`: premise là các đoạn, hypothesis là câu hỏi ghép câu trả lời, lấy xác suất entailment so với ngưỡng. `method="llm"`: LLM mở chấm theo rubric 3 mức, dùng greedy. Trả nhãn kèm điểm |
 | `judge_agreement(auto, manual)` | Accuracy và Cohen's κ sau khi gộp về 3 lớp |
+| *Đã cài cho E4.2* | `_rule_label` (từ chối → `tu_choi`, ngữ cảnh rỗng/closed-book → `khong_can_cu`, không qua mô hình); `split_context_passages`; `nli_entailment_scores(samples, model_id, premise="per_passage"\|"concat")` (per_passage: max entailment qua từng đoạn [i], chỉ cắt premise); `labels_from_scores`; `tune_threshold` (κ 3 lớp cao nhất, hòa thì gần 0,5); `build_llm_judge_messages`/`parse_llm_judge_output`/`llm_judge_levels(samples, generator)`/`labels_from_llm_levels(partial_as)` cho LLM-judge rubric 3 mức, prompt `judge_v1`; `evaluate_auto_judge` có thêm `confusion`; `judge_agreement_report` tách phần do mô hình chấm khỏi phần do quy tắc |
+| `refusal_from_annotations(records)` | (Đã cài, E4.3) Ma trận từ chối theo điều kiện trên mẫu gán nhãn E4.1, nhãn vàng là `is_impossible`; đếm số mẫu lệch giữa `is_refusal(answer)` và nhãn tay `tu_choi_*` |
 
 ### 4.5 `error_analysis.py` (TV1, TV2)
 
@@ -107,6 +113,8 @@ notebooks/analysis/          10_tv1_…, 20_tv2_…, 30_tv3_…
 
 | Script | Việc làm | Đầu ra |
 |---|---|---|
+| `scripts/rag/eval_refusal.py --config configs/hallucination/E4.3_refusal.yaml` | E4.3: tính lại metric từ chối từ `outputs/rag/*/test.jsonl` (E3.8, E5.1×4), suy ngược từ JSON cho E3.2/E3.4/E3.5, đối chiếu và ghi lệch (không ghi đè JSON gốc); bảng phụ trên mẫu E4.1 | `results/hallucination/E4.3.json` |
+| `scripts/rag/run_auto_judge.py --config configs/hallucination/E4.2_{nli,llm}.yaml` | E4.2: chấm NLI (CPU) hoặc LLM-judge (Kaggle, `notebooks/colab/run_e42_llm_judge.ipynb`); chọn ngưỡng/cách gộp trên 50 mẫu chung, báo κ trên phần còn lại; gộp vào khối `judges.<method>` | `results/hallucination/E4.2.json`, điểm từng mẫu ở `outputs/hallucination/E4.2/` |
 | `scripts/eval/eval_hallucination.py` | `merge` → `agreement` → `adjudicate` → `rates` → (tùy chọn) `auto_judge` và `judge_agreement` | `results/hallucination/E4.1.json`, `E4.2.json`, `E4.3.json` |
 | `scripts/eval/error_analysis.py --exp E1.3 [--split test]` | Phân tích lỗi QA từ `outputs/qa/<exp>/predictions_<split>.json` (RAG và ma trận "truy hồi × trả lời" chưa làm) | `results/qa/<exp>_breakdown.json` (số tổng hợp) và `outputs/qa/<exp>/failures_<split>.csv` (ví dụ lỗi có văn bản ViQuAD, KHÔNG commit) |
 | `scripts/report/make_tables.py` | Đọc `results/*/E*.json`, sinh Bảng 2–5 ([04 §4](../04-thi-nghiem-va-danh-gia.md#4-bảng-và-hình-dự-kiến-trong-báo-cáo)) dạng LaTeX (booktabs) và CSV; in đậm giá trị tốt nhất mỗi cột; tỉ lệ để 1–2 chữ số thập phân; kết quả xác định | `results/tables/*.tex`, `*.csv` |
@@ -139,6 +147,8 @@ python scripts/report/make_tables.py && python scripts/report/make_figures.py
 | `test_retrieval_metrics.py` | Run đồ chơi có Recall@1/5, MRR và nDCG tính tay; câu không có đoạn đúng trong top-k cho 0 |
 | `test_rag_metrics.py` | `contain`; refusal P/R với 4 ca TP, FP, FN, TN; citation acc; `breakdown` đúng nhóm |
 | `test_hallucination.py` | Fleiss' κ trên ma trận ví dụ có giá trị đã biết khớp với thư viện; `adjudicate` theo đa số; `merge` báo lỗi khi nhãn không hợp lệ |
+| `test_refusal_metrics.py` | E4.3: 4 ô TP/FP/FN/TN, câu trả lời rỗng là từ chối, metric không xác định trả None, suy ngược khớp số E3.4 đã lưu, bảng phụ theo điều kiện |
+| `test_auto_judge.py` | E4.2: tách đoạn, quy tắc từ chối/closed-book, chọn ngưỡng khi hòa, đọc nhãn LLM, LLM-judge với generator mock |
 | `test_stats.py` | CI chứa giá trị trung bình; cố định seed thì kết quả lặp lại; paired bootstrap của A với chính A cho khoảng 0,5 |
 | `test_error_analysis.py` | `question_type` không nhầm "ai" trong "hai"; biên của `bucketize` |
 

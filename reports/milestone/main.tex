@@ -1,11 +1,21 @@
-% Milestone (bản nháp) -- Đề tài 10: Hỏi đáp tiếng Việt bằng extractive QA và RAG
+% Milestone -- Đề tài 10: Hỏi đáp tiếng Việt bằng extractive QA và RAG
 % Biên dịch bằng XeLaTeX:  cd reports/milestone && latexmk main.tex
-% (Overleaf: Menu -> Compiler -> XeLaTeX, upload kèm acl.sty, acl_natbib.bst, references.bib
-%  và các file section_*.tex)
+% (Overleaf: Menu -> Compiler -> XeLaTeX, upload kèm acl.sty, acl_natbib.bst, references.bib,
+%  các file section_*.tex, appendix_*.tex và hình trong results/figures)
 %
-% TRẠNG THÁI (02/12/2026): mới có phần của TV1 (Extractive QA kèm ablation E1.5/E1.6 và phân
-% tích lỗi, retriever + reader E3.8, QLoRA E5.1, tiến độ và kế hoạch của TV1). Phần retrieval (TV2) và RAG dùng LLM (TV3) đánh dấu TODO bên dưới.
-% Giới hạn milestone: 4 trang nội dung, nên phần TV1 sẽ phải rút gọn khi ghép đủ ba phần.
+% TRẠNG THÁI (03/12/2026): đã ghép đủ phần TV1, TV2, TV3. Thân bài (Mục 1--6) giới hạn 4 trang;
+% chi tiết phương pháp, ablation, phân tích lỗi và thiết lập QLoRA nằm ở phụ lục.
+% Mọi số liệu lấy từ results/*.json (đối chiếu ngày 03/12/2026). Không có số E4.2, E4.3, E6.2
+% vì các thí nghiệm này chưa hoàn tất.
+%
+% Cấu trúc file:
+%   section_qa_draft.tex                 Mục 3.1 (kết quả QA, E1.1--E1.8)
+%   section_retrieval_draft.tex          Mục 3.2 (truy hồi, E2.1--E2.10, E6.1)
+%   section_rag_draft.tex                Mục 3.3--3.4 (RAG, reader E3.8, QLoRA E5.1, ảo giác E4.1)
+%   appendix_tv1_draft.tex               Phụ lục A, B (phương pháp QA, ablation, QLoRA)
+%   section_reader_draft.tex             Phụ lục C (phân rã khoảng cách E3.8)
+%   section_retrieval_week3_draft.tex    Phụ lục D (ablation, lỗi truy hồi, quy chế -- TV2)
+%   section_lora_draft.tex               KHÔNG còn \input; nội dung đã gộp vào section_rag_draft.
 \documentclass[11pt]{article}
 
 \usepackage[final]{acl}
@@ -21,7 +31,7 @@
 \usepackage{booktabs}
 
 \title{Hỏi đáp tiếng Việt: trích xuất câu trả lời và truy hồi kết hợp sinh\\
-\large Báo cáo giữa kỳ (bản nháp) -- Đề tài 10}
+\large Báo cáo giữa kỳ -- Đề tài 10}
 
 \author{Đinh Văn Trường \\ 24022478 \And
   Đỗ Duy Hưng \\ 24022346 \And
@@ -35,102 +45,134 @@
 \section{Tóm tắt bài toán và thay đổi so với proposal}
 \label{sec:intro}
 
-Nhóm xây hai hệ thống hỏi đáp tiếng Việt. \textbf{Extractive QA} nhận một câu hỏi và một đoạn
-văn, rồi trả về một span trong đoạn, hoặc chuỗi rỗng nếu đoạn không chứa đáp án. \textbf{RAG}
-nhận một câu hỏi và một kho tài liệu: retriever lấy $k$ đoạn liên quan, sau đó bộ sinh trả lời
-kèm nguồn. Hai hệ thống gặp nhau ở thí nghiệm E3.8, trong đó mô hình QA đóng vai trò
-\emph{reader} sau retriever.
+Nhóm xây hai hệ thống hỏi đáp tiếng Việt. \textbf{Extractive QA} nhận (câu hỏi, đoạn văn) và
+trả về một span trong đoạn, hoặc chuỗi rỗng nếu đoạn không chứa đáp án. \textbf{RAG} nhận câu
+hỏi và một kho tài liệu: retriever lấy $k$ đoạn, rồi LLM mã nguồn mở sinh câu trả lời kèm số
+thứ tự nguồn. Hai hệ thống gặp nhau ở E3.8, nơi mô hình QA làm \emph{reader} sau retriever.
 
-Phần QA có hai thay đổi so với proposal. (i) Ngoài hai mô hình base, nhóm chạy thêm
-XLM-R-large và PhoBERT-large, vì XLM-R-base kém PhoBERT-base-v2 khá xa. (ii) Reader trong E3.8
-là XLM-R-large, mô hình có F1 test cao nhất, thay cho XLM-R-base như dự kiến ban đầu.
-% TODO(TV2): thay đổi về retrieval (dense đã chốt, hybrid) và kho quy chế.
-% TODO(TV3): LLM đã chốt (Qwen2.5-7B-Instruct 4-bit), prompt v1.
+\paragraph{Thay đổi.}
+(i) Chạy thêm XLM-R-large và PhoBERT-large; reader của E3.8 là XLM-R-large (F1 test cao nhất)
+thay cho XLM-R-base. (ii) Truy hồi: encoder dense được chọn trên val là BGE-M3
+\citep{chen-etal-2024-m3}, cách trộn được chọn là \emph{weighted} (min-max, $\alpha = 0{,}5$)
+thay vì RRF. Các lần chạy RAG E3.4 và E3.8 được làm trước khi chốt nên vẫn dùng RRF với
+multilingual-e5-base. (iii) LLM chính là Qwen2.5-7B-Instruct 4-bit NF4 \citep{qwen2025qwen25},
+chọn sau smoke test trên T4 (bám định dạng trích dẫn 10/10, từ chối đúng 5/5);
+Qwen2.5-3B-Instruct là phương án dự phòng. Prompt \texttt{v1} có hai ví dụ few-shot (một câu
+có đáp án kèm \texttt{[i]}, một câu từ chối bằng câu chuẩn ``Không tìm thấy thông tin trong
+tài liệu.''). (iv) Kho quy chế là Quy chế đào tạo đại học của ĐHQGHN (2022): 51 Điều, chia
+thành 145 chunk; bộ câu hỏi mở rộng từ 60 lên 85 câu. (v) Mẫu gán nhãn ảo giác giảm từ 180
+xuống 120 (chưa có điều kiện RAG + LoRA).
 
 % =====================================================================
-\section{Phương pháp và kết quả hiện tại}
+\section{Dữ liệu và thiết lập thí nghiệm}
+\label{sec:setup}
+
+\paragraph{Dữ liệu.}
+UIT-ViQuAD~2.0 \citep{nguyen-etal-2020-vietnamese,nguyen2022vimrc}: val (3.522 câu, 14 bài)
+tách từ train \emph{theo bài viết} để tránh rò rỉ đoạn văn, train còn 24.932 câu; test là dev
+chính thức (3.814 câu, 30,44\% không có đáp án). Kho truy hồi gồm 4.658 đoạn ViQuAD (gộp mọi
+split). Các thí nghiệm RAG dùng \texttt{test1000}: 1.000 câu lấy phân tầng từ test (seed 42),
+696 HasAns và 304 NoAns. Bộ câu hỏi quy chế có 85 câu (72 HasAns, 13 NoAns) do nhóm tự soạn,
+mỗi câu gắn Điều/Khoản nguồn; 25 câu mới nhất được soạn có hỗ trợ AI.
+
+\paragraph{Thiết lập.}
+Mọi lần chạy dùng seed 42 trên GPU T4 (Kaggle), fp16 hoặc 4-bit NF4 (T4 không có bf16).
+QA: AdamW, lr 3e-5 (base) và 1,5e-5 (large), 3 và 2 epoch, cửa sổ 384 token (XLM-R) hoặc 256
+(PhoBERT, input tách từ bằng RDRSegmenter \citep{vu-etal-2018-vncorenlp}) chồng lấn 128; ngưỡng
+null $\tau$ tune trên val rồi áp nguyên cho test (Phụ lục~\ref{app:tv1_method}). Truy hồi: BM25
+tự cài \citep{robertson2009bm25}, dense với FAISS \texttt{IndexFlatIP} trên vector chuẩn hóa,
+hybrid lấy 100 ứng viên mỗi hệ. RAG: top-5, decoding greedy. Metric: EM/F1 (tổng, HasAns F1,
+NoAns EM) sau chuẩn hóa NFC và dấu thanh; Recall@k, MRR@10; với RAG thêm \emph{từ chối nhầm}
+(tỉ lệ câu HasAns bị từ chối) và \emph{trích nguồn đúng} (tỉ lệ câu HasAns trích đúng đoạn gốc;
+câu bị từ chối tính là sai). Không tune bất cứ thứ gì trên test.
+
+% =====================================================================
+\section{Kết quả hiện tại}
 \label{sec:results}
 
 \input{section_qa_draft}
 
-\input{section_reader_draft}
+\input{section_retrieval_draft}
 
-\input{section_lora_draft}
-
-% TODO(TV2): \input{section_retrieval_draft} -- BM25 (E2.1--E2.3), dense (E2.4--E2.6),
-%            hybrid (E2.7--E2.8).
-% TODO(TV3): \input{section_rag_draft} -- closed-book, RAG + BM25, oracle (E3.1, E3.2, E3.5).
-%            Kiểm tra lại E3.5 và citation_acc = 0 trước khi đưa vào (results/tables/v1_summary.md §5).
+\input{section_rag_draft}
 
 % =====================================================================
 \section{Tiến độ so với kế hoạch}
 \label{sec:progress}
 
-\paragraph{Đã xong (phần TV1).}
-\begin{itemize}
-  \setlength\itemsep{0pt}
-  \item Huấn luyện đầy đủ bốn mô hình QA (E1.1--E1.4) và sweep learning rate (E1.7). Checkpoint
-        cùng ngưỡng $\tau$ được lưu trên Hugging Face Hub, log trên W\&B.
-  \item Hậu xử lý n-best, tune $\tau$ trên val, và căn chỉnh span cho PhoBERT (khôi phục đúng
-        98,95\% đáp án).
-  \item Pipeline retriever~+ reader và thí nghiệm E3.8 trên \texttt{test1000}.
-  \item Dữ liệu SFT v1 cho QLoRA, dựng từ ViQuAD train. Mỗi mẫu gồm đoạn gốc và 2--4 đoạn nhiễu
-        do BM25 tìm. Bộ dữ liệu có 8.000 mẫu train và 500 mẫu val, 32,15\% mẫu train không có
-        đáp án. Nhóm đã kiểm tra: không mẫu nào lấy câu hỏi hay đoạn văn từ val/test.
-  \item Tuần 3: ablation E1.5, E1.6 và phân tích lỗi QA (Mục~\ref{sec:exp_qa}); QLoRA E5.1 và
-        so sánh với mô hình nền trên \texttt{test1000} (Mục~\ref{sec:lora}).
-\end{itemize}
+\paragraph{Đã xong.}
+\emph{QA (TV1):} E1.1--E1.8, n-best và tune $\tau$, căn chỉnh span PhoBERT, phân tích lỗi.
+\emph{Truy hồi (TV2):} BM25 tự cài (đối chiếu thư viện, E2.3: lệch điểm tối đa
+$1{,}24 \cdot 10^{-5}$, top-10 trùng 100\%), ba encoder dense, hai cách trộn (E2.1--E2.8),
+ablation E2.9--E2.10, phân tích 50 lỗi, kho quy chế và E6.1, E6.3.
+\emph{RAG (TV3):} pipeline RAG, prompt \texttt{v1}, E3.1, E3.2, E3.4, E3.5; guideline và gán nhãn
+ảo giác E4.1; mã nguồn demo Gradio hai tab (QA và chatbot RAG).
+\emph{Chung:} reader E3.8 (TV1, TV2), QLoRA E5.1 (TV1), script sinh bảng/hình từ
+\texttt{results/} (TV2). Toàn bộ test chạy trên CPU (\texttt{pytest}).
 
-\paragraph{Chưa xong.}
-Khoảng tin cậy bootstrap chưa có, vì module thống kê dùng chung chưa được merge. Chưa so
-sánh mô hình 1.5B đã fine-tune với LLM chính trên cùng \texttt{test1000}.
-% TODO(TV2): tiến độ chung của cả nhóm (tổng hợp từ docs/01).
+\paragraph{Chưa xong và lý do.}
+E3.3 (RAG + dense) và E3.6 (top-$k$) chưa chạy vì ưu tiên quota GPU cho E3.4, E3.5 và E5.1.
+E4.2 (bộ chấm tự động) và E4.3 (từ chối) chưa có kết quả. E6.2 (RAG trên quy chế, chấm tay)
+cần chạy lại trên bộ 85 câu. Chưa có khoảng tin cậy bootstrap cho các bảng. Reranker E2.11
+(tùy chọn) chưa chạy.
 
 % =====================================================================
 \section{Khó khăn và cách xử lý}
 \label{sec:issues}
 
 \paragraph{PhoBERT không có \texttt{offset\_mapping}.}
-Nhóm tự căn chỉnh ký tự $\leftrightarrow$ từ $\leftrightarrow$ subword
-(Mục~\ref{sec:method_qa}). Trong quá trình này, nhóm phát hiện hai nguồn lệch phải xử lý
-riêng: RDRSegmenter đổi vị trí dấu thanh, và dấu câu dính liền vào chữ.
+Nhóm tự căn chỉnh ký tự $\leftrightarrow$ từ $\leftrightarrow$ subword, xử lý riêng việc
+RDRSegmenter đổi vị trí dấu thanh và dấu câu dính chữ; 98,95\% đáp án được khôi phục đúng
+nguyên văn (Phụ lục~\ref{app:tv1_method}).
 
-\paragraph{Cửa sổ trượt bị mất dữ liệu mà không báo lỗi.}
-Với \texttt{tokenizers}~0.23, khi tokenize cặp (câu hỏi, đoạn văn) với
-\texttt{return\_overflowing\_tokens}, thư viện chỉ trả về một phần overflow, nên phần cuối của
-đoạn dài bị bỏ mà không có cảnh báo. Nhóm tự chia cửa sổ trên token của đoạn văn, nhờ vậy kết
-quả không phụ thuộc phiên bản thư viện và kiểm thử được.
+\paragraph{Lỗi thư viện không báo.}
+Với \texttt{tokenizers}~0.23, \texttt{return\_overflowing\_tokens} chỉ trả một phần overflow cho
+cặp câu nên cuối đoạn dài bị mất; nhóm tự chia cửa sổ. Kaggle lên \texttt{transformers}~5 làm đổi
+API chat template và tham số huấn luyện; nhóm viết lớp tương thích cho cả hai phiên bản.
 
 \paragraph{Giới hạn GPU.}
-Bản large chỉ chạy được trên T4 khi dùng gradient checkpointing, fp16 và gradient
-accumulation. E1.3 và E1.4 chạy song song trên hai GPU T4 của cùng một phiên Kaggle. Checkpoint
-được đẩy lên Hugging Face Hub sau mỗi lần chạy, và pipeline reader có thể chạy tiếp từ chỗ dừng
-khi phiên bị ngắt.
+Bản large cần gradient checkpointing, fp16 và gradient accumulation. Encoder dense phải chạy
+batch nhỏ, fp16 và ghi checkpoint để tránh tràn bộ nhớ. Đánh giá QLoRA phải dùng batch 1 vì
+logits fp32 trên từ vựng 151.936 token. Nhiều thí nghiệm chạy song song trên hai GPU T4; mọi
+pipeline ghi dần JSONL và chạy tiếp được khi phiên bị ngắt.
 
-\paragraph{Mẫu SFT dài và thư viện thay đổi.}
-Với 2--4 đoạn nhiễu, trung vị độ dài một mẫu là 1.232 token (tokenizer Qwen2.5), nên nhóm chọn
-giới hạn 2.048 token và bỏ (không cắt) 101/8.000 mẫu dài hơn. Trên Kaggle, \texttt{transformers}
-lên bản 5, đổi kiểu trả về của \texttt{apply\_chat\_template} và tên một số tham số huấn luyện;
-nhóm viết lớp tương thích cho cả hai phiên bản. Batch đánh giá 4 gây tràn bộ nhớ T4 vì logits
-fp32 trên từ vựng 151.936 token, nên phải giảm về 1.
+\paragraph{Mẫu SFT dài.}
+Trung vị một mẫu SFT (đoạn gốc + 2--4 đoạn nhiễu) là 1.232 token, nên nhóm chọn giới hạn 2.048
+và bỏ (không cắt) 101/8.000 mẫu dài hơn.
+
+\paragraph{Kết quả RAG ban đầu sai.}
+Bản đầu của E3.5 (oracle, vốn là cận trên) có F1 thấp hơn RAG + BM25 vì từ chối gần hết câu có
+đáp án, và trích nguồn đúng bằng 0, nghi do lỗi pipeline hoặc metric. Nhóm rà lại và chạy lại E3.5; số ở
+Bảng~\ref{tab:rag} là bản chạy lại. Trích nguồn của E3.2 vẫn bằng 0 nên chưa được dùng.
+% TODO(TV3): ghi rõ nguyên nhân lỗi E3.5 bản đầu và tình trạng citation_acc của E3.2.
 
 % =====================================================================
-\section{Kế hoạch còn lại}
+\section{Kế hoạch còn lại (T4--T6)}
 \label{sec:plan}
 
-\paragraph{Tuần 4 (TV1).}
-(i) Kiểm tra giả thuyết về tỉ lệ mẫu từ chối trong SFT (E5.2, tùy chọn) để giảm từ chối nhầm
-của mô hình đã fine-tune. (ii) Tune lại $\tau$ cho reader trong thiết lập top-5 trên val.
-(iii) Thêm khoảng tin cậy bootstrap 95\% cho các bảng.
+\paragraph{Truy hồi (TV2).}
+Chạy lại RAG với hybrid đã chốt (BGE-M3, weighted) để thống nhất với Bảng~\ref{tab:retrieval};
+reranker E2.11 nếu còn quota; khoảng tin cậy bootstrap và paired bootstrap cho mọi bảng.
 
-\paragraph{Tuần 4--6.}
-Ghép kết quả của cả nhóm, viết báo cáo cuối, và rà lại mọi số liệu với \texttt{results/}.
-% TODO(TV2, TV3): kế hoạch phần retrieval, RAG, ảo giác, demo.
+\paragraph{RAG và ảo giác (TV3).}
+E3.3, E3.6; kiểm tra lại trích nguồn E3.2; E4.2 so bộ chấm tự động (NLI hoặc LLM-judge
+\citep{zheng2023judging}) với nhãn tay E4.1; E4.3 phân tích từ chối; E6.2 trên 85 câu quy chế,
+chấm tay hai người.
+
+\paragraph{QA và QLoRA (TV1).}
+Tune lại $\tau$ của reader trong thiết lập top-5 trên val; E5.2 (tùy chọn) giảm tỉ lệ mẫu từ
+chối trong SFT để giảm từ chối nhầm; gán nhãn ảo giác cho điều kiện RAG + LoRA.
+
+\paragraph{Demo và báo cáo.}
+Hoàn thiện demo trên kho quy chế kèm video dự phòng (TV3); viết báo cáo cuối, slide và rà lại
+mọi số liệu với \texttt{results/} (cả nhóm).
 
 \bibliography{references}
 
-% Phụ lục: chi tiết phần TV1 (chuyển khỏi thân bài để giữ giới hạn 4 trang).
+% Phụ lục: chi tiết chuyển khỏi thân bài để giữ giới hạn 4 trang.
 \appendix
 \input{appendix_tv1_draft}
+\input{section_reader_draft}
+\input{section_retrieval_week3_draft}
 
 \end{document}

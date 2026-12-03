@@ -15,3 +15,4 @@ Demo có 2 tab:
 
 Lệnh chạy dự kiến: `python app/app.py --config configs/demo/demo.yaml` (trên Colab bật `share=True`).
 Luôn chuẩn bị sẵn **video dự phòng** dài 2–3 phút (task T4-TV3-02).
+Kịch bản demo gồm 5 câu hỏi, cách chạy chế độ CPU (BM25 + reader) và kịch bản video: [slides/demo_script.md](../slides/demo_script.md).

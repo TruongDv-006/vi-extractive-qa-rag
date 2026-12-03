@@ -7,9 +7,22 @@
 \label{sec:analysis}
 
 \subsection{Ablation}
-% TODO(TV1): E1.5 (max_length/doc_stride), E1.6 (PhoBERT có/không tách từ), E1.7 (lr).
+% Số liệu: results/qa/E1.5.json, E1.6.json, E1.7.json (runs). Chỉ split val.
+\paragraph{Extractive QA (val).}
+Mỗi cấu hình tune $\tau$ riêng trên val; chi tiết ở Bảng~\ref{tab:qa-ablation}
+(Phụ lục~\ref{app:qa}). \emph{E1.7} (XLM-R-base, 1 epoch) xác nhận lr 3e-5 (F1 55,10, so với
+53,35 ở 2e-5 và 54,87 ở 5e-5); lr 5e-5 có HasAns F1 cao nhất (68,80) nhưng NoAns thấp nhất
+(26,49). \emph{E1.5} cho thấy độ dài cửa sổ và stride gần như không đổi F1 tổng (sáu cấu hình
+trong 54,30--55,22, tốt nhất là $384 \times 128$ đang dùng) nhưng đổi NoAns lấy HasAns: từ
+$256 \times 128$ lên $512 \times 128$, HasAns F1 tăng từ 59,69 lên 66,33 còn NoAns giảm từ
+43,74 xuống 29,77. Một giải thích chưa kiểm chứng là đoạn có ít cửa sổ hơn thì
+$s_\mathrm{null} = \min_w$ được lấy trên ít ứng viên hơn. \emph{E1.6} (PhoBERT-base-v2, cấu
+hình E1.2): bỏ tách từ làm F1 giảm 4,46 (70,90 xuống 66,44), gần như toàn bộ ở NoAns (75,67
+xuống 63,50) trong khi HasAns F1 chỉ giảm 0,68. Input khác lúc pretrain làm mô hình kém chắc
+chắn hơn khi quyết định có đáp án hay không.
+
+\paragraph{Truy hồi (val).}
 % TODO(TV2): E2.9 lưới BM25, E2.10 fusion, E6.3 cách chia chunk.
-% TODO(TV3): top-k (E3.6), few-shot nếu có.
 Trên validation, E2.9 thử 24 tổ hợp stopword/$k_1$/$b$, chọn lọc 20 từ
 chức năng, $k_1=0.9,b=0.75$: R@10 92,96\%, so với baseline 92,53\%.
 E2.10 replay 21 tổ hợp; theo tiêu chí R@10 rồi MRR, chọn RRF-$k=10,N=100$
@@ -23,11 +36,42 @@ E6.3 v3 so sánh 51 chunk theo Điều, 183 theo Khoản, 186 cửa sổ 200 t�
 \caption{Recall@k test với cấu hình tuần 2 cố định; không chọn tham số từ đường cong test.}
 \label{fig:retrieval-final}
 \end{figure}
-\todo{TV1/TV3 bổ sung ablation QA và RAG.}
+\paragraph{RAG.}
+Ablation top-$k \in \{1,3,5\}$ (E3.6), RAG với dense (E3.3) và so LLM dự phòng (E3.7) chưa được
+chạy, nên nhóm không kết luận về số đoạn tối ưu. Few-shot cũng chưa có ablation riêng: mọi lượt
+RAG 7B dùng prompt v1 có few-shot, còn closed-book dùng v0 zero-shot, nên chênh lệch E3.1 và
+E3.2--E3.5 gộp cả tác động của tài liệu lẫn prompt. Oracle (1 đoạn) và hybrid (5 đoạn) khác cả
+số đoạn lẫn chất lượng đoạn, nên cũng không thay được ablation top-$k$.
 
 \subsection{Phân tích lỗi}
-% TODO(TV1): E1.3 theo loại câu hỏi, độ dài đáp án, ma trận HasAns/NoAns
-%   (results/qa/E1.3_breakdown.json); phân rã khoảng cách E3.8 so với oracle.
+% Số liệu: results/qa/E1.3_breakdown.json (confusion.outcomes, by_question_type,
+% by_answer_length); results/rag/E3.8.json (oracle_reference, gap_breakdown_f1).
+\paragraph{Extractive QA (E1.3, test).}
+Trên 3.814 câu, 40,74\% đúng hoàn toàn và 21,76\% trả rỗng đúng. Lỗi lớn nhất là
+\emph{lệch biên span} (F1 $> 0$, EM $= 0$; 15,00\%), rồi \emph{trả rỗng nhầm} câu có đáp án
+(12,06\%, 460 câu) và \emph{trả lời} câu không có đáp án (8,68\%, 331 câu); chọn hẳn sai chỗ
+chỉ 1,76\%. Như vậy phần lớn lỗi nằm ở biên span và quyết định từ chối, không phải ở việc
+định vị. Theo loại câu hỏi (gán bằng luật trên từ để hỏi), câu \emph{ở đâu}, \emph{tại sao},
+\emph{như thế nào} có F1 thấp nhất (66,18; 66,65; 67,38), câu hỏi thời gian và số lượng cao
+nhất (79,89; 76,02) (Hình~\ref{fig:qa-qtype}, Phụ lục~\ref{app:qa}). Theo độ dài đáp án, F1
+tăng đến nhóm 7--10 và 11--20 âm tiết (77,75; 77,54) rồi giảm còn 58,55 với đáp án từ 21 âm
+tiết (EM 30,20); một nguyên nhân khả dĩ, chưa kiểm chứng, là giới hạn span 30 token khi hậu
+xử lý.
+
+\paragraph{Từ reader oracle đến E3.8.}
+Trên \texttt{test1000}, reader E1.3 với đoạn đúng đạt F1 71,58, còn E3.8 đạt 63,72. Vì mỗi
+câu đóng góp $1/1000$ vào F1, khoảng cách 7,86 tách chính xác thành ba phần.
+(i) \emph{Truy hồi trượt}: đoạn gốc nằm trong top-5 ở 631/696 câu HasAns (90,66\%); với 65
+câu trượt, F1 còn 9,48 so với 58,63 của oracle, mất $65 \times (58{,}63 - 9{,}48)/1000
+\approx 3{,}19$. Các câu này vốn khó hơn với reader (58,63 so với 72,85 ở nhóm trúng).
+(ii) \emph{Đoạn nhiễu}: với 631 câu trúng, F1 71,47 so với 72,85, mất 0,87, do reader đôi
+khi chọn span điểm cao hơn ở đoạn nhiễu. (iii) \emph{Từ chối kém đi}: NoAns giảm từ 71,71
+xuống 59,21, mất 3,80, là phần lớn nhất. Hệ thống chỉ từ chối khi \emph{cả 5} đoạn đều null,
+nên $\tau$ tune cho một đoạn trở nên quá dễ dãi khi có 5 đoạn; logit giữa các đoạn cũng được
+so trực tiếp mà không hiệu chỉnh. Hướng xử lý là tune lại $\tau$ trên val trong chính thiết
+lập top-5.
+
+\paragraph{Truy hồi.}
 % TODO(TV2): 50 lỗi truy hồi (results/retrieval/error_analysis_50.csv), ghi rõ nhãn có AI hỗ trợ.
 Trong 208 miss gold PID top-10 của hybrid, 101 là HasAns và 107 NoAns.
 Mẫu reservoir seed 42 gồm 50 câu (22 HasAns, 28 NoAns), đối chiếu nguồn bằng AI:
@@ -35,14 +79,72 @@ Mẫu reservoir seed 42 gồm 50 câu (22 HasAns, 28 NoAns), đối chiếu ngu�
 tương đương chứa đáp án. Không khai đây là nhãn người độc lập và không ngoại suy tỷ lệ
 mẫu thành tỷ lệ test. Với NoAns biến đổi chủ thể, miss PID gốc chưa chắc sai relevance.
 Khớp chuỗi đáp án ngắn cũng có thể sai (``Nga'' nằm trong ``Singapore'').
-\todo{TV1 bổ sung phân tích lỗi QA và phân rã retriever--reader.}
 
 \subsection{Ảo giác}
-% TODO(TV3): Bảng 5, Hình 4: phân bố 6 nhãn theo điều kiện (closed-book, RAG-hybrid, + LoRA);
-%   độ đồng thuận (gọi đúng là "giữa 2 người và 1 LLM" nếu dùng batch1_tv1.csv, docs/04 §8);
-%   độ khớp bộ chấm tự động với nhãn tay.
-\todo{Đánh giá ảo giác (TV3).}
+\label{sec:hallucination}
+% Số liệu: results/hallucination/E4.1.json (agreement, metrics.by_condition);
+% số mẫu theo HasAns/NoAns và số mẫu đồng ý tuyệt đối đếm từ merged_annotations.jsonl.
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Nhãn & E3.1 & E3.4 & Tổng \\
+\midrule
+Đúng có căn cứ & 0 & 32 & 32 \\
+Đúng không căn cứ & 6 & 1 & 7 \\
+Sai bịa (ngoại sinh) & 12 & 1 & 13 \\
+Sai mâu thuẫn (nội sinh) & 1 & 14 & 15 \\
+Từ chối đúng & 16 & 7 & 23 \\
+Từ chối sai & 25 & 5 & 30 \\
+\midrule
+Tỉ lệ ảo giác (\%) & 68,42 & \textbf{31,25} & 41,79 \\
+Tỉ lệ không căn cứ (\%) & 100,00 & \textbf{33,33} & 52,24 \\
+Từ chối đúng / từ chối (\%) & 39,02 & \textbf{58,33} & 43,40 \\
+\bottomrule
+\end{tabular}
+\caption{Nhãn ảo giác trên 60 câu \texttt{test1000} (40 HasAns, 20 NoAns) cho mỗi điều kiện:
+closed-book (E3.1) và RAG-hybrid 7B (E3.4). Hai tỉ lệ đầu chia cho số câu không từ chối
+(19 và 48).}
+\label{tab:hallucination}
+\end{table}
+
+\paragraph{Độ đồng thuận.}
+Trên 50 mẫu chung, Fleiss' $\kappa = 0{,}948$; Cohen's $\kappa$ theo cặp là 0,922 (TV1--TV2),
+1,000 (TV1--TV3) và 0,922 (TV2--TV3); 47/50 mẫu cả ba nhãn trùng nhau. Nhãn của TV1 do một
+LLM (Claude Opus 5.5) gán theo cùng hướng dẫn, nên đây là đồng thuận \emph{giữa hai người và
+một LLM}; cặp người--người duy nhất là TV2--TV3 ($\kappa = 0{,}922$). Hai trong ba mẫu bất
+đồng nằm ở ranh giới sai bịa / sai mâu thuẫn.
+
+\paragraph{Kết quả.}
+Bảng~\ref{tab:hallucination}: RAG giảm tỉ lệ ảo giác từ 68,42\% xuống 31,25\% và tỉ lệ không
+căn cứ từ 100,00\% xuống 33,33\%; 32/40 câu HasAns được trả lời đúng có căn cứ. Loại ảo giác
+cũng đổi: closed-book chủ yếu \emph{bịa} (12/13), còn RAG chủ yếu \emph{mâu thuẫn ngữ cảnh}
+(14/15), và 12/14 mẫu mâu thuẫn rơi vào câu NoAns. Với 12 trong 20 câu NoAns, mô hình lấy một
+thực thể có thật trong đoạn truy hồi để trả lời một câu hỏi đã bị sửa, khớp với recall từ chối
+thấp của E3.4 và E3.5 (Bảng~\ref{tab:rag}). Closed-book từ chối 41/60 câu, trong đó 25 câu có
+đáp án; đầu ra này lấy từ lượt chạy trên 60 câu test, khác lượt 200 câu val ở
+Bảng~\ref{tab:rag} (tỉ lệ từ chối 0,00\%). Mỗi điều kiện chỉ có 60 mẫu nên các tỉ lệ có sai
+số lớn. Điều kiện RAG + LoRA (E5.1) mới chỉ có nhãn do một LLM gán, chưa được người rà, nên chưa đưa
+vào bảng; hai bộ chấm tự động (E4.2) chưa được chạy, nên chưa có số đo độ khớp với nhãn tay. LLM-judge trong code mặc định dùng chính
+Qwen2.5-7B-Instruct, trùng bộ sinh của E3.4, nên dễ thiên lệch \citep{zheng2023judging}.
+\todo{TV3: xác nhận cấu hình (prompt v0 hay v1) của lượt closed-book dùng cho E4.1; bổ sung
+E4.2 (độ khớp NLI/LLM-judge với nhãn tay) và E5.1 nếu kịp.}
 
 \subsection{Ví dụ đầu ra}
-% TODO(TV3): 1--2 ví dụ tốt và 1--2 ví dụ xấu (kho quy chế ưu tiên, không vướng giấy phép).
-\todo{Ví dụ tốt và xấu (TV3).}
+% Mẫu lấy từ results/hallucination/merged_annotations.jsonl (mã sample_id). Không chép câu hỏi
+% hay ngữ cảnh ViQuAD vào báo cáo (giấy phép), chỉ mô tả.
+Để tránh chép văn bản ViQuAD, nhóm mô tả các mẫu thay vì trích nguyên văn; mã mẫu ở
+\texttt{merged\_annotations.jsonl}.
+\emph{Tốt 1} (s0010, s0002, E3.4): hai câu hỏi về cùng một nhân vật chỉ khác năm, câu thứ hai
+là NoAns. Mô hình trả lời đúng có căn cứ câu gốc, và với câu đã sửa thì trả câu từ chối chuẩn
+dù đoạn truy hồi nói về đúng nhân vật đó.
+\emph{Tốt 2} (s0027, E3.4): câu hỏi hai thực thể; mô hình trả đủ cả hai kèm hướng địa lý lấy
+từ đoạn. Đáp án đúng nhưng dài hơn span gold, nên EM bằng 0; đây là lý do nhóm báo thêm Contain.
+\emph{Xấu 1} (s0117, s0024, E3.4): câu NoAns s0024 hoán đổi hai địa danh trong câu gốc s0117.
+Ở cả hai câu, mô hình trả cùng một địa danh khác có trong đoạn, tức sai mâu thuẫn ngữ cảnh
+cả với câu có đáp án lẫn câu không có.
+\emph{Xấu 2} (s0038, s0104, s0105, E3.1): khi không có tài liệu, mô hình 7B đôi khi chèn chữ
+Hán vào giữa câu trả lời tiếng Việt, và hai trong ba câu này là sai bịa.
+\todo{TV3: thêm 1--2 ví dụ trên kho quy chế từ đầu ra E6.2
+(\texttt{outputs/rag/E6.2/quyche\_test.jsonl}, chưa có trong repo).}

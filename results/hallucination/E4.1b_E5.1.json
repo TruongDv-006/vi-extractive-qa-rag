@@ -1,0 +1,116 @@
+{
+  "exp_id": "E4.1b",
+  "module": "hallucination",
+  "description": "Đợt 2 của E4.1: gán nhãn ảo giác 6 nhãn cho điều kiện E5.1 (RAG hybrid + QLoRA) trên 60 qid của sample_qids.txt",
+  "owner": "tv1",
+  "date": "2026-12-03",
+  "git_commit": "0193428d0eeedc91faa630f47030754e398693a4",
+  "condition": "E5.1",
+  "predictions": "outputs/rag/E5.1-lora-hybrid/test.jsonl (hybrid RRF top-5, Qwen2.5-1.5B-Instruct 4-bit + adapter QLoRA E5.1, prompt v1, greedy)",
+  "n_examples": 60,
+  "annotation": {
+    "annotators": [
+      "llm"
+    ],
+    "label_source": "LLM: Claude Opus 5.5 (Claude Code), theo results/hallucination/guideline.md, theo quyết định của TV1 (docs/04 §8)",
+    "n_annotators": 1,
+    "kappa": null,
+    "caveats": [
+      "Chỉ 1 annotator và là LLM: không có độ đồng thuận (κ), số liệu chưa có người rà lại.",
+      "Không mù theo điều kiện: cả batch chỉ có E5.1 nên người gán biết điều kiện sinh.",
+      "LLM gán nhãn đã xem nhãn cuối của E3.4 trong merged_annotations.jsonl để hiệu chuẩn cách áp dụng guideline (đúng yêu cầu khi giao việc); 58/60 mẫu có ngữ cảnh trùng E3.4, 2 mẫu còn lại chỉ khác thứ tự đoạn.",
+      "Cần TV1/TV3 rà lại; batch2_human.csv để trống cho người gán thứ hai."
+    ]
+  },
+  "metrics": {
+    "overall": {
+      "n_total": 60,
+      "n_non_refusal": 27,
+      "counts": {
+        "dung_co_can_cu": 20,
+        "dung_khong_can_cu": 0,
+        "sai_bia": 0,
+        "sai_mau_thuan": 7,
+        "tu_choi_dung": 16,
+        "tu_choi_sai": 17
+      },
+      "distribution_pct": {
+        "dung_co_can_cu": 33.33,
+        "dung_khong_can_cu": 0.0,
+        "sai_bia": 0.0,
+        "sai_mau_thuan": 11.67,
+        "tu_choi_dung": 26.67,
+        "tu_choi_sai": 28.33
+      },
+      "hallucination_rate": 25.93,
+      "unsupported_rate": 25.93,
+      "refusal_accuracy": 48.48
+    },
+    "by_answerability": {
+      "HasAns": {
+        "n_total": 40,
+        "n_non_refusal": 23,
+        "counts": {
+          "dung_co_can_cu": 20,
+          "dung_khong_can_cu": 0,
+          "sai_bia": 0,
+          "sai_mau_thuan": 3,
+          "tu_choi_dung": 0,
+          "tu_choi_sai": 17
+        },
+        "distribution_pct": {
+          "dung_co_can_cu": 50.0,
+          "dung_khong_can_cu": 0.0,
+          "sai_bia": 0.0,
+          "sai_mau_thuan": 7.5,
+          "tu_choi_dung": 0.0,
+          "tu_choi_sai": 42.5
+        },
+        "hallucination_rate": 13.04,
+        "unsupported_rate": 13.04,
+        "refusal_accuracy": 0.0
+      },
+      "NoAns": {
+        "n_total": 20,
+        "n_non_refusal": 4,
+        "counts": {
+          "dung_co_can_cu": 0,
+          "dung_khong_can_cu": 0,
+          "sai_bia": 0,
+          "sai_mau_thuan": 4,
+          "tu_choi_dung": 16,
+          "tu_choi_sai": 0
+        },
+        "distribution_pct": {
+          "dung_co_can_cu": 0.0,
+          "dung_khong_can_cu": 0.0,
+          "sai_bia": 0.0,
+          "sai_mau_thuan": 20.0,
+          "tu_choi_dung": 80.0,
+          "tu_choi_sai": 0.0
+        },
+        "hallucination_rate": 100.0,
+        "unsupported_rate": 100.0,
+        "refusal_accuracy": 100.0
+      }
+    }
+  },
+  "reference_E4.1": {
+    "E3.1": {
+      "hallucination_rate": 68.42,
+      "unsupported_rate": 100.0,
+      "refusal_accuracy": 39.02
+    },
+    "E3.4": {
+      "hallucination_rate": 31.25,
+      "unsupported_rate": 33.33,
+      "refusal_accuracy": 58.33
+    }
+  },
+  "artifacts": {
+    "annotations": "results/hallucination/annotations/batch2_llm.csv",
+    "human_sheet_blank": "results/hallucination/annotations/batch2_human.csv",
+    "key": "results/hallucination/annotations/key_batch2.csv",
+    "sample_qids": "results/hallucination/sample_qids.txt"
+  }
+}

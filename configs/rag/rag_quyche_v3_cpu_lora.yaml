@@ -1,0 +1,23 @@
+# E6.2, biến thể chạy được trên CPU (không có GPU/bitsandbytes): cùng retriever hybrid và bộ 85
+# câu v3 như rag_quyche_v3.yaml, nhưng generator là Qwen2.5-1.5B-Instruct (fp32 trên CPU) + adapter
+# QLoRA E5.1. Đây KHÔNG phải cấu hình chính của E6.2 (7B); chỉ dùng để có số liệu và bảng chấm
+# sớm khi chưa có GPU. Adapter: HF Hub truongdinh/viqa-qwen2.5-1.5b-qlora-E5.1 (private) hoặc bản
+# tải về outputs/lora/E5.1/adapter.
+# Chạy:
+#   python scripts/rag/run_rag.py --config configs/rag/rag_quyche_v3_cpu_lora.yaml
+#   python scripts/rag/eval_rag.py --config configs/rag/rag_quyche_v3_cpu_lora.yaml
+base: rag_quyche_v3.yaml
+
+exp_id: E6.2-cpu-1.5b-lora
+description: RAG quy chế v3 (85 câu), hybrid weighted BM25+BGE-M3 + Qwen2.5-1.5B-Instruct + LoRA E5.1 (CPU fp32)
+
+generator:
+  type: llm
+  model_id: Qwen/Qwen2.5-1.5B-Instruct
+  quantization: none        # trên CPU LLMGenerator luôn nạp fp32, không dùng bitsandbytes
+  adapter: outputs/lora/E5.1/adapter
+  max_new_tokens: 128
+  batch_size: 1             # CPU: batch 1 tránh padding thừa
+
+owner: tv1
+output_dir: outputs/rag/E6.2-cpu-1.5b-lora

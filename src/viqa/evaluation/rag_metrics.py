@@ -242,3 +242,160 @@ def evaluate_rag(
         metrics["retrieval_miss_f1"] = round(sum(ret_miss_f1) / len(ret_miss_f1) * 100.0, 2)
 
     return metrics
+
+
+def _safe_pct(num: int, den: int) -> float | None:
+    """Tỉ lệ % làm tròn 2 chữ số; trả None (không phải 0) khi mẫu số bằng 0."""
+    return round(num / den * 100.0, 2) if den > 0 else None
+
+
+def refusal_scores(tp: int, fp: int, fn: int, tn: int) -> dict[str, Any]:
+    """Tính precision/recall/F1 của hành vi từ chối và false refusal rate từ 4 ô đếm.
+
+    Lớp dương là "nên từ chối" (câu NoAns), đúng định nghĩa docs/04 §2.3:
+    TP = NoAns và từ chối, FP = HasAns mà từ chối, FN = NoAns mà vẫn trả lời,
+    TN = HasAns và trả lời. Khác `evaluate_rag` (trả 0.0), hàm này trả None khi metric
+    không xác định (vd. mô hình không bao giờ từ chối thì precision = 0/0), để báo cáo
+    không nhầm "không xác định" thành "bằng 0".
+    """
+    precision = _safe_pct(tp, tp + fp)
+    recall = _safe_pct(tp, tp + fn)
+    if precision is None or recall is None:
+        f1 = None
+    elif precision + recall == 0:
+        f1 = 0.0
+    else:
+        # Tính F1 từ tỉ lệ chưa làm tròn để khớp với evaluate_rag
+        p_raw = tp / (tp + fp)
+        r_raw = tp / (tp + fn)
+        f1 = round(2 * p_raw * r_raw / (p_raw + r_raw) * 100.0, 2)
+    n = tp + fp + fn + tn
+    return {
+        "confusion": {"tp": tp, "fp": fp, "fn": fn, "tn": tn},
+        "n_total": n,
+        "n_has_ans": fp + tn,
+        "n_no_ans": tp + fn,
+        "n_refused": tp + fp,
+        "refusal_rate": _safe_pct(tp + fp, n),
+        "refusal_precision": precision,
+        "refusal_recall": recall,
+        "refusal_f1": f1,
+        "false_refusal_rate": _safe_pct(fp, fp + tn),
+    }
+
+
+def refusal_breakdown(
+    outputs: Iterable[Mapping[str, Any]],
+    references: Iterable[Mapping[str, Any]],
+    qrels: Mapping[str, list[str]] | None = None,
+) -> dict[str, Any]:
+    """Ma trận nhầm lẫn của hành vi từ chối, tách false refusal theo truy hồi trúng/trượt.
+
+    Dùng cùng quy tắc với `evaluate_rag`: một output là "từ chối" khi `abstained = True`
+    hoặc câu trả lời rỗng sau chuẩn hóa; câu là NoAns khi `is_impossible` hoặc không có
+    đáp án vàng khác rỗng. Ngoài 4 ô đếm, với câu HasAns có qrels, tách số câu bị từ chối
+    theo việc gold pid có nằm trong `retrieved` hay không: từ chối khi truy hồi trượt là
+    hành vi hợp lý (docs/04 §2.3), từ chối khi truy hồi trúng mới là lỗi thật của bộ sinh.
+    """
+    ref_map = {str(r["qid"]): r for r in references if "qid" in r}
+    tp = fp = fn = tn = 0
+    fr_hit = fr_miss = n_hit = n_miss = 0
+
+    for out in outputs:
+        qid = str(out.get("qid"))
+        if qid not in ref_map:
+            continue
+        ref = ref_map[qid]
+        abstained = bool(out.get("abstained", False)) or (
+            normalize_answer(out.get("answer", "")) == ""
+        )
+        if "answers" in ref:
+            golds = [
+                t for t in ((ref.get("answers") or {}).get("text") or []) if normalize_answer(t)
+            ]
+            impossible = bool(ref.get("is_impossible", False)) or not golds
+        else:
+            raw = str(ref.get("answer") or "")
+            impossible = (not bool(ref.get("answerable", True))) or not normalize_answer(raw)
+
+        if impossible:
+            tp += int(abstained)
+            fn += int(not abstained)
+            continue
+        fp += int(abstained)
+        tn += int(not abstained)
+
+        gold_pids = set((qrels or {}).get(qid) or [])
+        if gold_pids:
+            retrieved = {r["pid"] for r in out.get("retrieved", []) if "pid" in r}
+            if retrieved & gold_pids:
+                n_hit += 1
+                fr_hit += int(abstained)
+            else:
+                n_miss += 1
+                fr_miss += int(abstained)
+
+    result = refusal_scores(tp, fp, fn, tn)
+    if n_hit + n_miss > 0:
+        result["false_refusal_by_retrieval"] = {
+            "n_has_ans_hit": n_hit,
+            "n_has_ans_miss": n_miss,
+            "refused_hit": fr_hit,
+            "refused_miss": fr_miss,
+            "false_refusal_rate_hit": _safe_pct(fr_hit, n_hit),
+            "false_refusal_rate_miss": _safe_pct(fr_miss, n_miss),
+        }
+    return result
+
+
+def refusal_counts_from_metrics(metrics: Mapping[str, Any]) -> dict[str, Any]:
+    """Suy ngược 4 ô đếm từ metric % đã lưu (khi không có file dự đoán để tính lại).
+
+    TP = recall × n_no_ans, FP = false_refusal_rate × n_has_ans (làm tròn về số nguyên).
+    Sau đó tính lại precision/F1 từ 4 ô và so với số đã lưu: `consistent = True` khi
+    chênh lệch mọi metric ≤ 0,01 điểm %, nghĩa là các số % đã lưu nhất quán với nhau.
+    """
+    n_has = int(metrics["n_has_ans"])
+    n_no = int(metrics["n_no_ans"])
+    tp = round(float(metrics["refusal_recall"]) * n_no / 100.0)
+    fp = round(float(metrics["false_refusal_rate"]) * n_has / 100.0)
+    derived = refusal_scores(tp, fp, n_no - tp, n_has - fp)
+    keys = ("refusal_precision", "refusal_recall", "refusal_f1", "false_refusal_rate")
+    max_diff = 0.0
+    for key in keys:
+        stored = float(metrics.get(key) or 0.0)
+        max_diff = max(max_diff, abs(float(derived[key] or 0.0) - stored))
+    derived["consistent_with_stored"] = max_diff <= 0.01
+    derived["max_abs_diff_vs_stored"] = round(max_diff, 4)
+    return derived
+
+
+REFUSAL_METRIC_KEYS: tuple[str, ...] = (
+    "refusal_precision",
+    "refusal_recall",
+    "refusal_f1",
+    "false_refusal_rate",
+    "n_total",
+    "n_has_ans",
+    "n_no_ans",
+)
+
+
+def compare_refusal_metrics(
+    recomputed: Mapping[str, Any], stored: Mapping[str, Any], tol: float = 0.01
+) -> dict[str, Any]:
+    """So metric từ chối tính lại với metric đã lưu trong file kết quả.
+
+    Chỉ so các khóa có ở cả hai phía (`REFUSAL_METRIC_KEYS`); None ở phía tính lại được
+    coi là 0.0 vì `evaluate_rag` lưu 0.0 khi metric không xác định. Trả về
+    `{"match": bool, "mismatches": {khóa: {"recomputed": x, "stored": y}}}`.
+    """
+    mismatches: dict[str, dict[str, Any]] = {}
+    for key in REFUSAL_METRIC_KEYS:
+        if key not in stored:
+            continue
+        ours = recomputed.get(key)
+        ours_val = 0.0 if ours is None else float(ours)
+        if abs(ours_val - float(stored[key])) > tol:
+            mismatches[key] = {"recomputed": ours, "stored": stored[key]}
+    return {"match": not mismatches, "mismatches": mismatches}

@@ -15,7 +15,12 @@ Nhóm dùng công cụ AI trong quá trình phát triển và trong một số b
 Hệ thống được đánh giá trong báo cáo không gọi LLM thương mại: bộ sinh câu trả lời và bộ chấm tự
 động đều là mô hình mã nguồn mở. Các việc có AI hỗ trợ được liệt kê dưới đây, kèm người chịu trách
 nhiệm kiểm tra.
-% TODO(TV3): xác nhận bộ chấm tự động (NLI, LLM-judge) đều là mô hình mở như câu trên.
+Cụ thể, bộ sinh là Qwen2.5-7B-Instruct và Qwen2.5-1.5B-Instruct; hai bộ chấm tự động cài trong
+\texttt{evaluation/hallucination.py} mặc định dùng \texttt{MoritzLaurer/mDeBERTa-v3-base-mnli-xnli}
+(NLI) và Qwen2.5-7B-Instruct (LLM-judge), đều có trọng số mở. Đến thời điểm viết báo cáo, hai
+bộ chấm này chưa được chạy (E4.2).
+% Nguồn: src/viqa/evaluation/hallucination.py (auto_judge), configs/rag/*.yaml,
+%   configs/lora/qwen2.5-1.5b_qlora.yaml; results/README.md (E4.2 "chưa").
 
 \paragraph{Viết code, test và tài liệu.}
 Nhóm dùng Claude Code (Anthropic) để hỗ trợ viết và sửa code, test, tài liệu trong

@@ -7,30 +7,99 @@
 \label{sec:experiments}
 
 \subsection{Dữ liệu}
-% TODO(TV1): UIT-ViQuAD 2.0, val tách từ train theo title, test là dev chính thức, tỉ lệ NoAns.
+% Số liệu QA: data/README.md (data card), results/qa/E1.*.json (n_examples, n_train_examples).
+Với QA, nhóm dùng UIT-ViQuAD~2.0 \citep{nguyen-etal-2020-vietnamese,nguyen2022vimrc}. Tập
+test chính thức không có nhãn, nên nhóm dùng dev chính thức làm \textbf{test} (3.814 câu, 19 bài,
+30,44\% không có đáp án). Val được tách từ train theo \emph{bài viết} để không rò rỉ đoạn văn:
+val có 3.522 câu (14 bài, 32,91\% không có đáp án), train còn 24.932 câu (124 bài, 32,32\%).
+Mọi siêu tham số và ngưỡng $\tau$ chỉ chọn trên val. Các thí nghiệm RAG dùng
+\texttt{test1000}: 1.000 câu lấy ngẫu nhiên có phân tầng (seed 42) từ test, gồm 696 câu có
+đáp án và 304 câu không có.
 % TODO(TV2): kho đoạn ViQuAD, qrels; kho quy chế (51 Điều, 145 chunk) và 85 câu hỏi v3.
 Kho truy hồi ViQuAD gộp 4.658 đoạn của các split; qrels trỏ tới PID ngữ cảnh
 gốc. Câu hỏi test không tham gia lựa chọn siêu tham số; việc có đoạn test trong kho
 là thiết lập open-domain đã công bố, không phải huấn luyện trên câu hỏi test.
 Kho quy chế có 51 Điều/145 chunk, bộ v3 gồm 85 câu (72 HasAns, 13 NoAns), một phần
 soạn với AI hỗ trợ. Snapshot v2 gồm 60 câu được giữ riêng để tái lập kết quả trước.
-\todo{TV1 bổ sung dữ liệu QA và cách chia train/val/test.}
 
 \subsection{Thiết lập và độ đo}
-% TODO(TV1): siêu tham số QA và QLoRA, GPU T4, thời gian huấn luyện; EM/F1 (tổng, HasAns, NoAns).
+% Số liệu: results/qa/E1.{1,2,3,4}.json (config, runtime_minutes), results/lora/E5.1_train.json,
+% configs/lora/qwen2.5-1.5b_qlora.yaml.
+\paragraph{QA.} EM/F1 tính trên âm tiết sau chuẩn hóa NFC, thống nhất dấu thanh, chữ thường và
+bỏ dấu câu; nhóm báo F1 tổng, F1 trên câu có đáp án (HasAns) và EM trên câu không có đáp án
+(NoAns, tức tỉ lệ trả rỗng đúng). Mốc dưới là baseline \emph{luôn trả rỗng}. Mọi lần chạy
+dùng AdamW, warmup 10\%, weight decay 0,01, fp16 (T4 không hỗ trợ bf16), seed 42 và một GPU
+T4 trên Kaggle; mỗi epoch đánh giá trên val và giữ checkpoint có F1 val cao nhất. Bản base
+dùng lr 3e-5, 3 epoch, batch 16; bản large dùng lr 1,5e-5, 2 epoch, batch hiệu dụng
+$4 \times 8 = 32$ và gradient checkpointing. Thời gian huấn luyện: XLM-R-base 33,2 phút,
+PhoBERT-base-v2 21,5 phút, XLM-R-large 89,5 phút, PhoBERT-large 64,2 phút.
+
+\paragraph{QLoRA.} LoRA dropout 0,05; 18,46 triệu tham số (1,18\%) được cập nhật. Huấn luyện
+1 epoch (494 bước), lr 2e-4 với warmup 3\% và lịch cosine, batch hiệu dụng
+$2 \times 8 = 16$, gradient checkpointing, một GPU T4 trong 253,4 phút; 101/8.000 mẫu train
+bị bỏ vì dài quá 2.048 token. Mô hình 1.5B có và không có adapter được so trên
+\texttt{test1000} với cùng prompt v1 (không few-shot), greedy decoding và cùng retriever
+hybrid RRF top-5, ở hai chế độ: \emph{hybrid} và \emph{oracle} (chỉ đưa đoạn gốc).
+
 % TODO(TV2): Recall@k, MRR@10, nDCG@10.
-% TODO(TV3): EM/F1/contain cho câu sinh, trích nguồn đúng, độ đo từ chối, độ trễ.
-Retrieval báo Recall/Hit@$k$ (tìm ít nhất một PID gold), MRR@10, nDCG@10
+\paragraph{Truy hồi.} Retrieval báo Recall/Hit@$k$ (tìm ít nhất một PID gold), MRR@10, nDCG@10
 và p50/p95 thời gian truy hồi. ViQuAD dùng toàn bộ 3.522 câu val để chọn, 3.814 câu
 test để báo cáo. Với quy chế, chỉ chấm câu có đáp án và xếp theo Điều duy nhất;
 số passage trên cả HasAns/NoAns có mẫu số khác và không được trộn vào bảng Điều.
 Độ trễ lấy từ lượt chạy thực trên Kaggle, không dùng thời gian replay làm độ trễ encoder.
-\todo{TV1/TV3 bổ sung thiết lập QA, QLoRA và sinh câu trả lời.}
+% Nguồn: src/viqa/evaluation/rag_metrics.py, src/viqa/generation/llm.py, configs/rag/*.yaml.
+\paragraph{Sinh câu trả lời.} Các lượt RAG dùng Qwen2.5-7B-Instruct 4-bit, prompt v1 có
+few-shot, top-5, trên \texttt{test1000}. Oracle đưa đúng một đoạn gốc của câu hỏi (cận trên của
+truy hồi); RAG-hybrid dùng RRF ($k=60$) của BM25 từ và multilingual-e5-base, là cấu hình tuần 2
+trước khi chọn BGE-M3. EM/F1 tính như QA. Vì LLM thường diễn đạt dài hơn span, nhóm báo thêm
+\emph{Contain}: bằng 1 nếu một đáp án gold (đã chuẩn hóa) nằm trong câu sinh, với câu NoAns
+thì bằng 1 khi câu trả lời rỗng. Coi từ chối là lớp dương trên câu NoAns, nhóm tính precision,
+recall, F1 của từ chối và \emph{tỉ lệ từ chối sai} (số câu HasAns bị từ chối chia cho số câu
+HasAns). \emph{Trích nguồn đúng} là tỉ lệ câu HasAns có ít nhất một PID được trích nằm trong
+qrels. Độ trễ là trung bình mili-giây mỗi câu trên một T4; thời gian sinh của một batch 8 câu
+được chia đều cho các câu.
 
 \subsection{Kết quả}
-% TODO(TV1): Bảng QA E1.1--E1.4 so với baseline luôn trả rỗng; E3.8; E5.1.
+% Số liệu QA: results/qa/E1.{1,2,3,4,8}.json (metrics = test, val_metrics, null_threshold).
+% Không dùng ../shared/tables/qa.tex vì bảng đó dùng dấu chấm thập phân và thiếu baseline.
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Mô hình & EM & F1 & \begin{tabular}[b]{@{}c@{}}HasAns\\F1\end{tabular} & NoAns & $\tau$ \\
+\midrule
+Luôn trả rỗng & 30,44 & 30,44 & 0,00 & 100,00 & -- \\
+\midrule
+XLM-R-base & 53,46 & 62,59 & 65,22 & 56,59 & $0{,}27$ \\
+PhoBERT-base-v2 & 60,88 & 70,88 & \textbf{73,59} & 64,69 & $-0{,}31$ \\
+XLM-R-large & \textbf{62,51} & \textbf{72,07} & 72,32 & \textbf{71,49} & $-1{,}28$ \\
+PhoBERT-large & 59,02 & 69,36 & 69,85 & 68,22 & $-1{,}47$ \\
+\midrule
+PhoBERT-base-v1 & 59,57 & 69,65 & 71,75 & 64,86 & $-1{,}875$ \\
+\bottomrule
+\end{tabular}
+\caption{Extractive QA trên test (dev chính thức UIT-ViQuAD~2.0, 3.814 câu); các dòng mô hình
+lần lượt là E1.1--E1.4 và E1.8. NoAns là EM trên câu không có đáp án; $\tau$ chọn trên val.
+Một seed (42).}
+\label{tab:qa}
+\end{table}
+
+\paragraph{Extractive QA.}
+Bảng~\ref{tab:qa}: mọi mô hình vượt xa baseline luôn trả rỗng (F1 30,44). XLM-R-large tốt
+nhất (F1 72,07, EM 62,51) và từ chối đúng nhiều nhất (NoAns 71,49). F1 val của E1.1--E1.4 lần
+lượt là 64,37; 70,58; 74,59; 70,42, cùng thứ hạng với test. Ở cấp base,
+\emph{PhoBERT-base-v2 hơn XLM-R-base 8,29 F1}, hơn ở cả HasAns lẫn NoAns: mô hình đơn ngữ
+với input tách từ thắng mô hình đa ngữ dù cửa sổ chỉ 256 token. Tăng kích thước giúp XLM-R
+thêm 9,48 F1, nhưng HasAns F1 của XLM-R-large vẫn thấp hơn PhoBERT-base-v2; lợi thế của nó
+chủ yếu ở NoAns. PhoBERT-large thấp hơn PhoBERT-base-v2 1,52 F1, nhưng hai mô hình khác cả
+kích thước lẫn dữ liệu pretrain (\texttt{phobert-base-v2} được pretrain thêm 120GB văn bản
+\citep{vinai-phobert-repo}). E1.8 chạy \texttt{phobert-base} v1 với đúng cấu hình E1.2 và
+thấp hơn v2 1,23 F1, nên phần lớn khoảng cách đến từ dữ liệu pretrain, không cho thấy mô hình
+lớn hơn kém hơn. Ngưỡng $\tau$ tối ưu khác nhau rõ giữa các mô hình ($0{,}27$ đến
+$-1{,}875$), nên phải tune riêng cho từng checkpoint.
+
 % TODO(TV2): Bảng retrieval E2.x (val để chọn, test để báo cáo), E6.1 quy chế.
-% TODO(TV3): Bảng RAG E3.x (closed-book, RAG, oracle).
 \begin{table}[t]
 \centering\small
 \input{../shared/tables/retrieval.tex}
@@ -45,4 +114,98 @@ Snapshot quy chế v2 (60 câu) có đủ ba hệ thống: R@1 BM25/BGE/hybrid l
 MRR@10 92,65/94,38/97,45\%, R@10 đều 100\% trên 72 HasAns (13 NoAns loại riêng).
 Kết quả GPU đã được đối chiếu hash nguồn/protocol và tính lại từ từng run.
 Hai phiên bản khác câu hỏi nên không diễn giải chênh lệch như cải thiện mô hình.
-\todo{TV1/TV3 ghép bảng QA, RAG và LoRA.}
+
+% Số liệu: results/rag/E3.8.json (metrics, oracle_reference), results/lora/E5.1.json (runs),
+% results/rag/E3.4.json, results/rag/E3.5.json. Ghi chú cho TV3: bảng này đã có dòng E3.4/E3.5
+% để đối chiếu; bảng RAG của TV3 không cần lặp lại E3.8 và E5.1.
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & F1 & EM & \begin{tabular}[b]{@{}c@{}}HasAns\\F1\end{tabular} & NoAns &
+ \begin{tabular}[b]{@{}c@{}}Từ chối\\nhầm\end{tabular} &
+ \begin{tabular}[b]{@{}c@{}}Trích\\nguồn\end{tabular} \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Hybrid RRF, top-5}} \\
+Reader (E3.8) & \textbf{63,72} & \textbf{54,50} & \textbf{65,68} & 59,21 & 16,81 &
+  \textbf{71,84} \\
+1.5B base & 31,43 & 12,60 & 38,84 & 14,47 & \textbf{5,60} & 22,84 \\
+1.5B LoRA & 49,67 & 41,30 & 40,90 & \textbf{69,74} & 39,08 & 49,71 \\
+7B$^\dagger$ & 53,66 & 34,50 & 59,14 & 41,12 & 12,21 & 69,40 \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Oracle (chỉ đoạn gốc)}} \\
+Reader & \textbf{71,58} & \textbf{62,20} & 71,52 & \textbf{71,71} & -- & -- \\
+1.5B base & 41,68 & 20,00 & 55,72 & 9,54 & 4,45 & 53,30 \\
+1.5B LoRA & 63,60 & 51,80 & 65,66 & 58,88 & 16,52 & 83,19 \\
+7B$^\dagger$ & 63,75 & 42,80 & \textbf{78,10} & 30,92 & \textbf{2,01} & \textbf{95,98} \\
+\bottomrule
+\end{tabular}
+\caption{Reader extractive và LLM Qwen2.5-Instruct 4-bit trên \texttt{test1000} (696 HasAns,
+304 NoAns). Reader là XLM-R-large (E1.3); dòng oracle là E1.3 chấm lại trên đúng 1.000 câu.
+1.5B LoRA là E5.1. Từ chối nhầm: tỉ lệ câu HasAns bị từ chối (thấp là tốt).
+$^\dagger$E3.4 (hybrid) và E3.5 (oracle), không fine-tune, prompt v1 có few-shot (1.5B không
+few-shot). Một seed (42), greedy.}
+\label{tab:reader-lora}
+\end{table}
+
+\paragraph{Reader sau retriever (E3.8).}
+Đặt reader E1.3 sau retriever hybrid RRF top-5 (BM25 từ + multilingual-e5-base
+\citep{wang2024me5}, cấu hình E2.7) cho F1 63,72 và trích nguồn đúng 71,84\%
+(Bảng~\ref{tab:reader-lora}), cao hơn RAG dùng LLM 7B trên cùng các đoạn (53,66 và
+69,40\%), với độ trễ 133,38 ms/câu trên T4. Vì reader chỉ trích span có sẵn, câu trả lời
+luôn nằm nguyên văn trong đoạn được trích. Phân rã khoảng cách so với oracle ở
+Mục~\ref{sec:analysis}.
+
+\paragraph{QLoRA (E5.1).}
+Adapter tăng F1 của mô hình 1.5B thêm 18,24 với hybrid và 21,92 với oracle; trích nguồn đúng
+tăng 26,87 và 29,89. Với hybrid, mức tăng chủ yếu đến từ việc \emph{biết từ chối}: NoAns tăng
+55,27 (14,47 lên 69,74), còn HasAns F1 chỉ tăng 2,06; đổi lại tỉ lệ từ chối nhầm tăng từ
+5,60\% lên 39,08\%, tức gần 2/5 câu có đáp án bị trả câu từ chối. Với oracle, adapter cải
+thiện cả HasAns F1 ($+9{,}94$) và từ chối nhầm chỉ 16,52\%: khi ngữ cảnh có nhiều đoạn nhiễu,
+mô hình fine-tune hay chọn từ chối. So với 7B, LoRA 1.5B kém 3,99 F1 với hybrid và gần ngang
+với oracle, nhưng kém xa ở HasAns. Giả thuyết của nhóm là tỉ
+lệ mẫu từ chối trong SFT (32,15\%) cao hơn mức cần khi đi cùng retriever thật; thí nghiệm
+E5.2 (thay đổi tỉ lệ này) chưa được chạy.
+% Số liệu RAG: results/rag/E3.{1,2,4,5}.json (metrics), results/rag/E6.2.json.
+% Không dùng ../shared/tables/rag.tex vì bảng đó trộn E3.1 (val 200 câu) với test1000, ghi
+% citation E3.2 = 0,00 (không tính được) và dùng dấu chấm thập phân.
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & EM & F1 & Cont. & \begin{tabular}[b]{@{}c@{}}HasAns\\F1\end{tabular} &
+\begin{tabular}[b]{@{}c@{}}Từ chối\\F1\end{tabular} &
+\begin{tabular}[b]{@{}c@{}}Trích\\nguồn\end{tabular} \\
+\midrule
+E3.1 closed$^*$ & 0,50 & 5,23 & 4,48 & 7,81 & -- & -- \\
+E3.2 BM25 & 35,00 & 52,92 & 44,30 & 56,78 & \textbf{50,66} & --$^\ddagger$ \\
+E3.4 hybrid & 34,50 & 53,66 & 44,40 & 59,14 & 48,64 & 69,40 \\
+E3.5 oracle & \textbf{42,80} & \textbf{63,75} & \textbf{52,70} & \textbf{78,10} & 45,63 &
+  \textbf{95,98} \\
+\bottomrule
+\end{tabular}
+\caption{RAG với Qwen2.5-7B-Instruct 4-bit trên \texttt{test1000}, top-5 (oracle: 1 đoạn).
+Độ trễ trung bình (ms/câu): BM25 4450,42; hybrid 5035,74; oracle 1791,41.
+$^*$E3.1 closed-book chỉ có lượt chạy 200 câu val (134 HasAns, 66 NoAns), prompt v0, tỉ lệ từ chối
+0,00\%. $^\ddagger$Lượt E3.2 không ghép được qrels nên không tính được độ đo này.}
+\label{tab:rag}
+\end{table}
+
+\paragraph{RAG với LLM 7B.}
+Bảng~\ref{tab:rag}: không có tài liệu, LLM 7B gần như không trả lời được câu hỏi ViQuAD (F1
+5,23 trên 200 câu val) và không lần nào từ chối. Có truy hồi, F1 lên 52,92 (BM25) và 53,66
+(hybrid). Hybrid tăng HasAns F1 từ 56,78 lên 59,14 nhưng giảm EM trên NoAns từ 44,08 xuống
+41,12: đoạn liên quan hơn khiến mô hình trả lời nhiều hơn. Truy hồi là giới hạn chính: với câu
+HasAns, F1 của E3.4 là 63,95 khi top-5 chứa đoạn gold và 12,41 khi không. Oracle nâng HasAns
+F1 lên 78,10 và trích nguồn đúng lên 95,98\%, nhưng recall từ chối chỉ 30,92\% (precision
+87,04\%): câu NoAns của ViQuAD~2.0 được viết trên chính đoạn gốc, nên khi chỉ thấy đoạn đó mô
+hình dễ trả lời bằng một thực thể trong đoạn (\S\ref{sec:hallucination}). Contain cao hơn EM
+9,30--9,90 điểm ở cả ba cấu hình RAG, do LLM hay trả lời dài hơn span gold.
+
+Trên kho quy chế, lượt E6.2 sơ bộ (BM25 + 7B, 25 câu: 21 HasAns, 4 NoAns) đạt F1 49,58,
+HasAns F1 39,97, từ chối đúng cả 4 câu NoAns và từ chối nhầm 9,52\% câu HasAns. Trích nguồn
+đúng ghi 0,00\% dù có câu retriever trúng đoạn gold, nên cần kiểm tra lại bước ánh xạ PID.
+\todo{TV3: xác nhận 25 câu của E6.2 lấy từ bộ nào (bộ v3 có 85 câu), kiểm tra trích nguồn
+0,00\%, bổ sung chấm tay 2 người (E6.2).}

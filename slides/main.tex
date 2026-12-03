@@ -1,0 +1,430 @@
+% =============================================================================
+% Slide thuyết trình Đề tài 10: Hỏi đáp tiếng Việt bằng Extractive QA và RAG
+% Task T4-TV3-01. Dàn ý: slides/README.md · Hướng dẫn: docs/06 §8.
+% Biên dịch (trong thư mục slides/):  latexmk -xelatex main.tex   → main.pdf
+% Bản nộp đổi tên thành NhomXX_DeTai10_slides.pdf.
+%
+% QUY ƯỚC SỐ LIỆU: mọi con số chỉ lấy từ results/*.json, results/README.md và
+% results/tables/*.csv (đã đối chiếu ngày 03/12/2026). Thí nghiệm chưa có kết quả
+% (E3.3, E4.2, E4.3, E6.2 chấm tay) ghi rõ "chưa có", KHÔNG điền số.
+% Ghi chú cho người nói viết dạng comment "% NÓI:" ngay trong từng frame.
+% Thời lượng mục tiêu: 10–12 phút, khoảng 50–60 giây mỗi slide.
+% =============================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme[progressbar=frametitle,numbering=none]{metropolis}
+\usepackage{fontspec}
+% TeX Gyre Heros có đủ dấu tiếng Việt và có sẵn trong TeX Live (không phụ thuộc font hệ thống).
+\setsansfont{TeX Gyre Heros}
+\setmainfont{TeX Gyre Heros}
+\setmonofont{TeX Gyre Cursor}
+
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\graphicspath{{../reports/shared/figures/}}
+
+\definecolor{accent}{HTML}{1F6F8B}
+\definecolor{muted}{HTML}{6B7280}
+\setbeamercolor{frametitle}{bg=accent,fg=white}
+\setbeamercolor{progress bar}{fg=accent!60}
+\setbeamercolor{alerted text}{fg=accent}
+
+% Người trình bày từng slide (theo bảng trong slides/README.md), hiện ở chân trang.
+\newcommand{\presenterlabel}{}
+\newcommand{\presenter}[1]{\renewcommand{\presenterlabel}{#1}}
+\setbeamertemplate{footline}{%
+  \hspace*{1.2em}{\color{muted}\scriptsize Trình bày: \presenterlabel}%
+  \hfill{\color{muted}\scriptsize\insertframenumber/\inserttotalframenumber}\hspace*{1.2em}%
+  \vspace*{0.8em}}
+
+\newcommand{\src}[1]{{\color{muted}\scriptsize Nguồn: #1}}
+\newcommand{\pending}[1]{{\color{muted}\textit{#1}}}
+
+\title{Hỏi đáp tiếng Việt bằng Extractive QA và RAG}
+\subtitle{Đề tài 10 · Môn Học sâu}
+\author{Nhóm XX: Trường (TV1) · Hưng (TV2) · Hoan (TV3)}
+\date{12/2026}
+
+\begin{document}
+
+% -----------------------------------------------------------------------------
+% 1. Tiêu đề (TV3)
+% -----------------------------------------------------------------------------
+\presenter{TV3 -- Hoan}
+\begin{frame}
+  \titlepage
+  % NÓI (TV3, ~20 s): Chào thầy/cô. Nhóm em làm Đề tài 10: hỏi đáp tiếng Việt bằng
+  % extractive QA và RAG. Nhóm 3 người: Trường phụ trách QA và fine-tuning, Hưng phụ trách
+  % retrieval và hạ tầng, em (Hoan) phụ trách LLM, RAG và demo.
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% 2. Bài toán (TV3)
+% -----------------------------------------------------------------------------
+\presenter{TV3 -- Hoan}
+\begin{frame}{Bài toán: hai hệ thống hỏi đáp}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Hệ thống 1 · Extractive QA}
+      \begin{itemize}
+        \item Vào: (câu hỏi, đoạn văn)
+        \item Ra: đoạn trích trả lời, \alert{hoặc rỗng} nếu đoạn văn không có đáp án
+        \item XLM-R, PhoBERT fine-tune trên UIT-ViQuAD 2.0
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Hệ thống 2 · RAG}
+      \begin{itemize}
+        \item Vào: câu hỏi + kho tài liệu
+        \item Retriever (BM25 / dense / hybrid) lấy top-$k$ đoạn
+        \item LLM mã nguồn mở trả lời \alert{kèm nguồn [i]} hoặc từ chối
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{1em}
+  \textbf{Động lực:} LLM trả lời không có tài liệu thường bịa; cần câu trả lời có căn cứ,
+  trích được nguồn và biết nói ``Không tìm thấy thông tin trong tài liệu.''
+  % NÓI (TV3, ~50 s): Hệ thống 1 là đọc hiểu trích xuất: đáp án luôn là một đoạn con của
+  % ngữ cảnh, và vì ViQuAD 2.0 có câu không có đáp án nên mô hình phải biết trả rỗng.
+  % Hệ thống 2 mở rộng ra cả kho tài liệu: truy hồi trước, sinh sau, câu trả lời phải dẫn
+  % nguồn. Hai kho: đoạn văn ViQuAD để đo định lượng và quy chế đào tạo cho chatbot demo.
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% 3. Dữ liệu (TV1)
+% -----------------------------------------------------------------------------
+\presenter{TV1 -- Trường}
+\begin{frame}{Dữ liệu và cách chia}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \textbf{UIT-ViQuAD 2.0}\\[0.3em]
+      \footnotesize
+      \setlength{\tabcolsep}{4pt}
+      \begin{tabular}{lrrr}
+        \toprule
+        Split & Bài & Câu hỏi & \% NoAns \\
+        \midrule
+        train & 124 & 24.932 & 32,32 \\
+        val (tách từ train) & 14 & 3.522 & 32,91 \\
+        test (= dev chính thức) & 19 & 3.814 & 30,44 \\
+        \bottomrule
+      \end{tabular}\\[0.4em]
+      \begin{itemize}\small
+        \item Val tách \alert{theo bài viết} để không rò rỉ ngữ cảnh
+        \item RAG: tập con test1000 (696 HasAns, 304 NoAns)
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \textbf{Kho quy chế đào tạo}
+      \begin{itemize}\small
+        \item Quy chế đào tạo đại học ĐHQGHN (3626/QĐ-ĐHQGHN)
+        \item 51 Điều $\rightarrow$ 145 chunk
+        \item 85 câu hỏi nhóm tự soạn: 72 có đáp án, 13 không
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vfill
+  \src{data/processed/viquad/stats.json, results/rag/E3.8, results/retrieval/E6.1,
+  results/data/quyche\_preparation}
+  % NÓI (TV1, ~50 s): Khoảng 1/3 câu hỏi không có đáp án, nên luôn báo cáo HasAns và NoAns
+  % riêng. Test chính thức không có nhãn nên dùng dev chính thức làm test; val tách từ
+  % train theo title. Mọi thứ (τ, siêu tham số, chọn retriever) đều chọn trên val.
+  % 25 câu quy chế qc_q061–q085 do TV1 soạn có hỗ trợ AI (đã khai báo trong báo cáo).
+  % Câu hỏi dễ bị hỏi: vì sao không tách val ngẫu nhiên theo câu? -> rò rỉ ngữ cảnh.
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% 4. Extractive QA: kiến trúc (TV1)
+% -----------------------------------------------------------------------------
+\presenter{TV1 -- Trường}
+\begin{frame}{Extractive QA: span head, cửa sổ trượt, câu không có đáp án}
+  \begin{itemize}
+    \item Encoder (XLM-R / PhoBERT) $\rightarrow$ \alert{span head nhóm tự cài}:
+          Linear$(h,2)$ cho logit start/end; loss $=\tfrac12(\mathrm{CE}_{start}+\mathrm{CE}_{end})$
+    \item Câu NoAns: nhãn trỏ về token \texttt{<s>} (CLS)
+    \item Cửa sổ trượt: XLM-R 384 token, stride 128; PhoBERT tối đa 256 token
+    \item Suy luận: $s_{null} - s_{best} > \tau$ $\Rightarrow$ trả rỗng;
+          $\tau$ tune \alert{chỉ trên val}
+    \item PhoBERT: tách từ RDRSegmenter, tokenizer không có \texttt{offset\_mapping}
+          $\Rightarrow$ tự căn chỉnh ký tự $\leftrightarrow$ từ $\leftrightarrow$ subword
+  \end{itemize}
+  % NÓI (TV1, ~60 s): Encoder lấy từ thư viện transformers, phần nhóm tự cài là span head,
+  % loss, tiền xử lý cửa sổ trượt và hậu xử lý n-best. s_null lấy min qua các cửa sổ của
+  % điểm CLS, s_best là điểm span tốt nhất. τ được quét trên val rồi giữ nguyên cho test.
+  % Câu hỏi vấn đáp: vì sao lấy min của null score qua các cửa sổ? Vì chỉ cần một cửa sổ
+  % chứa đáp án là câu hỏi có đáp án. Vì sao PhoBERT cần tự căn chỉnh? Tokenizer chậm.
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% 5. Kết quả QA (TV1)
+% -----------------------------------------------------------------------------
+\presenter{TV1 -- Trường}
+\begin{frame}{Kết quả Extractive QA (test 3.814 câu)}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \footnotesize
+      \setlength{\tabcolsep}{4pt}
+      \begin{tabular}{lrrrr}
+        \toprule
+        Mô hình & EM & F1 & HasAns & NoAns \\
+        \midrule
+        Luôn trả rỗng & -- & 30,44 & -- & -- \\
+        XLM-R-base & 53,46 & 62,59 & 65,22 & 56,59 \\
+        PhoBERT-base v1 & 59,57 & 69,65 & 71,75 & 64,86 \\
+        PhoBERT-base v2 & 60,88 & 70,88 & \textbf{73,59} & 64,69 \\
+        PhoBERT-large & 59,02 & 69,36 & 69,85 & 68,22 \\
+        XLM-R-large & \textbf{62,51} & \textbf{72,07} & 72,32 & \textbf{71,49} \\
+        \bottomrule
+      \end{tabular}\\[0.1em]
+      {\scriptsize\color{muted} HasAns = F1 câu có đáp án; NoAns = \% trả rỗng đúng.}
+      \begin{itemize}\footnotesize
+        \item Tách từ (PhoBERT, val): F1 70,90 vs 66,44
+        \item Lỗi E1.3: 12,06\% rỗng sai, 8,68\% trả lời câu NoAns
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{qa_f1_by_question_type.pdf}
+    \end{column}
+  \end{columns}
+  \vfill
+  \src{results/qa/E1.1–E1.4, E1.6, E1.8, E1.3\_breakdown}
+  % NÓI (TV1, ~60 s): XLM-R-large tốt nhất (F1 72,07), chủ yếu nhờ NoAns tốt hơn.
+  % PhoBERT-base v2 hơn XLM-R-base 8,3 F1 dù nhỏ tương đương: dữ liệu pretrain tiếng Việt
+  % và tách từ giúp. PhoBERT-base v1 (E1.8) thấp hơn v2 1,23 F1, cho thấy dữ liệu pretrain
+  % giải thích phần lớn khoảng cách. Bỏ tách từ làm F1 val giảm 4,46, gần như toàn bộ ở NoAns
+  % (75,67 vs 63,50). Hình: câu hỏi thời gian/số dễ nhất, câu OTHER/LOCATION/WHY khó hơn.
+  % Lỗi lớn nhất là trả rỗng sai (460 câu) và trả lời câu NoAns (331 câu).
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% 6. Retrieval: phương pháp (TV2)
+% -----------------------------------------------------------------------------
+\presenter{TV2 -- Hưng}
+\begin{frame}{Retrieval: BM25 tự cài, dense, hybrid}
+  \begin{itemize}
+    \item \textbf{BM25 nhóm tự cài}: inverted index, token âm tiết hoặc từ (đã tách từ),
+          $k_1$, $b$ cấu hình được; đối chiếu với thư viện cho kết quả trùng
+    \item \textbf{Dense}: multilingual-e5-base, BGE-M3, vietnamese-bi-encoder;
+          vector chuẩn hóa + FAISS inner product (= cosine)
+    \item \textbf{Hybrid}: RRF $\sum_r \frac{1}{k+\mathrm{rank}_r}$ hoặc
+          weighted $\alpha \cdot s_{dense} + (1-\alpha) \cdot s_{bm25}$ (điểm đã chuẩn hóa)
+    \item Chọn cấu hình \alert{trên val}: BGE-M3 cho dense, weighted $\alpha=0{,}5$ cho hybrid
+  \end{itemize}
+  % NÓI (TV2, ~60 s): BM25 và fusion là phần nhóm tự cài; encoder dense và FAISS dùng thư viện.
+  % E2.3 so BM25 tự cài với thư viện: top-10 trùng 100%. e5 cần tiền tố "query: " và
+  % "passage: "; vi-bi-encoder cần input đã tách từ. Chọn BGE-M3 vì val R@10 89,44 nhỉnh
+  % hơn e5-base 89,38, dù trên test e5 cao hơn: không dùng test để đổi lựa chọn.
+  % Câu hỏi vấn đáp: vì sao RRF không cần chuẩn hóa điểm? Vì chỉ dùng thứ hạng.
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% 7. Kết quả retrieval (TV2)
+% -----------------------------------------------------------------------------
+\presenter{TV2 -- Hưng}
+\begin{frame}{Kết quả retrieval}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \footnotesize ViQuAD test (3.814 câu)\\[0.1em]
+      \begin{tabular}{lrr}
+        \toprule
+        Retriever & R@10 & MRR@10 \\
+        \midrule
+        BM25 (từ) & 88,73 & 74,05 \\
+        Dense BGE-M3 & 89,01 & 71,41 \\
+        Hybrid RRF & 93,21 & 78,08 \\
+        Hybrid weighted & \textbf{94,55} & \textbf{81,61} \\
+        \bottomrule
+      \end{tabular}\\[0.3em]
+      Quy chế (72 câu có đáp án)\\[0.1em]
+      \begin{tabular}{lrr}
+        \toprule
+        Retriever & R@1 & MRR@10 \\
+        \midrule
+        BM25 & 87,50 & 92,65 \\
+        BGE-M3 & 91,67 & 94,38 \\
+        Hybrid & \textbf{95,83} & \textbf{97,45} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{recall_at_k.pdf}\\
+      {\scriptsize Ablation trên val: BM25 $k_1=0{,}9$ + stopword R@10 92,96 (gốc 92,53);
+      RRF-$k=10$ R@10 96,37}
+    \end{column}
+  \end{columns}
+  \vfill
+  \src{results/retrieval/E2.2–E2.10, E6.1}
+  % NÓI (TV2, ~60 s): BM25 và dense riêng lẻ ngang nhau ở R@10 nhưng sai ở các câu khác nhau,
+  % nên hybrid tăng mạnh: R@1 từ 66,39 (BM25) lên 74,28. Đường cong cho thấy hybrid vượt ở
+  % mọi k. Quy chế: R@10 của cả ba đều 100%. Lưu ý 21 câu TV1 soạn đạt R@1 100% với BM25,
+  % tức quá sát từ ngữ văn bản; 51 câu cũ BM25 R@1 chỉ 82,35. Nên đọc số theo nhóm câu.
+  % Ablation chỉ chạy trên val, không chạy lại test cho cấu hình mới.
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% 8. Pipeline RAG (TV3)
+% -----------------------------------------------------------------------------
+\presenter{TV3 -- Hoan}
+\begin{frame}{Pipeline RAG và prompt}
+  \centering
+  \small
+  \fbox{Câu hỏi} $\rightarrow$
+  \fbox{Retriever top-5} $\rightarrow$
+  \fbox{Prompt v1} $\rightarrow$
+  \fbox{LLM (greedy)} $\rightarrow$
+  \fbox{Hậu xử lý: nguồn [i], từ chối}
+  \vspace{0.8em}
+  \raggedright
+  \begin{itemize}
+    \item LLM: Qwen2.5-7B-Instruct, 4-bit NF4 trên GPU T4; \texttt{do\_sample=False}
+    \item Prompt có version (\texttt{generation/prompts.py}); v1 few-shot 2 ví dụ tự soạn:
+          một có trích dẫn [i], một từ chối
+    \item Quy tắc: chỉ dùng tài liệu, trả lời ngắn, ghi số đoạn [i]; nếu không có thì trả đúng
+          ``Không tìm thấy thông tin trong tài liệu.''
+    \item Thay LLM bằng \alert{extractive reader} (XLM-R-large) để so sánh
+  \end{itemize}
+  % NÓI (TV3, ~50 s): Pipeline do nhóm tự viết; LLM nạp qua transformers + bitsandbytes.
+  % Ví dụ few-shot tự soạn, không lấy từ test. Mỗi kết quả ghi lại prompt_version và model id.
+  % Trích nguồn đúng = đoạn được trích [i] chứa đáp án vàng. Closed-book dùng prompt v0 riêng.
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% 9. Kết quả RAG (TV3)
+% -----------------------------------------------------------------------------
+\presenter{TV3 -- Hoan}
+\begin{frame}{Kết quả RAG trên test1000 (696 HasAns, 304 NoAns)}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \centering
+  \begin{tabular}{llrrrrr}
+    \toprule
+    & Bộ sinh & EM & F1 & HasAns F1 & Từ chối F1 & Trích nguồn đúng \\
+    \midrule
+    BM25 (E3.2) & Qwen 7B & 35,0 & 52,92 & 56,78 & 50,66 & --\textsuperscript{a} \\
+    Dense (E3.3) & Qwen 7B & \multicolumn{5}{c}{\pending{chưa chạy}} \\
+    Hybrid RRF (E3.4) & Qwen 7B & 34,5 & 53,66 & 59,14 & 48,64 & 69,40 \\
+    Oracle (E3.5) & Qwen 7B & 42,8 & 63,75 & \textbf{78,10} & 45,63 & \textbf{95,98} \\
+    Hybrid RRF (E3.8) & Reader XLM-R-large & \textbf{54,5} & 63,72 & 65,68 & \textbf{59,90} & 71,84 \\
+    \bottomrule
+  \end{tabular}\\[0.4em]
+  \raggedright
+  \begin{itemize}\small
+    \item Reader ngang oracle-LLM về F1 và nhanh hơn hybrid + Qwen 7B khoảng 38 lần
+          (133 ms so với 5.036 ms/câu)
+    \item Closed-book (E3.1) chỉ chạy trên 200 câu val: F1 5,23, không so trực tiếp được
+  \end{itemize}
+  {\scriptsize\color{muted} a: file E3.2 ghi trích nguồn đúng 0,0; nghi lỗi chấm, chưa dùng.
+  Nguồn: results/rag/E3.1, E3.2, E3.4, E3.5, E3.8.json}
+  % NÓI (TV3, ~60 s): Có tài liệu thì F1 tăng mạnh so với closed-book. Hybrid nhỉnh hơn BM25
+  % ở HasAns (59,14 vs 56,78). Oracle cho cận trên 63,75 khi đoạn đúng luôn có mặt; khi đó
+  % LLM 7B lại ít từ chối (NoAns 30,92), nên từ chối là điểm yếu chính. Reader trích xuất
+  % đạt F1 63,72, EM cao hơn nhiều vì không diễn đạt lại, và từ chối tốt hơn nhờ τ.
+  % Khoảng cách reader so với oracle reader 7,86 F1: truy hồi trượt 3,19, đoạn nhiễu 0,87,
+  % từ chối NoAns kém đi 3,80. Lưu ý: LLM 7B dùng few-shot. E3.3 dense chưa chạy.
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% 10. Ảo giác và LoRA (TV3, TV1)
+% -----------------------------------------------------------------------------
+\presenter{TV3 -- Hoan (ảo giác) · TV1 -- Trường (LoRA)}
+\begin{frame}{Ảo giác và QLoRA}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \textbf{Gán nhãn tay ảo giác (E4.1)}
+      \begin{itemize}\small
+        \item 120 mẫu (60 closed-book + 60 RAG hybrid), 6 nhãn
+        \item 50 mẫu chung 3 người: Fleiss $\kappa = 0{,}948$
+        \item Tỉ lệ ảo giác: closed-book \alert{68,42\%}, RAG hybrid \alert{31,25\%}
+        \item Lỗi chính của RAG: mâu thuẫn ngữ cảnh (14/60)
+      \end{itemize}
+      {\scriptsize\color{muted} Nhãn của TV1 do LLM gán (theo quyết định của TV1): $\kappa$
+      liên quan TV1 cần diễn giải thận trọng. E4.2, E4.3: chưa có kết quả.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{QLoRA Qwen2.5-1.5B (E5.1)}\\[0.2em]
+      \small
+      \begin{tabular}{lrr}
+        \toprule
+        F1 (test1000) & Base & LoRA \\
+        \midrule
+        Hybrid & 31,43 & \textbf{49,67} \\
+        Oracle & 41,68 & \textbf{63,60} \\
+        \bottomrule
+      \end{tabular}
+      \begin{itemize}\small
+        \item NF4 4-bit, $r=16$: 1,18\% tham số được huấn luyện
+        \item Tăng chủ yếu nhờ biết từ chối: NoAns 14,47 $\rightarrow$ 69,74;
+              HasAns F1 chỉ +2,06
+        \item Đổi lại từ chối sai 5,6\% $\rightarrow$ 39,08\%
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vfill
+  \src{results/hallucination/E4.1, results/lora/E5.1, E5.1\_train}
+  % NÓI (TV3, ~35 s): Tỉ lệ ảo giác = (bịa + mâu thuẫn) / số câu không từ chối. Có truy hồi
+  % thì giảm từ 68,42% xuống 31,25%, nhưng RAG vẫn hay mâu thuẫn với chính tài liệu.
+  % Phải nói rõ: nhãn TV1 do LLM gán, nên κ TV1–TV3 = 1,0 không phải đồng thuận người–người.
+  % NÓI (TV1, ~35 s): QLoRA trên 7.899 mẫu SFT, 1 epoch, 494 bước. F1 tăng 18,24 ở hybrid và
+  % 21,92 ở oracle, nhưng phần lớn do mô hình học từ chối; từ chối sai tăng lên 39,08%.
+  % Mô hình 1.5B + LoRA vẫn thấp hơn 7B few-shot ở hybrid (49,67 vs 53,66).
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% 11. Demo (TV3)
+% -----------------------------------------------------------------------------
+\presenter{TV3 -- Hoan}
+\begin{frame}{Demo trực tiếp: chatbot Gradio}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \textbf{5 câu hỏi chuẩn bị sẵn}
+      \begin{enumerate}\small
+        \item ViQuAD: câu BM25 tìm đúng ở hạng 1
+        \item ViQuAD: câu BM25 trượt, hybrid tìm đúng
+        \item Quy chế: thời lượng một tiết học
+        \item Quy chế: mức kỷ luật khi thi hộ lần đầu
+        \item Quy chế: học phí ngành KHMT 2026 $\rightarrow$ \alert{phải từ chối}
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \textbf{Chế độ chạy}
+      \begin{itemize}\small
+        \item GPU: hybrid + Qwen 7B, có nguồn [i]
+        \item CPU dự phòng: BM25 + extractive reader
+        \item Video dự phòng 2--3 phút
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vfill
+  {\scriptsize\color{muted} Kịch bản chi tiết: \texttt{slides/demo\_script.md}}
+  % NÓI (TV3, ~2 phút, tính riêng ngoài 10 phút nói nếu cần): làm theo slides/demo_script.md.
+  % Với mỗi câu, chỉ vào bảng nguồn: đoạn nào được trích [i], điểm truy hồi và độ trễ.
+  % Nếu mạng/GPU lỗi: chuyển sang chế độ CPU, hoặc mở video dự phòng.
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% 12. Kết luận (TV2)
+% -----------------------------------------------------------------------------
+\presenter{TV2 -- Hưng}
+\begin{frame}{Kết luận, hạn chế, hướng phát triển}
+  \textbf{Kết luận}
+  \begin{itemize}\small
+    \item QA: XLM-R-large tốt nhất (F1 72,07); tách từ quan trọng với PhoBERT
+    \item Hybrid tốt hơn từng retriever riêng (R@10 94,55 trên ViQuAD test)
+    \item RAG giảm ảo giác so với closed-book; reader nhanh, từ chối tốt hơn LLM 7B
+  \end{itemize}
+  \textbf{Hạn chế}
+  \begin{itemize}\small
+    \item RAG đo trên test1000, một seed; chưa có E3.3, E4.2, E4.3, E6.2 (chấm tay)
+    \item Câu quy chế mới quá sát văn bản; nhãn ảo giác của TV1 do LLM gán
+    \item LoRA đổi độ chính xác lấy từ chối: từ chối sai 39,08\%
+  \end{itemize}
+  \textbf{Hướng phát triển:} reranker, hiệu chỉnh từ chối cho LLM, chấm tay quy chế
+  % NÓI (TV2, ~50 s): Tóm tắt ba ý chính, sau đó nói thẳng hạn chế: các thí nghiệm chưa xong
+  % thì nói là chưa xong, không suy đoán. Hướng tiếp: reranker bge-reranker (E2.11, chưa chạy),
+  % hiệu chỉnh từ chối, diễn đạt lại câu quy chế cho khó hơn. Cảm ơn thầy/cô, mời đặt câu hỏi.
+\end{frame}
+
+\end{document}

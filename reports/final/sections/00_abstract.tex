@@ -1,7 +1,18 @@
 % Abstract (150--250 từ, phải có con số kết quả chính).
-% Cung cấp nội dung: TV1. Viết sau cùng, khi các bảng chính đã chốt.
-% TODO(TV1): viết 150--250 từ: bài toán (hai hệ thống), phương pháp (XLM-R/PhoBERT trên
-%   UIT-ViQuAD 2.0; BM25 tự cài, dense, hybrid; LLM mở sinh câu trả lời kèm nguồn; QLoRA),
-%   kết quả chính kèm số (lấy từ results/*.json, vd. F1 test E1.3, R@10 hybrid, F1 RAG,
-%   E5.1), và đánh giá ảo giác. Đếm từ trước khi nộp.
-\todo{Abstract, 150--250 từ, có con số (TV1).}
+% Cung cấp nội dung: TV1. Số liệu: results/qa/E1.3.json, results/retrieval/E2.8_test.json,
+% results/rag/E3.4.json, results/rag/E3.8.json, results/lora/E5.1.json,
+% results/hallucination/E4.1.json, results/retrieval/E6.1.json.
+Báo cáo trình bày hai hệ thống hỏi đáp tiếng Việt. Hệ thống thứ nhất là extractive QA:
+từ câu hỏi và đoạn văn, mô hình trả về một đoạn trích, hoặc chuỗi rỗng khi đoạn văn
+không chứa đáp án. Nhóm fine-tune XLM-R và PhoBERT trên UIT-ViQuAD~2.0 với span head,
+cửa sổ trượt và ngưỡng từ chối được chọn trên tập validation. Hệ thống thứ hai là RAG:
+retriever BM25 do nhóm tự cài, dense (BGE-M3, FAISS) hoặc hybrid lấy các đoạn liên quan,
+rồi LLM mã nguồn mở Qwen2.5 sinh câu trả lời kèm nguồn; nhóm còn fine-tune
+Qwen2.5-1.5B bằng QLoRA. Trên test, XLM-R-large đạt F1 72,07, so với 30,44 của baseline
+luôn trả rỗng. Hybrid có trọng số đạt Recall@10 94,55\% và MRR@10 81,61\%. Trên 1.000
+câu test, RAG với Qwen2.5-7B đạt F1 53,66 và trích nguồn đúng 69,40\%; thay LLM bằng
+reader extractive cho F1 63,72 và trích nguồn đúng 71,84\%. QLoRA nâng F1 của mô hình
+1.5B từ 31,43 lên 49,67, chủ yếu nhờ biết từ chối, đổi lại tỉ lệ từ chối nhầm tăng từ
+5,60\% lên 39,08\%. Gán nhãn tay 120 câu trả lời của LLM 7B (Fleiss $\kappa = 0{,}948$)
+cho tỉ lệ ảo giác 68,42\% khi không truy hồi và 31,25\% khi có RAG. Trên kho quy chế đào
+tạo với 85 câu hỏi tự soạn, hybrid đạt Recall@1 95,83\% trên 72 câu có đáp án.
