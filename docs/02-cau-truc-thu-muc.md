@@ -32,7 +32,7 @@ viqa-rag/
 │   ├── README.md                      [có]
 │   ├── base.yaml                      T1·TV2 seed, đường dẫn, W&B, thiết bị
 │   ├── qa/                            [có]   xlmr_base, xlmr_large, phobert_base, phobert_large,
-│   │                                         phobert_base_v1 (E1.8), phobert_large_matched_steps (E1.9)      T1–T4·TV1
+│   │                                         phobert_base_v1 (E1.8)      T1–T4·TV1
 │   ├── retrieval/                     [có]   bm25_syllable, bm25_word, dense_me5_base, dense_bge_m3,
 │   │                                         dense_vi_biencoder, hybrid_rrf, hybrid_weighted, rerank_bge      T1–T3·TV2
 │   ├── rag/                           [có]   closed_book, rag_bm25, rag_dense, rag_hybrid, rag_oracle,
