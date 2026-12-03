@@ -58,12 +58,12 @@ Bắt đầu từ [docs/README.md](docs/README.md). Một số file quan trọng
 
 ## Bắt đầu nhanh
 
-> Phần này sẽ được hoàn thiện ở task T1-TV2-01 (môi trường) và T4-TV2-01 (hướng dẫn tái lập).
+Hướng dẫn có lệnh cụ thể cho Windows, CPU/GPU, checkpoint/index và nguồn số liệu: [Tái lập TV2 tuần 4](docs/tv2-reproducibility.md).
 
 1. **Cài đặt**: `pip install -r requirements.txt && pip install -e .` (Python ≥ 3.10)
 2. **Tải và chuẩn bị dữ liệu**: xem [data/README.md](data/README.md)
 3. **Huấn luyện và đánh giá**: `python scripts/<nhóm>/<script>.py --config configs/<nhóm>/<file>.yaml`
-4. **Tái tạo bảng kết quả**: `python scripts/report/make_tables.py`
+4. **Tái tạo bảng và hình từ kết quả đã lưu (CPU, không cần tải dữ liệu/mô hình)**: `python -X utf8 scripts/report/make_tables.py` rồi `python -X utf8 scripts/report/make_figures.py` (hoặc `make report`).
 5. **Chạy demo**: `python app/app.py --config configs/demo/demo.yaml`
 
 ## Dữ liệu, mô hình và giấy phép
@@ -85,4 +85,8 @@ Xem `docs/tv2-week2-status.md` và `results/README.md` để lấy số liệu, 
 
 ## TV2 — tuần 3
 
-Chạy phần CPU: `python scripts/retrieval/run_week3.py` (E2.9/E2.10 chỉ val, curve/error từ test đã chốt). `python scripts/retrieval/eval_quyche.py --chunking` chạy E6.3; `--systems bm25` chạy phần BM25 của E6.1. Đã nhập và kiểm chứng kết quả GPU E6.1 đủ ba hệ thống trên 145 đoạn/60 câu; hybrid đạt R@1=94,12%, R@10=100%, MRR@10=96,41% theo Điều trên 51 HasAns. Các đầu việc chính tuần 3 TV2 đã hoàn tất; E2.11 là tùy chọn chưa chạy. Trạng thái chi tiết và hướng dẫn tự commit: docs/tv2-week3-status.md. Không có commit tự động trong các CLI.
+Chạy phần CPU: `python scripts/retrieval/run_week3.py` (E2.9/E2.10 chỉ val, curve/error từ test đã chốt). `python scripts/retrieval/eval_quyche.py --chunking` chạy E6.3; `--systems bm25` chạy phần BM25 của E6.1. Đã nhập và kiểm chứng kết quả GPU E6.1 đủ ba hệ thống trên 145 đoạn/60 câu; hybrid đạt R@1=94,12%, R@10=100%, MRR@10=96,41% theo Điều trên 51 HasAns. Các đầu việc chính tuần 3 TV2 đã hoàn tất trên snapshot 60 câu. Nhóm đã bổ sung bộ v3 85 câu: E6.1 v3 đã đủ ba hệ thống và được kiểm chứng từ ZIP GPU; hybrid R@1=95,83%, R@10=100%, MRR@10=97,45% trên 72 HasAns (13 NoAns tách riêng). E6.3 cũng đã có; không dùng số 60 câu thay cho 85 câu. E2.11 là tùy chọn chưa chạy. Trạng thái chi tiết và hướng dẫn tự commit: docs/tv2-week3-status.md. Không có commit tự động trong các CLI.
+
+## TV2 — tuần 4
+
+Đã có bộ sinh CSV/LaTeX cho QA, retrieval, RAG, LoRA và ledger metric có hash nguồn; bộ sinh hình từ kết quả đã commit; nội dung retrieval và Limitations cho báo cáo cuối. Xem [trạng thái](docs/tv2-week4-status.md) và [hướng dẫn tái lập](docs/tv2-reproducibility.md). Bản báo cáo chung vẫn cần TV1/TV3 ghép nội dung, tập thuyết trình và mock vấn đáp.

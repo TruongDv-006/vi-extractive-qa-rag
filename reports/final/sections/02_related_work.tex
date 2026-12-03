@@ -11,7 +11,13 @@
 
 \paragraph{Truy hồi thưa, dày và kết hợp.}
 % TODO(TV2): BM25, DPR, multilingual-e5, BGE-M3, RRF, FAISS.
-\todo{Đoạn retrieval (TV2).}
+BM25 khai thác trùng từ với bão hòa tần suất và hiệu chỉnh độ dài đoạn
+\citep{robertson2009bm25}. Bi-encoder biểu diễn câu hỏi và đoạn văn trong không gian
+vector, như hướng truy hồi dày của \citet{karpukhin-etal-2020-dense}.
+Nhóm dùng encoder pretrained, không huấn luyện lại retriever: BGE-M3 hỗ trợ nhiều
+ngôn ngữ và nhiều dạng biểu diễn \citep{chen-etal-2024-m3}, nhưng ở đây chỉ dùng
+biểu diễn dense. RRF cộng nghịch đảo thứ hạng để kết hợp các hệ thống khác thang
+điểm \citep{cormack2009rrf}; nhóm đối chiếu với tổng có trọng số sau chuẩn hóa điểm.
 
 \paragraph{RAG và ảo giác.}
 % TODO(TV3): RAG, khảo sát ảo giác, LLM-as-a-judge, Qwen2.5.

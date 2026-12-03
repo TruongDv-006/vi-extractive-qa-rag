@@ -1,0 +1,2 @@
+exp_id,split,source,status,citation_acc,contain,exact,f1,false_refusal_rate,has_ans_contain,has_ans_exact,has_ans_f1,latency_generate_ms,latency_retrieve_ms,latency_total_ms,n_has_ans,n_no_ans,n_total,no_ans_exact,no_ans_f1,refusal_f1,refusal_precision,refusal_recall,retrieval_hit_f1,retrieval_miss_f1
+E5.1,test,lora/E5.1.json,recorded,49.71,46.2,41.3,49.67,39.08,35.92,28.88,40.9,1868.46,34.05,1902.51,696,304,1000,69.74,69.74,53.81,43.8,69.74,44.4,6.36

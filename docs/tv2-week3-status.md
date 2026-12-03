@@ -1,5 +1,9 @@
 # TV2 tuần 3 — trạng thái 27/11/2026
 
+## Cập nhật 03/12/2026 — bộ quy chế v3
+
+Các phần hoàn tất bên dưới là snapshot v2 (60 câu). Nhóm bổ sung bộ v3 85 câu (72 HasAns/13 NoAns): E6.1 BM25 và E6.3 đã chạy lại, snapshot E6.3 v2 giữ ở E6.3_quyche60_v2.json. E6.1 v3 đã complete sau khi nhập ZIP GPU: BM25/BGE/hybrid R@1=87,50/91,67/95,83%, MRR@10=92,65/94,38/97,45%, R@10 đều 100% trên 72 HasAns. Đã đối chiếu nguồn/code/protocol và tính lại metric từ run; xem results/retrieval/quyche85_import_validation.json. Các đầu việc chính TV2 tuần 3 hoàn tất cả bộ hiện hành. Các đầu việc E2.9/E2.10/curve/50 lỗi vẫn hoàn tất. Xem docs/tv2-week4-status.md và docs/tv2-reproducibility.md.
+
 Theo yêu cầu người dùng: chỉ sửa working tree và cung cấp lệnh để thành viên tự commit; không tự commit/push. Hai commit tuần 2 đã có từ trước không bị sửa.
 
 ## Phần đã chạy thực

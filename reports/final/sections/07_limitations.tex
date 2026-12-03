@@ -1,11 +1,29 @@
-% Limitations (bắt buộc, không tính vào 8 trang).
-% Cung cấp nội dung: TV2. TV1 biên tập.
+% Nội dung TV2, 03/12/2026; TV1 biên tập chung.
 \section*{Hạn chế}
 \label{sec:limitations}
+ViQuAD chủ yếu là Wikipedia, với câu hỏi được viết khi nhìn ngữ cảnh nên mức trùng
+từ có thể cao; kết quả không đại diện cho truy vấn hội thoại hoặc văn bản chuyên ngành.
+Kho truy hồi gộp đoạn từ các split để tìm kiếm, nhưng không dùng câu hỏi test để tune.
+Qrels thường chỉ có PID gốc, chưa đánh giá hết các đoạn tương đương; đặc biệt câu NoAns
+biến đổi có thể khiến relevance của PID gốc không còn phù hợp.
 
-% TODO(TV2): giới hạn của
-%   - dữ liệu: ViQuAD chỉ một miền (Wikipedia), câu hỏi viết khi nhìn đoạn nên trùng từ nhiều;
-%     bộ câu hỏi quy chế nhỏ (85 câu), một phần soạn có AI hỗ trợ và sát từ ngữ văn bản;
-%   - phương pháp: LLM nhỏ lượng tử 4-bit, GPU T4, mỗi cấu hình một seed;
-%   - đánh giá: mẫu ảo giác nhỏ, một batch nhãn do LLM gán, bộ chấm tự động có thiên lệch.
-\todo{Hạn chế (TV2).}
+Bộ quy chế v3 nhỏ (85 câu), một phần soạn với AI hỗ trợ và sát từ ngữ văn bản; 25 câu
+mới dễ hơn bộ v2 theo kết quả BM25. Không so trực tiếp điểm 60 câu với 85 câu để suy ra
+cải thiện mô hình. Cả v2 và v3 đã có đủ ba hệ thống nhưng khác tập câu hỏi và mẫu số; mỗi kết quả
+phải ghi rõ phiên bản để tránh suy luận sai về mức cải thiện. R@10 đạt trần trên kho nhỏ không bảo đảm đúng câu trả lời
+cuối hoặc khả năng từ chối câu ngoài phạm vi.
+
+Encoder bị cắt ở 512 token; cách chia chunk và giữ tiêu đề Điều có thể ảnh hưởng mạnh
+đến điểm. Ngân sách GPU T4 giới hạn kích thước mô hình, batch và số lượt chạy; phần lớn
+cấu hình chỉ có một seed. LLM lượng tử 4-bit và LoRA nhỏ không đại diện cho các LLM lớn.
+Khoảng tin cậy bootstrap theo câu hỏi, nếu dùng, không phản ánh biến thiên giữa seed
+huấn luyện hoặc phụ thuộc giữa câu hỏi cùng bài viết. Không suy ra ý nghĩa thống kê
+chỉ từ chênh lệch điểm tổng; p-value cần điểm theo ví dụ đã căn đúng qid.
+
+EM/F1 phụ thuộc chuẩn hóa và cách token hóa, không so trực tiếp với công bố dùng bộ
+chấm khác. Citation đúng PID hay answer-contain không chứng minh entailment; đoạn nhiễu
+và đáp án ngắn gây dương tính giả. Phân tích 50 lỗi retrieval có AI hỗ trợ, còn batch
+ảo giác có annotator LLM nên phải khai rõ nguồn nhãn; sự đồng thuận đó không tương đương
+ba người độc lập. Bộ chấm NLI/LLM có thiên lệch và không thay thế thẩm định chuyên gia.
+Độ trễ phụ thuộc phần cứng, cache, warm-up và chiều dài đầu vào; số Kaggle không dự báo
+trực tiếp hiệu năng triển khai. Không dùng chatbot để đưa quyết định học vụ có tính ràng buộc.

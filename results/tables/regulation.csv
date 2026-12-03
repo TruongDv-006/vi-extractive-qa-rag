@@ -1,0 +1,13 @@
+exp_id,split,source,status,view,ranking_unit,denominator,mrr@10,n_examples,n_total,ndcg@10,recall@1,recall@10,recall@100,recall@20,recall@5
+E6.1,quyche_test,retrieval/E6.1.json,complete,systems.bm25,unique_document_article,answerable_only,92.65,72,85,94.11,87.5,100.0,100.0,100.0,98.61
+E6.1,quyche_test,retrieval/E6.1.json,complete,systems.dense,unique_document_article,answerable_only,94.38,72,85,95.63,91.67,100.0,100.0,100.0,98.61
+E6.1,quyche_test,retrieval/E6.1.json,complete,systems.hybrid,unique_document_article,answerable_only,97.45,72,85,97.73,95.83,100.0,100.0,100.0,100.0
+E6.1,quyche_test,retrieval/E6.1_quyche60_v2.json,complete,systems.bm25,unique_document_article,answerable_only,89.62,51,60,91.68,82.35,100.0,100.0,100.0,98.04
+E6.1,quyche_test,retrieval/E6.1_quyche60_v2.json,complete,systems.dense,unique_document_article,answerable_only,94.61,51,60,95.76,92.16,100.0,100.0,100.0,98.04
+E6.1,quyche_test,retrieval/E6.1_quyche60_v2.json,complete,systems.hybrid,unique_document_article,answerable_only,96.41,51,60,96.8,94.12,100.0,100.0,100.0,100.0
+E6.3,quyche_test,retrieval/E6.3.json,complete,variants.article,unique_document_article,answerable_only,92.36,72,85,93.94,87.5,100.0,100.0,100.0,100.0
+E6.3,quyche_test,retrieval/E6.3.json,complete,variants.clause,unique_document_article,answerable_only,91.24,72,85,93.03,86.11,100.0,100.0,100.0,98.61
+E6.3,quyche_test,retrieval/E6.3.json,complete,variants.window200,unique_document_article,answerable_only,93.07,72,85,94.67,88.89,100.0,100.0,100.0,98.61
+E6.3,quyche_test,retrieval/E6.3_quyche60_v2.json,complete,variants.article,unique_document_article,answerable_only,89.22,51,60,91.45,82.35,100.0,100.0,100.0,100.0
+E6.3,quyche_test,retrieval/E6.3_quyche60_v2.json,complete,variants.clause,unique_document_article,answerable_only,88.61,51,60,90.88,82.35,100.0,100.0,100.0,98.04
+E6.3,quyche_test,retrieval/E6.3_quyche60_v2.json,complete,variants.window200,unique_document_article,answerable_only,90.21,51,60,92.48,84.31,100.0,100.0,100.0,98.04

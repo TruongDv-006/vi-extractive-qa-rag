@@ -10,13 +10,32 @@
 % TODO(TV1): E1.5 (max_length/doc_stride), E1.6 (PhoBERT có/không tách từ), E1.7 (lr).
 % TODO(TV2): E2.9 lưới BM25, E2.10 fusion, E6.3 cách chia chunk.
 % TODO(TV3): top-k (E3.6), few-shot nếu có.
-\todo{Ablation (cả nhóm).}
+Trên validation, E2.9 thử 24 tổ hợp stopword/$k_1$/$b$, chọn lọc 20 từ
+chức năng, $k_1=0.9,b=0.75$: R@10 92,96\%, so với baseline 92,53\%.
+E2.10 replay 21 tổ hợp; theo tiêu chí R@10 rồi MRR, chọn RRF-$k=10,N=100$
+(96,37\%/82,07\%). Weighted $\alpha=0.5,N=100$ có R@10 thấp hơn (96,22\%) nhưng
+MRR cao hơn (84,89\%). Chưa đánh giá test cấu hình mới; bảng chính giữ cấu hình tuần 2.
+E6.3 v3 so sánh 51 chunk theo Điều, 183 theo Khoản, 186 cửa sổ 200 từ;
+đây là mô tả trên test quy chế, không chọn lại chunking hoặc suy ra hiệu quả dense.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{recall_at_k.pdf}
+\caption{Recall@k test với cấu hình tuần 2 cố định; không chọn tham số từ đường cong test.}
+\label{fig:retrieval-final}
+\end{figure}
+\todo{TV1/TV3 bổ sung ablation QA và RAG.}
 
 \subsection{Phân tích lỗi}
 % TODO(TV1): E1.3 theo loại câu hỏi, độ dài đáp án, ma trận HasAns/NoAns
 %   (results/qa/E1.3_breakdown.json); phân rã khoảng cách E3.8 so với oracle.
 % TODO(TV2): 50 lỗi truy hồi (results/retrieval/error_analysis_50.csv), ghi rõ nhãn có AI hỗ trợ.
-\todo{Phân tích lỗi (TV1, TV2).}
+Trong 208 miss gold PID top-10 của hybrid, 101 là HasAns và 107 NoAns.
+Mẫu reservoir seed 42 gồm 50 câu (22 HasAns, 28 NoAns), đối chiếu nguồn bằng AI:
+23 câu mơ hồ/tiền đề lệch, 16 lệch thực thể/số liệu, 8 lệch diễn đạt, 3 có đoạn gần
+tương đương chứa đáp án. Không khai đây là nhãn người độc lập và không ngoại suy tỷ lệ
+mẫu thành tỷ lệ test. Với NoAns biến đổi chủ thể, miss PID gốc chưa chắc sai relevance.
+Khớp chuỗi đáp án ngắn cũng có thể sai (``Nga'' nằm trong ``Singapore'').
+\todo{TV1 bổ sung phân tích lỗi QA và phân rã retriever--reader.}
 
 \subsection{Ảo giác}
 % TODO(TV3): Bảng 5, Hình 4: phân bố 6 nhãn theo điều kiện (closed-book, RAG-hybrid, + LoRA);

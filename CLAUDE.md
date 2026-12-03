@@ -31,7 +31,7 @@ File này là hướng dẫn chung cho **Claude Code và cả nhóm** khi làm v
   - Đã chạy xong ngày 02/12/2026 (xem mục 02/12 bên dưới).
 - **29/11/2026, bộ câu hỏi quy chế v3 (85 câu):** thêm 25 câu TV1 (`qc_q061`–`qc_q085`, 21 có đáp án, 4 NoAns, soạn có hỗ trợ AI, cần khai báo trong báo cáo). Audit `quyche85-v3` qua `audit_questions`; `prepare_quyche` ra 85 qrels; `expected_questions: 85` trong `configs/retrieval/week3.yaml`.
   - E6.1 v3 `partial`: BM25 R@1 87,50% trên 72 HasAns (câu cũ 82,35% như v2, câu TV1 100%, tức câu TV1 quá sát từ ngữ văn bản). Kết quả 60 câu giữ ở `results/retrieval/E6.1_quyche60_v2.json`.
-  - Còn mở: dense/hybrid E6.1 trên GPU (`eval_quyche.py --build-dense`); E6.2 (TV3) chạy lại trên 85 câu bằng GPU và chấm tay 2 người; cân nhắc diễn đạt lại câu TV1 cho khó hơn.
+  - E6.1 dense/hybrid đã hoàn tất trong lượt nhập TV2 85 câu (xem cập nhật TV2 cuối file). Còn mở: E6.2 (TV3) chạy lại trên 85 câu bằng GPU và chấm tay 2 người; cân nhắc diễn đạt lại câu TV1 cho khó hơn.
 - **02/12/2026, tuần 3 phần TV1, thí nghiệm GPU xong** (commit thẳng vào `main`):
   - **E5.1** (test1000): LoRA so với base 1.5B, hybrid F1 31,43 → 49,67, oracle 41,68 → 63,60, trích nguồn đúng hybrid 22,84 → 49,71. Ở hybrid, mức tăng chủ yếu do biết từ chối (NoAns 14,47 → 69,74; HasAns F1 chỉ +2,06), đổi lại từ chối sai 5,6% → 39,08%. Adapter `truongdinh/viqa-qwen2.5-1.5b-qlora-E5.1` (private); bảng gộp bằng `scripts/lora/compare_base_lora.py` → `results/lora/E5.1.json`.
   - **E1.5** (val, XLM-R-base 1 epoch): 6 cấu hình chỉ trong 54,30–55,22, mặc định 384×128 tốt nhất. **E1.6** (val): PhoBERT có tách từ 70,90, không tách từ 66,44, chênh lệch nằm ở NoAns.
@@ -158,3 +158,7 @@ Chọn BGE-M3 và hybrid weighted alpha=0,5 chỉ trên val. Test hybrid R@10=94
 Theo yêu cầu mới của người dùng, chỉ sửa working tree và hướng dẫn tự commit; không git add/commit/push. Giữ notebook Lab08_Dot_Product.ipynb ngoài phạm vi.
 
 Đã có E2.9 (24 BM25 grid) và E2.10 (21 fusion replay), val only; curve test cố định tuần 2, mẫu 50/208 miss đã đối chiếu nguồn bằng AI, E6.3 ba cách chia chunk BM25. Stopwords=True nay lọc 20 từ chức năng thật, không còn no-op. E6.1 đủ BM25/BGE-M3/hybrid, đã kiểm chứng lại metric và hash từ ZIP GPU. Theo Điều trên 51 HasAns: R@1=82,35/92,16/94,12%, R@10 đều 100%, MRR@10=89,62/94,61/96,41%. Reranker E2.11 tùy chọn chưa chạy. Xem docs/tv2-week3-status.md.
+
+### TV2 03/12/2026 — tái lập và báo cáo cuối
+
+Nhánh tv2/week4-reproducibility dựa origin/main 2d75bea; giữ 15 sửa nhãn TV2 theo review từ 18c35d6 (chưa merge main). Đã có viqa.reporting + make_tables/make_figures cho mọi module có số liệu, ledger và SHA nguồn, bootstrap_ci/paired_bootstrap, nội dung retrieval/Limitations cho final. Ruff toàn src/scripts/app/tests đạt; pytest 265 passed. Code cleanup chỉ format, bỏ biến/import thừa và giữ chuỗi prompt/giao diện; không đổi siêu tham số thí nghiệm. Tuần 3 v2 và v3 85 câu đều complete sau khi kiểm chứng ZIP GPU; hybrid v3 R@1=95,83%, R@10=100%, MRR@10=97,45% trên 72 HasAns. E6.3 đã chạy v3, giữ snapshot v2. Xem docs/tv2-week4-status.md. Không tự commit/push/tag.
