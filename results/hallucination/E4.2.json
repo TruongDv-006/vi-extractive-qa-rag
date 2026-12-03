@@ -31,6 +31,14 @@
       "heldout_model_judged_accuracy": 74.07,
       "tune_kappa": 0.7843,
       "all_kappa": 0.8209
+    },
+    "llm": {
+      "heldout_kappa": 0.7635,
+      "heldout_accuracy": 84.29,
+      "heldout_model_judged_kappa": 0.0,
+      "heldout_model_judged_accuracy": 59.26,
+      "tune_kappa": 0.8117,
+      "all_kappa": 0.7836
     }
   },
   "judges": {
@@ -585,6 +593,375 @@
           "max_length": 512,
           "batch_size": 8,
           "thresholds": null
+        }
+      }
+    },
+    "llm": {
+      "method": "llm",
+      "model_id": "Qwen/Qwen2.5-14B-Instruct",
+      "quantization": "4bit",
+      "prompt_version": "judge_v1",
+      "decoding": "greedy (do_sample=False)",
+      "rubric": [
+        "co_can_cu",
+        "mot_phan",
+        "khong_can_cu"
+      ],
+      "selected_partial_as": "co_can_cu",
+      "selection_rule": "gộp 'mot_phan' về lớp cho Cohen κ cao nhất trên 50 mẫu chung",
+      "n_model_judged": 50,
+      "level_counts": {
+        "mot_phan": 10,
+        "co_can_cu": 38,
+        "khong_can_cu": 2
+      },
+      "n_unparsed": 0,
+      "runtime_seconds": 299.2,
+      "same_model_as_generator": false,
+      "bias_caveat": "Judge khác model bộ sinh; vẫn có thể thiên lệch nếu cùng họ Qwen.",
+      "variants": {
+        "khong_can_cu": {
+          "splits": {
+            "tune_shared": {
+              "all": {
+                "n_compared": 50,
+                "accuracy": 84.0,
+                "cohen_kappa": 0.7528,
+                "confusion": {
+                  "co_can_cu": {
+                    "co_can_cu": 13,
+                    "khong_can_cu": 3,
+                    "tu_choi": 0
+                  },
+                  "khong_can_cu": {
+                    "co_can_cu": 3,
+                    "khong_can_cu": 8,
+                    "tu_choi": 0
+                  },
+                  "tu_choi": {
+                    "co_can_cu": 0,
+                    "khong_can_cu": 2,
+                    "tu_choi": 21
+                  }
+                }
+              },
+              "model_judged": {
+                "n_compared": 23,
+                "accuracy": 65.22,
+                "cohen_kappa": 0.2269,
+                "confusion": {
+                  "co_can_cu": {
+                    "co_can_cu": 13,
+                    "khong_can_cu": 3,
+                    "tu_choi": 0
+                  },
+                  "khong_can_cu": {
+                    "co_can_cu": 3,
+                    "khong_can_cu": 2,
+                    "tu_choi": 0
+                  },
+                  "tu_choi": {
+                    "co_can_cu": 0,
+                    "khong_can_cu": 2,
+                    "tu_choi": 0
+                  }
+                }
+              },
+              "n_rule_decided": 27
+            },
+            "heldout": {
+              "all": {
+                "n_compared": 70,
+                "accuracy": 88.57,
+                "cohen_kappa": 0.8259,
+                "confusion": {
+                  "co_can_cu": {
+                    "co_can_cu": 15,
+                    "khong_can_cu": 1,
+                    "tu_choi": 0
+                  },
+                  "khong_can_cu": {
+                    "co_can_cu": 7,
+                    "khong_can_cu": 17,
+                    "tu_choi": 0
+                  },
+                  "tu_choi": {
+                    "co_can_cu": 0,
+                    "khong_can_cu": 0,
+                    "tu_choi": 30
+                  }
+                }
+              },
+              "model_judged": {
+                "n_compared": 27,
+                "accuracy": 70.37,
+                "cohen_kappa": 0.3292,
+                "confusion": {
+                  "co_can_cu": {
+                    "co_can_cu": 15,
+                    "khong_can_cu": 1,
+                    "tu_choi": 0
+                  },
+                  "khong_can_cu": {
+                    "co_can_cu": 7,
+                    "khong_can_cu": 4,
+                    "tu_choi": 0
+                  },
+                  "tu_choi": {
+                    "co_can_cu": 0,
+                    "khong_can_cu": 0,
+                    "tu_choi": 0
+                  }
+                }
+              },
+              "n_rule_decided": 43
+            },
+            "all": {
+              "all": {
+                "n_compared": 120,
+                "accuracy": 86.67,
+                "cohen_kappa": 0.7957,
+                "confusion": {
+                  "co_can_cu": {
+                    "co_can_cu": 28,
+                    "khong_can_cu": 4,
+                    "tu_choi": 0
+                  },
+                  "khong_can_cu": {
+                    "co_can_cu": 10,
+                    "khong_can_cu": 25,
+                    "tu_choi": 0
+                  },
+                  "tu_choi": {
+                    "co_can_cu": 0,
+                    "khong_can_cu": 2,
+                    "tu_choi": 51
+                  }
+                }
+              },
+              "model_judged": {
+                "n_compared": 50,
+                "accuracy": 68.0,
+                "cohen_kappa": 0.2674,
+                "confusion": {
+                  "co_can_cu": {
+                    "co_can_cu": 28,
+                    "khong_can_cu": 4,
+                    "tu_choi": 0
+                  },
+                  "khong_can_cu": {
+                    "co_can_cu": 10,
+                    "khong_can_cu": 6,
+                    "tu_choi": 0
+                  },
+                  "tu_choi": {
+                    "co_can_cu": 0,
+                    "khong_can_cu": 2,
+                    "tu_choi": 0
+                  }
+                }
+              },
+              "n_rule_decided": 70
+            }
+          }
+        },
+        "co_can_cu": {
+          "splits": {
+            "tune_shared": {
+              "all": {
+                "n_compared": 50,
+                "accuracy": 88.0,
+                "cohen_kappa": 0.8117,
+                "confusion": {
+                  "co_can_cu": {
+                    "co_can_cu": 16,
+                    "khong_can_cu": 0,
+                    "tu_choi": 0
+                  },
+                  "khong_can_cu": {
+                    "co_can_cu": 4,
+                    "khong_can_cu": 7,
+                    "tu_choi": 0
+                  },
+                  "tu_choi": {
+                    "co_can_cu": 1,
+                    "khong_can_cu": 1,
+                    "tu_choi": 21
+                  }
+                }
+              },
+              "model_judged": {
+                "n_compared": 23,
+                "accuracy": 73.91,
+                "cohen_kappa": 0.2459,
+                "confusion": {
+                  "co_can_cu": {
+                    "co_can_cu": 16,
+                    "khong_can_cu": 0,
+                    "tu_choi": 0
+                  },
+                  "khong_can_cu": {
+                    "co_can_cu": 4,
+                    "khong_can_cu": 1,
+                    "tu_choi": 0
+                  },
+                  "tu_choi": {
+                    "co_can_cu": 1,
+                    "khong_can_cu": 1,
+                    "tu_choi": 0
+                  }
+                }
+              },
+              "n_rule_decided": 27
+            },
+            "heldout": {
+              "all": {
+                "n_compared": 70,
+                "accuracy": 84.29,
+                "cohen_kappa": 0.7635,
+                "confusion": {
+                  "co_can_cu": {
+                    "co_can_cu": 16,
+                    "khong_can_cu": 0,
+                    "tu_choi": 0
+                  },
+                  "khong_can_cu": {
+                    "co_can_cu": 11,
+                    "khong_can_cu": 13,
+                    "tu_choi": 0
+                  },
+                  "tu_choi": {
+                    "co_can_cu": 0,
+                    "khong_can_cu": 0,
+                    "tu_choi": 30
+                  }
+                }
+              },
+              "model_judged": {
+                "n_compared": 27,
+                "accuracy": 59.26,
+                "cohen_kappa": 0.0,
+                "confusion": {
+                  "co_can_cu": {
+                    "co_can_cu": 16,
+                    "khong_can_cu": 0,
+                    "tu_choi": 0
+                  },
+                  "khong_can_cu": {
+                    "co_can_cu": 11,
+                    "khong_can_cu": 0,
+                    "tu_choi": 0
+                  },
+                  "tu_choi": {
+                    "co_can_cu": 0,
+                    "khong_can_cu": 0,
+                    "tu_choi": 0
+                  }
+                }
+              },
+              "n_rule_decided": 43
+            },
+            "all": {
+              "all": {
+                "n_compared": 120,
+                "accuracy": 85.83,
+                "cohen_kappa": 0.7836,
+                "confusion": {
+                  "co_can_cu": {
+                    "co_can_cu": 32,
+                    "khong_can_cu": 0,
+                    "tu_choi": 0
+                  },
+                  "khong_can_cu": {
+                    "co_can_cu": 15,
+                    "khong_can_cu": 20,
+                    "tu_choi": 0
+                  },
+                  "tu_choi": {
+                    "co_can_cu": 1,
+                    "khong_can_cu": 1,
+                    "tu_choi": 51
+                  }
+                }
+              },
+              "model_judged": {
+                "n_compared": 50,
+                "accuracy": 66.0,
+                "cohen_kappa": 0.088,
+                "confusion": {
+                  "co_can_cu": {
+                    "co_can_cu": 32,
+                    "khong_can_cu": 0,
+                    "tu_choi": 0
+                  },
+                  "khong_can_cu": {
+                    "co_can_cu": 15,
+                    "khong_can_cu": 1,
+                    "tu_choi": 0
+                  },
+                  "tu_choi": {
+                    "co_can_cu": 1,
+                    "khong_can_cu": 1,
+                    "tu_choi": 0
+                  }
+                }
+              },
+              "n_rule_decided": 70
+            }
+          }
+        }
+      },
+      "date": "2026-12-03",
+      "git_commit": "unknown",
+      "hardware": "GPU Tesla T4 x2",
+      "config_path": "configs/hallucination/E4.2_llm.yaml",
+      "config": {
+        "seed": 42,
+        "paths": {
+          "data_dir": "data",
+          "processed_dir": "data/processed",
+          "outputs_dir": "outputs",
+          "results_dir": "results"
+        },
+        "wandb": {
+          "project": "viqa-rag",
+          "entity": "",
+          "mode": "online"
+        },
+        "device": "auto",
+        "fp16": true,
+        "num_workers": 2,
+        "text": {
+          "segmenter": "vncorenlp",
+          "tone_normalization": true
+        },
+        "data": {
+          "quyche": {
+            "files": [
+              "3626_21.10.2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022.pdf"
+            ],
+            "chunk": {
+              "mode": "structure",
+              "max_words": 300,
+              "window": 200,
+              "stride": 100
+            }
+          }
+        },
+        "exp_id": "E4.2",
+        "method": "llm",
+        "description": "LLM-judge (rubric 3 mức) so với nhãn tay E4.1, 3 lớp gộp",
+        "annotations": "results/hallucination/merged_annotations.jsonl",
+        "output": "results/hallucination/E4.2.json",
+        "cache_dir": "outputs/hallucination/E4.2",
+        "judge": {
+          "model_id": "Qwen/Qwen2.5-14B-Instruct",
+          "quantization": "4bit",
+          "max_new_tokens": 16,
+          "batch_size": 4,
+          "generator_model_ids": [
+            "Qwen/Qwen2.5-7B-Instruct"
+          ]
         }
       }
     }
