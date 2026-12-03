@@ -44,6 +44,10 @@ File này là hướng dẫn chung cho **Claude Code và cả nhóm** khi làm v
     thêm so sánh với 7B (E3.4/E3.5, lưu ý 7B dùng few-shot), số liệu phần TV1 đã đối chiếu khớp
     `results/`. Khung báo cáo cuối ở `reports/final/` (nháp Đóng góp và Khai báo AI). Milestone
     phần thân khoảng 4,2 trang khi chưa ghép TV2/TV3 → phải cắt.
+  - **03/12/2026, E4.1 vào `main`** (squash nhánh `tv3/week4-report-demo`, TV1 merge, không qua
+    PR): 120 mẫu (60 E3.1 + 60 E3.4), 50 mẫu chung, Fleiss κ = 0,948. Tỉ lệ ảo giác E3.1 68,42%,
+    E3.4 31,25%; lỗi chính của E3.4 là mâu thuẫn ngữ cảnh. Nhãn TV1 do LLM gán nên κ với TV1
+    (TV1–TV3 = 1,0) phải ghi chú trong báo cáo. E4.2, E4.3, E6.2 vẫn chưa có kết quả.
   - Còn mở: gửi `outputs/rag/E5.1-lora-hybrid/test.jsonl` cho TV3 (đợt 2); báo TV3 `max_seq_len = 2048` và `eval_rag.py` hard-code `owner: "tv3"`; CI bootstrap chờ `evaluation/stats.py` (TV2); nộp milestone, tag `v0.3-milestone`.
 
 ## 2. Thành viên và phân công
