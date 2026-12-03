@@ -1,0 +1,85 @@
+{
+  "exp_id": "E6.2-v3",
+  "module": "rag",
+  "description": "RAG quy chế v3 (85 câu), hybrid weighted BM25+BGE-M3 + Qwen2.5-7B-Instruct 4-bit",
+  "owner": "tv3",
+  "date": "2026-12-03",
+  "config_path": "configs/rag/rag_quyche_v3.yaml",
+  "split": "quyche_test",
+  "n_examples": 85,
+  "metrics": {
+    "exact": 37.65,
+    "f1": 69.32,
+    "contain": 42.35,
+    "has_ans_exact": 29.17,
+    "has_ans_f1": 66.56,
+    "has_ans_contain": 34.72,
+    "no_ans_exact": 84.62,
+    "no_ans_f1": 84.62,
+    "refusal_precision": 91.67,
+    "refusal_recall": 84.62,
+    "refusal_f1": 88.0,
+    "false_refusal_rate": 1.39,
+    "citation_acc": 91.67,
+    "latency_retrieve_ms": 90.06,
+    "latency_generate_ms": 2413.21,
+    "latency_total_ms": 2503.27,
+    "n_total": 85,
+    "n_has_ans": 72,
+    "n_no_ans": 13,
+    "retrieval_hit_f1": 67.32,
+    "retrieval_miss_f1": 12.9
+  },
+  "artifacts": {
+    "predictions": "outputs/rag/E6.2-v3/quyche_test.jsonl"
+  },
+  "manual_eval": {
+    "annotators": {
+      "llm:claude-opus-5-5": {
+        "n_total": 85,
+        "n_graded": 85,
+        "correctness_counts": {
+          "dung": 65,
+          "mot_phan": 2,
+          "sai": 5,
+          "tu_choi_dung": 11,
+          "tu_choi_sai": 2
+        },
+        "accuracy_strict": 89.41,
+        "accuracy_lenient": 90.59,
+        "by_answerable": {
+          "has_ans": {
+            "n": 72,
+            "accuracy_strict": 90.28,
+            "accuracy_lenient": 91.67
+          },
+          "no_ans": {
+            "n": 13,
+            "accuracy_strict": 84.62,
+            "accuracy_lenient": 84.62
+          }
+        },
+        "hallucination_counts": {
+          "dung_co_can_cu": 67,
+          "dung_khong_can_cu": 0,
+          "sai_bia": 0,
+          "sai_mau_thuan": 4,
+          "tu_choi_dung": 12,
+          "tu_choi_sai": 2
+        },
+        "hallucination_rate": 5.63,
+        "hallucination_rate_all": 4.71,
+        "unsupported_rate": 5.63,
+        "citation_counts": {
+          "yes": 65,
+          "no": 5,
+          "na": 15
+        },
+        "citation_acc": 92.86,
+        "sheet": "results/rag/annotations/E6.2_E6.2-v3_llm.csv"
+      }
+    },
+    "n_annotators": 1,
+    "note": "1 annotator (LLM: Claude Opus 5.5 qua Claude Code, theo guideline.md, yêu cầu của TV1, 03/12/2026), không mù theo điều kiện; cần người thứ hai (E6.2_E6.2-v3_human.csv) trước khi tính κ"
+  }
+}
