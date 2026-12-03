@@ -1,0 +1,77 @@
+{
+  "archive_sha256": "e34718a629cfa55c4582c17279d36aeb97e60cca89ee067341800280662ba0c5",
+  "status": "complete",
+  "systems": {
+    "bm25": {
+      "passage_metrics_match": true,
+      "article_metrics_match": true,
+      "metrics": {
+        "n_examples": 72,
+        "recall@1": 87.5,
+        "recall@5": 98.61,
+        "recall@10": 100.0,
+        "recall@20": 100.0,
+        "recall@100": 100.0,
+        "mrr@10": 92.65,
+        "ndcg@10": 94.11
+      },
+      "encoder_devices": []
+    },
+    "dense": {
+      "passage_metrics_match": true,
+      "article_metrics_match": true,
+      "metrics": {
+        "n_examples": 72,
+        "recall@1": 91.67,
+        "recall@5": 98.61,
+        "recall@10": 100.0,
+        "recall@20": 100.0,
+        "recall@100": 100.0,
+        "mrr@10": 94.38,
+        "ndcg@10": 95.63
+      },
+      "encoder_devices": [
+        "cuda:0"
+      ]
+    },
+    "hybrid": {
+      "passage_metrics_match": true,
+      "article_metrics_match": true,
+      "metrics": {
+        "n_examples": 72,
+        "recall@1": 95.83,
+        "recall@5": 100.0,
+        "recall@10": 100.0,
+        "recall@20": 100.0,
+        "recall@100": 100.0,
+        "mrr@10": 97.45,
+        "ndcg@10": 97.73
+      },
+      "encoder_devices": [
+        "cuda:0"
+      ]
+    }
+  },
+  "unchanged_cpu_artifacts": [
+    "results/retrieval/E2.9.json",
+    "results/retrieval/E2.10.json",
+    "results/retrieval/E6.3.json",
+    "results/retrieval/error_analysis_50.csv",
+    "results/retrieval/error_analysis_summary.json",
+    "results/retrieval/recall_curves.json"
+  ],
+  "index": {
+    "n_vectors": 145,
+    "dimension": 1024,
+    "finite_unit_vectors": true
+  },
+  "archive": "TV2_quyche85_results.zip",
+  "n_questions_total": 85,
+  "n_answerable": 72,
+  "n_unanswerable_excluded": 13,
+  "source_and_implementation_hashes_match": true,
+  "protocol_sha256": "2fd022ed33f15c92775bddefb3b6cf9021e9b66d698f5b9ca79a840c9a9af91f",
+  "protocol_matches": true,
+  "bundle_identity_matches": true,
+  "run_qids_and_passage_ids_match": true
+}

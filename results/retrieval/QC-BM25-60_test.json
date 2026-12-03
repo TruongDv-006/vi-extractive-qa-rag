@@ -1,16 +1,16 @@
 {
   "exp_id": "QC-BM25-60",
   "module": "retrieval",
-  "run_fingerprint": "c5e6c3760230b5db3257ac404e56055722e9a6926c71a8db71ae955e6f60b0a8",
+  "run_fingerprint": "ded0d8c525809e32cf804b13baa18268802d2e0be3abbc3b0f02ed5f4df5cba8",
   "description": "quyche_bm25",
   "owner": "tv2",
-  "date": "2026-11-29",
+  "date": "2026-12-03",
   "config_path": "configs/retrieval/quyche_bm25_60.yaml",
   "split": "test",
   "n_examples": 85,
   "n_answerable": 72,
   "n_queries_with_gold_pids": 72,
-  "hardware": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+  "hardware": "x86_64",
   "encoder_devices": [],
   "search_device": "CPU (FAISS IndexFlatIP/BM25)",
   "warmup_queries": 1,
@@ -51,7 +51,7 @@
     "corpus": "data/processed/corpus/quyche_corpus.jsonl",
     "qrels": "data/processed/qrels/quyche_test.jsonl",
     "qrels_test": "data/processed/qrels/quyche_test.jsonl",
-    "index_dir": "D:\\vi-extractive-qa-rag\\outputs\\retrieval\\quyche_bm25",
+    "index_dir": "/kaggle/working/viqa-tv2-quyche85/outputs/retrieval/quyche_bm25",
     "retriever": {
       "type": "bm25",
       "name": "quyche_bm25"
@@ -72,8 +72,8 @@
       ]
     }
   },
-  "git_commit": "29f9f37cbab865f135c6f34e7836c209fb3aacbe",
-  "git_dirty": true,
+  "git_commit": null,
+  "git_dirty": false,
   "wandb_url": null,
   "metrics": {
     "n_examples": 85,
@@ -89,7 +89,14 @@
     "answer_recall@100": 83.33,
     "mrr@10": 77.31,
     "ndcg@10": 78.55,
-    "latency_p50_ms": 0.88,
-    "latency_p95_ms": 1.78
+    "latency_p50_ms": 0.95,
+    "latency_p95_ms": 1.26
+  },
+  "import_provenance": {
+    "archive": "TV2_quyche85_results.zip",
+    "archive_sha256": "e34718a629cfa55c4582c17279d36aeb97e60cca89ee067341800280662ba0c5",
+    "original_result_sha256": "c31c47db8554ecd49b1b131edd598459bac159493ae18fe18c507bb9a0312c30",
+    "validation": "quyche85_import_validation.json",
+    "metrics_recomputed_from_rankings": true
   }
 }

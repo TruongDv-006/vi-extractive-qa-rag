@@ -1,15 +1,15 @@
 {
   "exp_id": "QC-HYBRID-60",
   "module": "retrieval",
-  "run_fingerprint": "64ba1f3cad4d67520ca16e246cd25ca13151415f6029932da29119ca3d284d4e",
+  "run_fingerprint": "b45c84497b51dc9f8962bec023cb911441b2b82f9e01a657ed8607f92a9588f8",
   "description": "quyche_hybrid",
   "owner": "tv2",
-  "date": "2026-11-27",
+  "date": "2026-12-03",
   "config_path": "configs/retrieval/quyche_hybrid_60.yaml",
   "split": "test",
-  "n_examples": 60,
-  "n_answerable": 51,
-  "n_queries_with_gold_pids": 51,
+  "n_examples": 85,
+  "n_answerable": 72,
+  "n_queries_with_gold_pids": 72,
   "hardware": "x86_64",
   "encoder_devices": [
     "cuda:0"
@@ -53,7 +53,7 @@
     "corpus": "data/processed/corpus/quyche_corpus.jsonl",
     "qrels": "data/processed/qrels/quyche_test.jsonl",
     "qrels_test": "data/processed/qrels/quyche_test.jsonl",
-    "index_dir": "/kaggle/working/viqa-tv2-week3/outputs/retrieval/quyche_hybrid",
+    "index_dir": "/kaggle/working/viqa-tv2-quyche85/outputs/retrieval/quyche_hybrid",
     "retriever": {
       "type": "hybrid",
       "name": "quyche_hybrid"
@@ -81,27 +81,27 @@
   "git_dirty": false,
   "wandb_url": null,
   "metrics": {
-    "n_examples": 60,
-    "recall@1": 80.0,
-    "recall@5": 83.33,
-    "recall@10": 85.0,
-    "recall@20": 85.0,
-    "recall@100": 85.0,
-    "answer_recall@1": 72.55,
-    "answer_recall@5": 74.51,
-    "answer_recall@10": 76.47,
-    "answer_recall@20": 76.47,
-    "answer_recall@100": 76.47,
-    "mrr@10": 81.67,
-    "ndcg@10": 81.95,
-    "latency_p50_ms": 21.39,
-    "latency_p95_ms": 23.59
+    "n_examples": 85,
+    "recall@1": 81.18,
+    "recall@5": 83.53,
+    "recall@10": 84.71,
+    "recall@20": 84.71,
+    "recall@100": 84.71,
+    "answer_recall@1": 80.56,
+    "answer_recall@5": 81.94,
+    "answer_recall@10": 83.33,
+    "answer_recall@20": 83.33,
+    "answer_recall@100": 83.33,
+    "mrr@10": 82.35,
+    "ndcg@10": 82.55,
+    "latency_p50_ms": 19.29,
+    "latency_p95_ms": 20.61
   },
   "import_provenance": {
-    "archive": "TV2_week3_results.zip",
-    "archive_sha256": "700100f79afe7e72504a198b81abcec878cb4dc8e9b4fdabfc81d2ee3e5c1270",
-    "original_result_sha256": "18ea0a6344e9ca9ecef2a6370669c12d64ca605fbe17fcbacbaa6273fbabcb4b",
-    "validation": "week3_import_validation.json",
+    "archive": "TV2_quyche85_results.zip",
+    "archive_sha256": "e34718a629cfa55c4582c17279d36aeb97e60cca89ee067341800280662ba0c5",
+    "original_result_sha256": "a716e601bc06d5dfff3dbda1efafe2b609209b5f388c49222dabfeb1b6708679",
+    "validation": "quyche85_import_validation.json",
     "metrics_recomputed_from_rankings": true
   }
 }

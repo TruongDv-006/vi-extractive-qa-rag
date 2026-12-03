@@ -1,0 +1,100 @@
+{
+  "exp_id": "QC-HYBRID-60",
+  "module": "retrieval",
+  "run_fingerprint": "64ba1f3cad4d67520ca16e246cd25ca13151415f6029932da29119ca3d284d4e",
+  "description": "quyche_hybrid",
+  "owner": "tv2",
+  "date": "2026-11-27",
+  "config_path": "configs/retrieval/quyche_hybrid_60.yaml",
+  "split": "test",
+  "n_examples": 60,
+  "n_answerable": 51,
+  "n_queries_with_gold_pids": 51,
+  "hardware": "x86_64",
+  "encoder_devices": [
+    "cuda:0"
+  ],
+  "search_device": "CPU (FAISS IndexFlatIP/BM25)",
+  "warmup_queries": 1,
+  "resolved_config": {
+    "seed": 42,
+    "paths": {
+      "data_dir": "data",
+      "processed_dir": "data/processed",
+      "outputs_dir": "outputs",
+      "results_dir": "results"
+    },
+    "wandb": {
+      "project": "viqa-rag",
+      "entity": "",
+      "mode": "online"
+    },
+    "device": "auto",
+    "fp16": true,
+    "num_workers": 2,
+    "text": {
+      "segmenter": "vncorenlp",
+      "tone_normalization": true
+    },
+    "data": {
+      "quyche": {
+        "files": [
+          "3626_21.10.2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022.pdf"
+        ],
+        "chunk": {
+          "mode": "structure",
+          "max_words": 300,
+          "window": 200,
+          "stride": 100
+        }
+      }
+    },
+    "exp_id": "QC-HYBRID-60",
+    "corpus": "data/processed/corpus/quyche_corpus.jsonl",
+    "qrels": "data/processed/qrels/quyche_test.jsonl",
+    "qrels_test": "data/processed/qrels/quyche_test.jsonl",
+    "index_dir": "/kaggle/working/viqa-tv2-week3/outputs/retrieval/quyche_hybrid",
+    "retriever": {
+      "type": "hybrid",
+      "name": "quyche_hybrid"
+    },
+    "hybrid": {
+      "components": [
+        "configs/retrieval/quyche_bm25_60.yaml",
+        "configs/retrieval/quyche_bge_m3_60.yaml"
+      ],
+      "method": "weighted",
+      "alpha": 0.5,
+      "candidates": 100
+    },
+    "eval": {
+      "ks": [
+        1,
+        5,
+        10,
+        20,
+        100
+      ]
+    }
+  },
+  "git_commit": null,
+  "git_dirty": false,
+  "wandb_url": null,
+  "metrics": {
+    "n_examples": 60,
+    "recall@1": 80.0,
+    "recall@5": 83.33,
+    "recall@10": 85.0,
+    "recall@20": 85.0,
+    "recall@100": 85.0,
+    "answer_recall@1": 72.55,
+    "answer_recall@5": 74.51,
+    "answer_recall@10": 76.47,
+    "answer_recall@20": 76.47,
+    "answer_recall@100": 76.47,
+    "mrr@10": 81.67,
+    "ndcg@10": 81.95,
+    "latency_p50_ms": 21.39,
+    "latency_p95_ms": 23.59
+  }
+}

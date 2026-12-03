@@ -34,6 +34,8 @@ def regulation_eval(systems: list[str], build_dense: bool = False) -> dict[str, 
         subprocess.run(
             [
                 sys.executable,
+                "-X",
+                "utf8",
                 str(resolve(f"scripts/retrieval/{script}.py")),
                 "--config",
                 config,
