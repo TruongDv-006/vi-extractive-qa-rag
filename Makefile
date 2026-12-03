@@ -1,4 +1,4 @@
-PYTHON ?= python
+PYTHON ?= python -X utf8
 CONFIG ?= configs/retrieval/bm25_syllable.yaml
 RAG_CONFIG ?= configs/rag/rag_bm25.yaml
 
@@ -7,7 +7,7 @@ setup:
 	$(PYTHON) -m pip install -r requirements.txt
 	$(PYTHON) -m pip install -e .
 lint:
-	$(PYTHON) -m ruff check src/viqa/common src/viqa/text src/viqa/data src/viqa/retrieval src/viqa/evaluation/retrieval_analysis.py scripts/data scripts/retrieval scripts/report tests/test_quyche_qa.py tests/test_retrieval_week2.py tests/test_retrieval_memory.py tests/test_retrieval_ablation.py
+	$(PYTHON) -m ruff check src scripts app tests
 test:
 	$(PYTHON) -m pytest -q
 data:
@@ -36,3 +36,8 @@ quyche-week3-bm25:
 	$(PYTHON) scripts/retrieval/eval_quyche.py --systems bm25
 quyche-chunking:
 	$(PYTHON) scripts/retrieval/eval_quyche.py --chunking
+
+.PHONY: figures report
+figures:
+	$(PYTHON) scripts/report/make_figures.py
+report: tables figures

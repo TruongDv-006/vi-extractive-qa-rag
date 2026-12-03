@@ -10,6 +10,9 @@ jobs:
           python-version: '3.11'
           cache: pip
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -e . pytest ruff 'transformers>=4.46,<5' 'sentence-transformers>=3.2,<4' faiss-cpu pyvi pymupdf python-docx bm25s
-      - run: ruff check src/viqa/common src/viqa/text src/viqa/data src/viqa/retrieval src/viqa/evaluation/retrieval_analysis.py scripts/data scripts/retrieval scripts/report tests/test_quyche_qa.py tests/test_retrieval_week2.py tests/test_retrieval_memory.py tests/test_retrieval_ablation.py
+      - run: pip install -e . pytest ruff 'transformers>=4.46,<5' 'sentence-transformers>=3.2,<4' faiss-cpu pyvi pymupdf python-docx bm25s matplotlib
+      - run: ruff check src scripts app tests
       - run: pytest -q
+
+      - run: python scripts/report/make_tables.py
+      - run: python scripts/report/make_figures.py
