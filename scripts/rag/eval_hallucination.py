@@ -30,7 +30,7 @@ def parse_args() -> argparse.Namespace:
         "--annotations",
         nargs="+",
         required=True,
-        help="Danh sách file CSV đã gán nhãn (vd. results/hallucination/annotations/batch1_tv*.csv).",
+        help="Danh sách file CSV đã gán nhãn (vd. results/hallucination/annotations/batch1_tv*.csv).",  # noqa: E501 (giu nguyen chuoi prompt/log)
     )
     parser.add_argument(
         "--key",
@@ -74,7 +74,7 @@ def main() -> None:
     e41_payload = {
         "exp_id": "E4.1",
         "module": "hallucination",
-        "description": "Đánh giá ảo giác gán nhãn tay 6 nhãn và độ đồng thuận Fleiss'/Cohen's kappa",
+        "description": "Đánh giá ảo giác gán nhãn tay 6 nhãn và độ đồng thuận Fleiss'/Cohen's kappa",  # noqa: E501 (giu nguyen chuoi prompt/log)
         "owner": "tv3",
         "date": datetime.date.today().isoformat(),
         "n_examples": metrics["overall"]["n_total"],

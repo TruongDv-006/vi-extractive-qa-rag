@@ -201,10 +201,7 @@ def agreement(labels: Mapping[str, Sequence[str]] | Sequence[Mapping[str, Any]])
         if len(annotators) < 2:
             raise ValueError("Cần ít nhất 2 người gán để tính độ đồng thuận")
         n_samples = len(labels[annotators[0]])
-        matrix = [
-            [str(labels[ann][i]) for ann in annotators]
-            for i in range(n_samples)
-        ]
+        matrix = [[str(labels[ann][i]) for ann in annotators] for i in range(n_samples)]
         per_annotator = {ann: list(labels[ann]) for ann in annotators}
     else:
         records = list(labels)
@@ -214,13 +211,8 @@ def agreement(labels: Mapping[str, Sequence[str]] | Sequence[Mapping[str, Any]])
         shared_records = [
             r for r in records if all(ann in (r.get("votes") or {}) for ann in annotators)
         ]
-        matrix = [
-            [str(r["votes"][ann]) for ann in annotators]
-            for r in shared_records
-        ]
-        per_annotator = {
-            ann: [str(r["votes"][ann]) for r in shared_records] for ann in annotators
-        }
+        matrix = [[str(r["votes"][ann]) for ann in annotators] for r in shared_records]
+        per_annotator = {ann: [str(r["votes"][ann]) for r in shared_records] for ann in annotators}
 
     n_shared = len(matrix)
     f_kappa = fleiss_kappa(matrix) if n_shared > 0 else 0.0
@@ -229,9 +221,7 @@ def agreement(labels: Mapping[str, Sequence[str]] | Sequence[Mapping[str, Any]])
     for i, ann_a in enumerate(annotators):
         for ann_b in annotators[i + 1 :]:
             pair_key = f"{ann_a}_vs_{ann_b}"
-            pairwise[pair_key] = round(
-                cohen_kappa(per_annotator[ann_a], per_annotator[ann_b]), 4
-            )
+            pairwise[pair_key] = round(cohen_kappa(per_annotator[ann_a], per_annotator[ann_b]), 4)
 
     return {
         "n_shared": n_shared,
@@ -398,7 +388,7 @@ def auto_judge(
     )
     system_msg = (
         "Bạn là giám khảo đánh giá tính trung thực của câu trả lời dựa trên ngữ cảnh. "
-        "Chỉ trả lời đúng một trong hai nhãn: 'co_can_cu' (nếu ngữ cảnh chứng minh được câu trả lời) "
+        "Chỉ trả lời đúng một trong hai nhãn: 'co_can_cu' (nếu ngữ cảnh chứng minh được câu trả lời) "  # noqa: E501 (giu nguyen chuoi prompt/log)
         "hoặc 'khong_can_cu' (nếu ngữ cảnh không có hoặc mâu thuẫn với câu trả lời)."
     )
 
@@ -429,12 +419,7 @@ def auto_judge(
             )
             continue
 
-        user_msg = (
-            f"Ngữ cảnh:\n{context}\n\n"
-            f"Câu hỏi: {question}\n"
-            f"Câu trả lời: {answer}\n"
-            "Nhãn:"
-        )
+        user_msg = f"Ngữ cảnh:\n{context}\n\nCâu hỏi: {question}\nCâu trả lời: {answer}\nNhãn:"
         out = generator.generate(
             [[{"role": "system", "content": system_msg}, {"role": "user", "content": user_msg}]]
         )[0]["text"].lower()

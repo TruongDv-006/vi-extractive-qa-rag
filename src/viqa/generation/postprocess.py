@@ -26,7 +26,7 @@ _PREFIX_PATTERN = re.compile(
 _STOP_PATTERNS = [
     re.compile(r"\n\s*(?:câu\s*hỏi|tài\s*liệu|question|document|ngữ\s*cảnh)\s*:", re.IGNORECASE),
     re.compile(r"\n\s*\[\d+\]"),  # Lặp lại danh sách tài liệu
-    re.compile(r"\n\s*\n"),       # Dòng trống đôi
+    re.compile(r"\n\s*\n"),  # Dòng trống đôi
 ]
 
 # Các cụm từ khóa chuẩn hóa thể hiện sự từ chối trả lời do thiếu thông tin
@@ -104,7 +104,7 @@ def extract_citations(
             if isinstance(p, dict):
                 pid = str(p.get("pid") or p.get("id") or f"doc_{idx}")
             elif hasattr(p, "pid"):
-                pid = str(getattr(p, "pid"))
+                pid = str(p.pid)
             else:
                 pid = f"doc_{idx}"
 
@@ -134,9 +134,7 @@ def is_refusal(text: str) -> bool:
     return False
 
 
-def parse_output(
-    raw: str, passages: list[dict[str, Any] | Any] | None = None
-) -> dict[str, Any]:
+def parse_output(raw: str, passages: list[dict[str, Any] | Any] | None = None) -> dict[str, Any]:
     """Hậu xử lý đầu ra thô của LLM thành cấu trúc chuẩn.
 
     Args:

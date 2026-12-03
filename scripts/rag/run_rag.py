@@ -11,22 +11,20 @@ Hỗ trợ:
 from __future__ import annotations
 
 import argparse
-import os
 import random
 import sys
 from pathlib import Path
-from typing import Any
 
 # Đảm bảo import được module viqa từ src
 _ROOT_DIR = Path(__file__).resolve().parents[2]
 if str(_ROOT_DIR / "src") not in sys.path:
     sys.path.insert(0, str(_ROOT_DIR / "src"))
 
-from viqa.common.config import load_config, save_config
-from viqa.common.io import read_jsonl
-from viqa.generation.llm import LLMGenerator
-from viqa.rag.pipeline import RAGPipeline
-from viqa.retrieval.factory import build_retriever
+from viqa.common.config import load_config, save_config  # noqa: E402 (bootstrap sys.path cho CLI)
+from viqa.common.io import read_jsonl  # noqa: E402 (bootstrap sys.path cho CLI)
+from viqa.generation.llm import LLMGenerator  # noqa: E402 (bootstrap sys.path cho CLI)
+from viqa.rag.pipeline import RAGPipeline  # noqa: E402 (bootstrap sys.path cho CLI)
+from viqa.retrieval.factory import build_retriever  # noqa: E402 (bootstrap sys.path cho CLI)
 
 
 def make_stratified_subset(
@@ -72,7 +70,7 @@ def make_stratified_subset(
 
     print(
         f"[make_subset] Đã tạo thành công {out_p} gồm {len(selected_qids)} QIDs: "
-        f"{len(selected_has)} có đáp án ({len(selected_has)/len(selected_qids):.1%}), "
+        f"{len(selected_has)} có đáp án ({len(selected_has) / len(selected_qids):.1%}), "
         f"{len(selected_no)} không có đáp án."
     )
     return selected_qids
@@ -80,10 +78,27 @@ def make_stratified_subset(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Chạy RAG pipeline cho ViQA-RAG.")
-    parser.add_argument("--config", type=str, default="configs/rag/rag_hybrid.yaml", help="Đường dẫn file cấu hình YAML.")
-    parser.add_argument("--set", dest="overrides", action="append", help="Ghi đè cấu hình, dạng key=value.")
-    parser.add_argument("--make-subset", type=int, default=None, help="Tạo tập subset phân tầng với N mẫu rồi lưu vào subset_file.")
-    parser.add_argument("--sample-size", type=int, default=None, help="Giới hạn số mẫu chạy (dùng khi thử nghiệm nhanh).")
+    parser.add_argument(
+        "--config",
+        type=str,
+        default="configs/rag/rag_hybrid.yaml",
+        help="Đường dẫn file cấu hình YAML.",
+    )
+    parser.add_argument(
+        "--set", dest="overrides", action="append", help="Ghi đè cấu hình, dạng key=value."
+    )
+    parser.add_argument(
+        "--make-subset",
+        type=int,
+        default=None,
+        help="Tạo tập subset phân tầng với N mẫu rồi lưu vào subset_file.",
+    )
+    parser.add_argument(
+        "--sample-size",
+        type=int,
+        default=None,
+        help="Giới hạn số mẫu chạy (dùng khi thử nghiệm nhanh).",
+    )
     parser.add_argument("--seed", type=int, default=None, help="Seed ngẫu nhiên.")
     return parser.parse_args()
 
@@ -119,7 +134,7 @@ def main() -> None:
 
         if not ref_path.exists():
             raise FileNotFoundError(
-                f"Chưa có file dữ liệu {ref_path} để tạo subset. Hãy chạy scripts/data/prepare_viquad.py trước."
+                f"Chưa có file dữ liệu {ref_path} để tạo subset. Hãy chạy scripts/data/prepare_viquad.py trước."  # noqa: E501 (giu nguyen chuoi prompt/log)
             )
 
         make_stratified_subset(

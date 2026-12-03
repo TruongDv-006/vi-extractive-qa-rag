@@ -29,12 +29,14 @@ class MockGenerator:
     model_id = "mock_qwen"
 
     def generate(self, batch_messages):
-        return [{
-            "text": "Ngô Quyền đánh bại quân Nam Hán năm 938. [1]",
-            "n_in": 100,
-            "n_out": 15,
-            "ms": 12.0,
-        }]
+        return [
+            {
+                "text": "Ngô Quyền đánh bại quân Nam Hán năm 938. [1]",
+                "n_in": 100,
+                "n_out": 15,
+                "ms": 12.0,
+            }
+        ]
 
 
 class MockReader:
@@ -57,7 +59,9 @@ class MockReader:
             "end_char": 37,
             "is_null": False,
             "pid": passages[0]["pid"],
-            "per_passage": [{"text": "quân Nam Hán", "score": 4.2, "is_null": False, "pid": passages[0]["pid"]}],
+            "per_passage": [
+                {"text": "quân Nam Hán", "score": 4.2, "is_null": False, "pid": passages[0]["pid"]}
+            ],
         }
 
 
@@ -67,16 +71,18 @@ class TestDemoBackend(unittest.TestCase):
         b_mod._GENERATOR_CACHE.clear()
         b_mod._READER_CACHE.clear()
         b_mod._CORPUS_CACHE.clear()
-        load_backend({
-            "corpora": {
-                "viquad": {
-                    "corpus": "data/samples/viquad_sample.jsonl",
-                    "retrievers": {},
-                }
-            },
-            "readers": {"xlmr_base": {"checkpoint": "mock", "model_type": "xlmr"}},
-            "prompt_version": "v1",
-        })
+        load_backend(
+            {
+                "corpora": {
+                    "viquad": {
+                        "corpus": "data/samples/viquad_sample.jsonl",
+                        "retrievers": {},
+                    }
+                },
+                "readers": {"xlmr_base": {"checkpoint": "mock", "model_type": "xlmr"}},
+                "prompt_version": "v1",
+            }
+        )
 
     def test_load_examples(self):
         examples = load_examples()

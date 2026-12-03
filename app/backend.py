@@ -202,7 +202,9 @@ def get_llm(generator_key: str = "qwen_7b") -> Any:
     return generator
 
 
-def _build_highlighted_spans(context: str, start_char: int | None, end_char: int | None) -> list[tuple[str, str | None]]:
+def _build_highlighted_spans(
+    context: str, start_char: int | None, end_char: int | None
+) -> list[tuple[str, str | None]]:
     if start_char is None or end_char is None or start_char < 0 or end_char <= start_char:
         return [(context, None)]
     spans: list[tuple[str, str | None]] = []
@@ -407,7 +409,7 @@ def answer_rag(
     sources_md = _format_sources_markdown(result, corpus_map)
     ans_text = result["answer"]
     if result["abstained"]:
-        ans_text = "⚠️ **Mô hình từ chối:** Không tìm thấy thông tin phù hợp trong các đoạn tài liệu được cung cấp."
+        ans_text = "⚠️ **Mô hình từ chối:** Không tìm thấy thông tin phù hợp trong các đoạn tài liệu được cung cấp."  # noqa: E501 (giu nguyen chuoi prompt/log)
 
     return {
         "answer": ans_text,

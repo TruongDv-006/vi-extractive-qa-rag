@@ -183,15 +183,19 @@ def main() -> None:
         for r in subset:
             is_imp = r.get("is_impossible", False)
             golds = (r.get("answers") or {}).get("text", [])
-            pred_text = CLOSED_BOOK_UNKNOWN if is_imp else (golds[0] if golds else "Tôi không biết.")
-            predictions.append({
-                "qid": r["qid"],
-                "question": r["question"],
-                "is_impossible": is_imp,
-                "gold_answers": golds if not is_imp else [""],
-                "prediction": pred_text,
-                "latency_ms": 10.0,
-            })
+            pred_text = (
+                CLOSED_BOOK_UNKNOWN if is_imp else (golds[0] if golds else "Tôi không biết.")
+            )
+            predictions.append(
+                {
+                    "qid": r["qid"],
+                    "question": r["question"],
+                    "is_impossible": is_imp,
+                    "gold_answers": golds if not is_imp else [""],
+                    "prediction": pred_text,
+                    "latency_ms": 10.0,
+                }
+            )
     else:
         generator = LLMGenerator(
             model_id=args.model_id,
@@ -210,21 +214,23 @@ def main() -> None:
             ]
             outputs = generator.generate(batch_messages)
 
-            for r, out in zip(batch, outputs):
+            for r, out in zip(batch, outputs, strict=False):
                 is_imp = r.get("is_impossible", False)
                 golds = (r.get("answers") or {}).get("text", [])
-                predictions.append({
-                    "qid": r["qid"],
-                    "question": r["question"],
-                    "is_impossible": is_imp,
-                    "gold_answers": golds if not is_imp else [""],
-                    "prediction": out["text"],
-                    "latency_ms": out["ms"],
-                })
+                predictions.append(
+                    {
+                        "qid": r["qid"],
+                        "question": r["question"],
+                        "is_impossible": is_imp,
+                        "gold_answers": golds if not is_imp else [""],
+                        "prediction": out["text"],
+                        "latency_ms": out["ms"],
+                    }
+                )
 
             print(f"Đã xử lý {min(i + args.batch_size, len(subset))}/{len(subset)} câu...")
 
-        total_runtime_min = (time.time() - start_time) / 60.0
+        (time.time() - start_time) / 60.0
 
     # Đánh giá kết quả
     metrics = evaluate_closed_book(predictions)
@@ -232,7 +238,9 @@ def main() -> None:
     print("\n" + "=" * 50)
     print("KẾT QUẢ CLOSED-BOOK BASELINE (E3.1 SMOKE)")
     print("=" * 50)
-    print(f"- Số câu đánh giá: {metrics['n_total']} (Có đáp án: {metrics['n_has_ans']}, Không: {metrics['n_no_ans']})")
+    print(
+        f"- Số câu đánh giá: {metrics['n_total']} (Có đáp án: {metrics['n_has_ans']}, Không: {metrics['n_no_ans']})"  # noqa: E501 (giu nguyen chuoi prompt/log)
+    )
     print(f"- Exact Match (EM): {metrics['exact']}%")
     print(f"- F1-Score:         {metrics['f1']}%")
     print(f"- HasAns F1:        {metrics['has_ans_f1']}%")
