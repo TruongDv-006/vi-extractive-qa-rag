@@ -178,27 +178,41 @@ def evaluate_rag(
 
     has_ans_exact_val = (sum(has_ans_em) / len(has_ans_em) * 100.0) if has_ans_em else 0.0
     has_ans_f1_val = (sum(has_ans_f1) / len(has_ans_f1) * 100.0) if has_ans_f1 else 0.0
-    has_ans_contain_val = (sum(has_ans_contain) / len(has_ans_contain) * 100.0) if has_ans_contain else 0.0
+    has_ans_contain_val = (
+        (sum(has_ans_contain) / len(has_ans_contain) * 100.0) if has_ans_contain else 0.0
+    )
 
     no_ans_exact_val = (sum(no_ans_em) / len(no_ans_em) * 100.0) if no_ans_em else 0.0
     no_ans_f1_val = (sum(no_ans_f1) / len(no_ans_f1) * 100.0) if no_ans_f1 else 0.0
 
     # Chỉ số từ chối
-    refusal_prec = (tp_refusal / (tp_refusal + fp_refusal) * 100.0) if (tp_refusal + fp_refusal) > 0 else 0.0
-    refusal_rec = (tp_refusal / (tp_refusal + fn_refusal) * 100.0) if (tp_refusal + fn_refusal) > 0 else 0.0
+    refusal_prec = (
+        (tp_refusal / (tp_refusal + fp_refusal) * 100.0) if (tp_refusal + fp_refusal) > 0 else 0.0
+    )
+    refusal_rec = (
+        (tp_refusal / (tp_refusal + fn_refusal) * 100.0) if (tp_refusal + fn_refusal) > 0 else 0.0
+    )
     refusal_f1 = (
         (2 * refusal_prec * refusal_rec / (refusal_prec + refusal_rec))
         if (refusal_prec + refusal_rec) > 0
         else 0.0
     )
-    false_refusal_rate = (fp_refusal / (fp_refusal + tn_refusal) * 100.0) if (fp_refusal + tn_refusal) > 0 else 0.0
+    false_refusal_rate = (
+        (fp_refusal / (fp_refusal + tn_refusal) * 100.0) if (fp_refusal + tn_refusal) > 0 else 0.0
+    )
 
     # Chỉ số trích dẫn
-    citation_acc = (citation_correct / citation_eval_count * 100.0) if citation_eval_count > 0 else 0.0
+    citation_acc = (
+        (citation_correct / citation_eval_count * 100.0) if citation_eval_count > 0 else 0.0
+    )
 
     # Độ trễ trung bình
-    avg_retrieve_ms = sum(retrieve_latencies) / len(retrieve_latencies) if retrieve_latencies else 0.0
-    avg_generate_ms = sum(generate_latencies) / len(generate_latencies) if generate_latencies else 0.0
+    avg_retrieve_ms = (
+        sum(retrieve_latencies) / len(retrieve_latencies) if retrieve_latencies else 0.0
+    )
+    avg_generate_ms = (
+        sum(generate_latencies) / len(generate_latencies) if generate_latencies else 0.0
+    )
 
     metrics: dict[str, Any] = {
         "exact": round(avg_em, 2),

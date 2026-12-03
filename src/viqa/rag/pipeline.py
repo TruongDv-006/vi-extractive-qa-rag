@@ -16,7 +16,7 @@ from typing import Any
 from viqa.common.io import append_jsonl, read_jsonl
 from viqa.generation.postprocess import parse_output
 from viqa.generation.prompts import build_prompt
-from viqa.retrieval.base import Hit, Retriever
+from viqa.retrieval.base import Retriever
 
 
 class RAGPipeline:
@@ -69,7 +69,9 @@ class RAGPipeline:
                 records = read_jsonl(corpus)
                 self.corpus_map = {r["pid"]: r for r in records if "pid" in r}
             elif isinstance(corpus, list):
-                self.corpus_map = {r["pid"]: r for r in corpus if isinstance(r, dict) and "pid" in r}
+                self.corpus_map = {
+                    r["pid"]: r for r in corpus if isinstance(r, dict) and "pid" in r
+                }
             elif isinstance(corpus, dict):
                 self.corpus_map = corpus
 
@@ -88,7 +90,7 @@ class RAGPipeline:
         if self.generator_name:
             return self.generator_name
         if hasattr(self.generator, "model_id"):
-            return str(getattr(self.generator, "model_id"))
+            return str(self.generator.model_id)
         if self.generator is not None:
             return self.generator.__class__.__name__
         return "unknown"
@@ -118,8 +120,7 @@ class RAGPipeline:
             pids = gold_pids or []
             passages = [self.get_passage(pid) for pid in pids]
             retrieved_hits = [
-                {"pid": pid, "score": 1.0, "rank": idx}
-                for idx, pid in enumerate(pids, start=1)
+                {"pid": pid, "score": 1.0, "rank": idx} for idx, pid in enumerate(pids, start=1)
             ]
         elif self.mode == "rag":
             assert self.retriever is not None
@@ -128,8 +129,7 @@ class RAGPipeline:
             time_retrieve_ms = (time.perf_counter() - t0) * 1000.0
 
             retrieved_hits = [
-                {"pid": h.pid, "score": float(h.score), "rank": int(h.rank)}
-                for h in hits
+                {"pid": h.pid, "score": float(h.score), "rank": int(h.rank)} for h in hits
             ]
             passages = [self.get_passage(h.pid) for h in hits]
 
@@ -208,7 +208,7 @@ class RAGPipeline:
                     done_qids.add(r["qid"])
                     all_results.append(r)
             print(
-                f"[RAGPipeline] Đã tìm thấy {len(done_qids)} câu hỏi đã hoàn thành trong {target_path}. "
+                f"[RAGPipeline] Đã tìm thấy {len(done_qids)} câu hỏi đã hoàn thành trong {target_path}. "  # noqa: E501 (giu nguyen chuoi prompt/log)
                 f"Sẽ tiếp tục xử lý các câu còn lại..."
             )
 
@@ -221,7 +221,7 @@ class RAGPipeline:
             return all_results
 
         print(
-            f"[RAGPipeline] Bắt đầu chạy {total_remaining} câu hỏi (batch_size={batch_size}, mode={self.mode})..."
+            f"[RAGPipeline] Bắt đầu chạy {total_remaining} câu hỏi (batch_size={batch_size}, mode={self.mode})..."  # noqa: E501 (giu nguyen chuoi prompt/log)
         )
 
         few_shot = self.prompt_version != "v0"
@@ -267,8 +267,7 @@ class RAGPipeline:
 
                 for hits in hits_list:
                     r_hits = [
-                        {"pid": h.pid, "score": float(h.score), "rank": int(h.rank)}
-                        for h in hits
+                        {"pid": h.pid, "score": float(h.score), "rank": int(h.rank)} for h in hits
                     ]
                     p_list = [self.get_passage(h.pid) for h in hits]
                     batch_passages.append(p_list)
@@ -277,7 +276,7 @@ class RAGPipeline:
 
             # 2. Xây dựng batch prompt
             batch_messages: list[list[dict[str, str]]] = []
-            for q_item, passages in zip(batch, batch_passages):
+            for q_item, passages in zip(batch, batch_passages, strict=False):
                 msgs = build_prompt(
                     question=q_item["question"],
                     passages=passages,
@@ -294,7 +293,11 @@ class RAGPipeline:
             # 4. Hậu xử lý và đóng gói bản ghi
             batch_records: list[dict[str, Any]] = []
             for i, q_item in enumerate(batch):
-                gen_res = gen_outputs[i] if i < len(gen_outputs) else {"text": "", "n_in": 0, "n_out": 0, "ms": 0.0}
+                gen_res = (
+                    gen_outputs[i]
+                    if i < len(gen_outputs)
+                    else {"text": "", "n_in": 0, "n_out": 0, "ms": 0.0}
+                )
                 raw_text = gen_res.get("text", "")
                 n_in = gen_res.get("n_in", 0)
                 n_out = gen_res.get("n_out", 0)
@@ -330,9 +333,9 @@ class RAGPipeline:
             append_jsonl(batch_records, target_path)
             all_results.extend(batch_records)
 
-            done_count = len(done_qids) + len(all_results) - len(done_qids)
+            len(done_qids) + len(all_results) - len(done_qids)
             print(
-                f"[RAGPipeline] Đã xử lý {min(start_idx + batch_size, total_remaining)}/{total_remaining} "
+                f"[RAGPipeline] Đã xử lý {min(start_idx + batch_size, total_remaining)}/{total_remaining} "  # noqa: E501 (giu nguyen chuoi prompt/log)
                 f"(Tổng lưu file: {len(all_results)} câu)"
             )
 

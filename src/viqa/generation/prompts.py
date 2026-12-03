@@ -21,7 +21,7 @@ SYSTEM_RAG_V0 = (
     "Bạn là trợ lý hỏi đáp tiếng Việt. Chỉ sử dụng thông tin trong các đoạn tài liệu "
     "được cung cấp để trả lời. Trả lời ngắn gọn nhất có thể (một cụm từ hoặc một câu). "
     "Sau câu trả lời, ghi số thứ tự đoạn đã dùng trong ngoặc vuông, ví dụ [2]. "
-    'Nếu các đoạn tài liệu không chứa thông tin để trả lời, chỉ trả lời đúng một câu: '
+    "Nếu các đoạn tài liệu không chứa thông tin để trả lời, chỉ trả lời đúng một câu: "
     f'"{REFUSAL_RESPONSE}"'
 )
 
@@ -34,10 +34,10 @@ SYSTEM_CLOSED_BOOK_V0 = (
 # System prompt cho RAG bản v1
 SYSTEM_RAG_V1 = (
     "Bạn là trợ lý hỏi đáp tiếng Việt chính xác và trung thực. "
-    "Nhiệm vụ của bạn là chỉ sử dụng thông tin có trong các đoạn tài liệu được cung cấp để trả lời câu hỏi. "
+    "Nhiệm vụ của bạn là chỉ sử dụng thông tin có trong các đoạn tài liệu được cung cấp để trả lời câu hỏi. "  # noqa: E501 (giu nguyen chuoi prompt/log)
     "Quy tắc bắt buộc:\n"
     "1. Trả lời ngắn gọn nhất có thể (chỉ một cụm từ hoặc một câu ngắn).\n"
-    "2. Kèm theo số thứ tự của đoạn tài liệu chứa thông tin chứng minh câu trả lời trong ngoặc vuông, ví dụ: [1] hoặc [2].\n"
+    "2. Kèm theo số thứ tự của đoạn tài liệu chứa thông tin chứng minh câu trả lời trong ngoặc vuông, ví dụ: [1] hoặc [2].\n"  # noqa: E501 (giu nguyen chuoi prompt/log)
     "3. Tuyệt đối không suy diễn hay sử dụng kiến thức bên ngoài tài liệu.\n"
     f'4. Nếu tài liệu không chứa thông tin để trả lời, chỉ trả lời duy nhất: "{REFUSAL_RESPONSE}"'
 )
@@ -49,7 +49,7 @@ FEW_SHOT_RAG_V1 = [
         "content": (
             "Tài liệu:\n"
             "[1] (Nguyễn Du) Nguyễn Du (1765 – 1820), tên chữ là Tố Như, hiệu Thanh Hiên, "
-            "là một nhà thơ, nhà văn hóa lớn thời Lê mạt Nguyễn sơ, tác giả của kiệt tác Truyện Kiều.\n\n"
+            "là một nhà thơ, nhà văn hóa lớn thời Lê mạt Nguyễn sơ, tác giả của kiệt tác Truyện Kiều.\n\n"  # noqa: E501 (giu nguyen chuoi prompt/log)
             "Câu hỏi: Nguyễn Du sinh năm nào?\n"
             "Trả lời:"
         ),
@@ -153,11 +153,7 @@ def build_prompt(
     if version == "v0":
         if mode in ("rag", "oracle"):
             context_str = format_passages(passages)
-            user_content = (
-                f"Tài liệu:\n{context_str}\n\n"
-                f"Câu hỏi: {clean_question}\n"
-                f"Trả lời:"
-            )
+            user_content = f"Tài liệu:\n{context_str}\n\nCâu hỏi: {clean_question}\nTrả lời:"
             return [
                 {"role": "system", "content": SYSTEM_RAG_V0},
                 {"role": "user", "content": user_content},
@@ -179,11 +175,7 @@ def build_prompt(
             messages = [{"role": "system", "content": SYSTEM_RAG_V1}]
             if few_shot:
                 messages.extend(FEW_SHOT_RAG_V1)
-            user_content = (
-                f"Tài liệu:\n{context_str}\n\n"
-                f"Câu hỏi: {clean_question}\n"
-                f"Trả lời:"
-            )
+            user_content = f"Tài liệu:\n{context_str}\n\nCâu hỏi: {clean_question}\nTrả lời:"
             messages.append({"role": "user", "content": user_content})
             return messages
 

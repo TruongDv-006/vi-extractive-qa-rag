@@ -2,7 +2,8 @@
 
 Theo đặc tả docs/modules/05-sinh-cau-tra-loi-va-rag.md §5.6 và docs/03 §3.10:
 - Đọc file dự đoán outputs/rag/<exp_id>/<split>.jsonl.
-- So khớp với references và qrels để tính: EM, F1, Contain, Refusal metrics, Citation accuracy, Latency.
+- So khớp với references và qrels để tính: EM, F1, Contain, Refusal metrics, Citation accuracy,
+Latency.
 - In 5 ví dụ tốt và 5 ví dụ lỗi tiêu biểu.
 - Xuất file kết quả chuẩn vào results/rag/<exp_id>.json.
 """
@@ -11,7 +12,6 @@ from __future__ import annotations
 
 import argparse
 import datetime
-import json
 import sys
 from pathlib import Path
 from typing import Any
@@ -21,16 +21,20 @@ _ROOT_DIR = Path(__file__).resolve().parents[2]
 if str(_ROOT_DIR / "src") not in sys.path:
     sys.path.insert(0, str(_ROOT_DIR / "src"))
 
-from viqa.common.config import load_config
-from viqa.common.io import read_jsonl, write_json
-from viqa.evaluation.qa_metrics import f1_score, normalize_answer
-from viqa.evaluation.rag_metrics import evaluate_rag
+from viqa.common.config import load_config  # noqa: E402 (bootstrap sys.path cho CLI)
+from viqa.common.io import read_jsonl, write_json  # noqa: E402 (bootstrap sys.path cho CLI)
+from viqa.evaluation.qa_metrics import f1_score, normalize_answer  # noqa: E402 (bootstrap sys.path cho CLI)
+from viqa.evaluation.rag_metrics import evaluate_rag  # noqa: E402 (bootstrap sys.path cho CLI)
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Đánh giá kết quả RAG pipeline.")
-    parser.add_argument("--config", type=str, required=True, help="Đường dẫn file cấu hình YAML của thí nghiệm.")
-    parser.add_argument("--set", dest="overrides", action="append", help="Ghi đè cấu hình, dạng key=value.")
+    parser.add_argument(
+        "--config", type=str, required=True, help="Đường dẫn file cấu hình YAML của thí nghiệm."
+    )
+    parser.add_argument(
+        "--set", dest="overrides", action="append", help="Ghi đè cấu hình, dạng key=value."
+    )
     return parser.parse_args()
 
 
@@ -95,7 +99,9 @@ def main() -> None:
     print(f"KẾT QUẢ ĐÁNH GIÁ THÍ NGHIỆM: {exp_id}")
     print(f"Mô tả: {cfg.get('description', '')}")
     print("=" * 60)
-    print(f"Tổng số câu hỏi:        {metrics.get('n_total', 0)} (HasAns: {metrics.get('n_has_ans', 0)}, NoAns: {metrics.get('n_no_ans', 0)})")
+    print(
+        f"Tổng số câu hỏi:        {metrics.get('n_total', 0)} (HasAns: {metrics.get('n_has_ans', 0)}, NoAns: {metrics.get('n_no_ans', 0)})"  # noqa: E501 (giu nguyen chuoi prompt/log)
+    )
     print(f"Exact Match (EM):       {metrics.get('exact', 0.0):.2f}%")
     print(f"F1-Score:               {metrics.get('f1', 0.0):.2f}%")
     print(f"Containment (Bao hàm):  {metrics.get('contain', 0.0):.2f}%")
@@ -135,15 +141,17 @@ def main() -> None:
 
         pred = out.get("answer", "")
         f1 = f1_score(pred, golds)
-        scored_examples.append({
-            "qid": qid,
-            "question": out.get("question"),
-            "pred": pred,
-            "gold": golds,
-            "abstained": out.get("abstained"),
-            "cited_pids": out.get("cited_pids"),
-            "f1": f1,
-        })
+        scored_examples.append(
+            {
+                "qid": qid,
+                "question": out.get("question"),
+                "pred": pred,
+                "gold": golds,
+                "abstained": out.get("abstained"),
+                "cited_pids": out.get("cited_pids"),
+                "f1": f1,
+            }
+        )
 
     # Sắp xếp theo F1
     scored_examples.sort(key=lambda x: x["f1"], reverse=True)
@@ -152,12 +160,12 @@ def main() -> None:
 
     print("\n--- 5 VÍ DỤ TỐT NHẤT ---")
     for ex in best_5:
-        print(f"[{ex['qid']}] F1: {ex['f1']*100:.1f}% | Q: {ex['question']}")
+        print(f"[{ex['qid']}] F1: {ex['f1'] * 100:.1f}% | Q: {ex['question']}")
         print(f"  Pred: {ex['pred']} (Nguồn: {ex['cited_pids']}) | Gold: {ex['gold']}")
 
     print("\n--- 5 VÍ DỤ LỖI TIÊU BIỂU ---")
     for ex in worst_5:
-        print(f"[{ex['qid']}] F1: {ex['f1']*100:.1f}% | Q: {ex['question']}")
+        print(f"[{ex['qid']}] F1: {ex['f1'] * 100:.1f}% | Q: {ex['question']}")
         print(f"  Pred: '{ex['pred']}' (Từ chối: {ex['abstained']}) | Gold: {ex['gold']}")
 
     # 7. Xuất file kết quả theo schema docs/03 §3.10
@@ -173,12 +181,20 @@ def main() -> None:
         "description": cfg.get("description", ""),
         "owner": "tv3",
         "date": datetime.date.today().isoformat(),
-        "config_path": str(config_path.relative_to(_ROOT_DIR) if config_path.is_relative_to(_ROOT_DIR) else config_path),
+        "config_path": str(
+            config_path.relative_to(_ROOT_DIR)
+            if config_path.is_relative_to(_ROOT_DIR)
+            else config_path
+        ),
         "split": split_name,
         "n_examples": len(outputs),
         "metrics": metrics,
         "artifacts": {
-            "predictions": str(pred_file.relative_to(_ROOT_DIR) if pred_file.is_relative_to(_ROOT_DIR) else pred_file)
+            "predictions": str(
+                pred_file.relative_to(_ROOT_DIR)
+                if pred_file.is_relative_to(_ROOT_DIR)
+                else pred_file
+            )
         },
     }
 

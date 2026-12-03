@@ -1,0 +1,195 @@
+{
+  "exp_id": "E6.3",
+  "module": "retrieval",
+  "owner": "tv2",
+  "date": "2026-11-27",
+  "description": "BM25 chunking comparison: article/clause/window200",
+  "config_path": "configs/retrieval/week3.yaml",
+  "resolved_config": {
+    "seed": 42,
+    "paths": {
+      "data_dir": "data",
+      "processed_dir": "data/processed",
+      "outputs_dir": "outputs",
+      "results_dir": "results"
+    },
+    "wandb": {
+      "project": "viqa-rag",
+      "entity": "",
+      "mode": "online"
+    },
+    "device": "auto",
+    "fp16": true,
+    "num_workers": 2,
+    "text": {
+      "segmenter": "vncorenlp",
+      "tone_normalization": true
+    },
+    "data": {
+      "quyche": {
+        "files": [
+          "3626_21.10.2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022.pdf"
+        ],
+        "chunk": {
+          "mode": "structure",
+          "max_words": 300,
+          "window": 200,
+          "stride": 100
+        }
+      }
+    },
+    "corpus": "data/processed/corpus/viquad_corpus.jsonl",
+    "sweep": {
+      "split": "val",
+      "qrels": "data/processed/qrels/viquad_val.jsonl",
+      "protected_test_qrels": "data/processed/qrels/viquad_test.jsonl"
+    },
+    "bm25": {
+      "tokenizer": "word",
+      "k1": [
+        0.9,
+        1.2,
+        1.5,
+        2.0
+      ],
+      "b": [
+        0.5,
+        0.75,
+        0.9
+      ]
+    },
+    "fusion": {
+      "bm25_run": "outputs/retrieval/runs/E2.2_val.jsonl",
+      "dense_run": "outputs/retrieval/runs/E2.5_val.jsonl",
+      "rrf_k": [
+        10,
+        30,
+        60,
+        100
+      ],
+      "alpha": [
+        0.3,
+        0.5,
+        0.7
+      ],
+      "candidates": [
+        20,
+        50,
+        100
+      ]
+    },
+    "curves": {
+      "split": "test",
+      "qrels": "data/processed/qrels/viquad_test.jsonl",
+      "runs": {
+        "BM25-word": "outputs/retrieval/runs/E2.2_test.jsonl",
+        "Dense-BGE-M3": "outputs/retrieval/runs/E2.5_test.jsonl",
+        "Hybrid-weighted": "outputs/retrieval/runs/E2.8_test.jsonl"
+      }
+    },
+    "errors": {
+      "split": "test",
+      "qrels": "data/processed/qrels/viquad_test.jsonl",
+      "run": "outputs/retrieval/runs/E2.8_test.jsonl",
+      "labels": "data/manual/retrieval_error_labels_v1.json"
+    },
+    "regulation": {
+      "corpus": "data/processed/corpus/quyche_corpus.jsonl",
+      "qrels": "data/processed/qrels/quyche_test.jsonl",
+      "expected_questions": 60,
+      "systems": {
+        "bm25": "configs/retrieval/quyche_bm25_60.yaml",
+        "dense": "configs/retrieval/quyche_bge_m3_60.yaml",
+        "hybrid": "configs/retrieval/quyche_hybrid_60.yaml"
+      }
+    },
+    "chunking": {
+      "window_words": 200,
+      "stride": 100,
+      "bm25": {
+        "k1": 1.5,
+        "b": 0.75,
+        "tokenizer": "word",
+        "stopwords": false
+      }
+    }
+  },
+  "git_commit": "d00eff6ff9c240a3e870d84feddae542e037fdf6",
+  "git_dirty": true,
+  "hardware": "CPU BM25; no neural encoder in chunking comparison",
+  "source_sha256": {
+    "data/raw/quyche/3626_21.10.2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022.pdf": "244addf2f614dec7a8804264a5ac966c3785bc7a49d8f23daf1069df05298f93",
+    "data/manual/quyche_qa_test.jsonl": "b744bf45eb59ede6f4383c76266c744420b4eb1a822928ff296468b6af7b5f32"
+  },
+  "implementation_sha256": {
+    "src/viqa/retrieval/ablation.py": "e9bd90891a49eb06cced4029a35e03d3e1ccc83be6d0c13064d95060560bcee6",
+    "src/viqa/retrieval/hybrid.py": "9efbd8843c70b82659c4973ff2697d7346e23683907e64363ef180abdbc998cd",
+    "src/viqa/evaluation/retrieval_analysis.py": "184b49e3eab7fdd8c4eb8f213e6e873935c08be40195399b7123ec36659ce255",
+    "src/viqa/text/stopwords.py": "62a138fa1acda3e1f545a62b8e8cfe1216068c9ee66e8a2154a90535c1022ebd",
+    "src/viqa/retrieval/week3.py": "8d61d85020e81be0f89b05974445947bfb22516b560286c7f09a69ef4ae08a72",
+    "src/viqa/retrieval/quyche_experiments.py": "d08a57b65b476cd55cb0a35354affbbbeca8e4fa30bd4225f135cd681cee353b"
+  },
+  "wandb_url": null,
+  "split": "quyche_test",
+  "n_examples": 51,
+  "n_questions_total": 60,
+  "status": "complete",
+  "variants": {
+    "article": {
+      "ranking_unit": "unique_document_article",
+      "denominator": "answerable_only",
+      "n_total": 60,
+      "n_unanswerable_excluded": 9,
+      "metrics": {
+        "n_examples": 51,
+        "recall@1": 82.35,
+        "recall@5": 100.0,
+        "recall@10": 100.0,
+        "recall@20": 100.0,
+        "recall@100": 100.0,
+        "mrr@10": 89.22,
+        "ndcg@10": 91.45
+      },
+      "n_chunks": 51,
+      "max_words": 1221
+    },
+    "clause": {
+      "ranking_unit": "unique_document_article",
+      "denominator": "answerable_only",
+      "n_total": 60,
+      "n_unanswerable_excluded": 9,
+      "metrics": {
+        "n_examples": 51,
+        "recall@1": 82.35,
+        "recall@5": 98.04,
+        "recall@10": 100.0,
+        "recall@20": 100.0,
+        "recall@100": 100.0,
+        "mrr@10": 88.61,
+        "ndcg@10": 90.88
+      },
+      "n_chunks": 183,
+      "max_words": 620
+    },
+    "window200": {
+      "ranking_unit": "unique_document_article",
+      "denominator": "answerable_only",
+      "n_total": 60,
+      "n_unanswerable_excluded": 9,
+      "metrics": {
+        "n_examples": 51,
+        "recall@1": 84.31,
+        "recall@5": 98.04,
+        "recall@10": 100.0,
+        "recall@20": 100.0,
+        "recall@100": 100.0,
+        "mrr@10": 90.21,
+        "ndcg@10": 92.48
+      },
+      "n_chunks": 186,
+      "max_words": 200
+    }
+  },
+  "selection_performed": false,
+  "protocol": "unique article ranking; answerable-only; fixed BM25 from chunking.bm25; no test selection"
+}

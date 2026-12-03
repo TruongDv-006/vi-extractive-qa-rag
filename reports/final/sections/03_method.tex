@@ -24,7 +24,21 @@ Nhóm fine-tune XLM-R \citep{conneau-etal-2020-unsupervised} và PhoBERT
 \label{sec:method_retrieval}
 % TODO(TV2): BM25 tự cài (inverted index, IDF), dense (BGE-M3 + FAISS), hybrid (RRF, weighted
 %   alpha), chunking kho quy chế.
-\todo{Mô tả retriever (TV2).}
+BM25 tự cài dùng inverted index; với tần suất $f(t,d)$, độ dài $|d|$ và độ dài
+trung bình $\overline L$, điểm là
+\begin{equation}
+s_B(q,d)=\sum_{t\in q}\log\left(1+\frac{N-df_t+0.5}{df_t+0.5}\right)
+\frac{f(t,d)(k_1+1)}{f(t,d)+k_1(1-b+b|d|/\overline L)}.
+\end{equation}
+Nhóm so sánh đơn vị âm tiết với từ được tách bởi PyVi. Dense dùng embedding
+chuẩn hóa L2 và FAISS IndexFlatIP (tìm chính xác tích vô hướng), giới hạn 512 token;
+so sánh multilingual-e5-base, BGE-M3 và vietnamese-bi-encoder trên validation.
+RRF cộng $1/(k_{\mathrm{rrf}}+r_d)$ của mỗi danh sách. Weighted fusion dùng
+$(1-\alpha)\widehat s_B+\alpha\widehat s_D$, chuẩn hóa min--max riêng mỗi danh sách
+top-100 và cho điểm 0 nếu đoạn vắng mặt. Khi toàn bộ điểm bằng nhau, nhóm cho các
+ứng viên trong danh sách điểm 1. Hòa điểm được xử lý xác định theo PID.
+Quy chế chia theo Điều/Khoản; tiêu đề Điều được giữ trong text. Đánh giá theo Điều
+gộp các PID cùng văn bản và số Điều trước khi cắt top-$k$.
 
 \subsection{Sinh câu trả lời kèm nguồn}
 \label{sec:method_rag}
@@ -46,4 +60,7 @@ Nhóm dùng QLoRA \citep{dettmers2023qlora}.
 %   tự cài: BM25, span head và loss, tiền/hậu xử lý QA, căn chỉnh span PhoBERT, fusion hybrid,
 %   pipeline RAG, các metric, đánh giá ảo giác;
 %   thư viện: transformers, sentence-transformers, FAISS, peft, bitsandbytes, Gradio...
-\todo{Bảng tự cài vs thư viện (TV1 tổng hợp, TV2 và TV3 điền phần mình).}
+\paragraph{Phần retrieval (TV2).} Nhóm tự cài BM25/inverted index, RRF,
+weighted fusion, chunking, ánh xạ qrels và metric truy hồi; dùng PyVi để tách từ,
+sentence-transformers để nạp encoder pretrained và FAISS để tìm vector.
+\todo{TV1/TV3 bổ sung phần QA, LoRA, RAG và ghép bảng tổng hợp.}

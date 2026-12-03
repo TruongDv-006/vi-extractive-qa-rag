@@ -37,8 +37,7 @@ def build_demo_ui():
 
     examples_data = load_examples()
     extractive_examples = [
-        [item["context"], item["question"]]
-        for item in examples_data.get("extractive", [])
+        [item["context"], item["question"]] for item in examples_data.get("extractive", [])
     ]
     viquad_examples = [[q] for q in examples_data.get("viquad", [])]
     quyche_examples = [[q] for q in examples_data.get("quyche", [])]
@@ -55,7 +54,9 @@ def build_demo_ui():
     .header-box { text-align: center; margin-bottom: 20px; }
     """
 
-    with gr.Blocks(title="ViQA-RAG — Demo v1 Hỏi Đáp Tiếng Việt", css=custom_css, theme=gr.themes.Soft()) as demo:
+    with gr.Blocks(
+        title="ViQA-RAG — Demo v1 Hỏi Đáp Tiếng Việt", css=custom_css, theme=gr.themes.Soft()
+    ) as demo:
         gr.Markdown(
             f"""
             # 🇻🇳 ViQA-RAG: Hệ Thống Hỏi Đáp Trích Xuất & RAG Tiếng Việt
@@ -72,7 +73,7 @@ def build_demo_ui():
             with gr.TabItem("📖 Tab 1: Extractive QA (Hỏi đáp trích xuất)"):
                 gr.Markdown(
                     "Dán đoạn văn bản ngữ cảnh và nhập câu hỏi. "
-                    "Mô hình Encoder (XLM-R / PhoBERT) sẽ trích xuất đáp án và tô sáng trực tiếp trên đoạn văn."
+                    "Mô hình Encoder (XLM-R / PhoBERT) sẽ trích xuất đáp án và tô sáng trực tiếp trên đoạn văn."  # noqa: E501 (giu nguyen chuoi prompt/log)
                 )
                 with gr.Row():
                     with gr.Column(scale=5):
@@ -140,8 +141,8 @@ def build_demo_ui():
             # ==============================================================
             with gr.TabItem("🤖 Tab 2: Chatbot RAG (Truy hồi & Sinh câu trả lời)"):
                 gr.Markdown(
-                    "Hỏi đáp trên kho tài liệu **ViQuAD Wikipedia** hoặc **Quy chế đào tạo ĐHQGHN**. "
-                    "Hỗ trợ chuyển đổi linh hoạt retriever (BM25 / Dense / Hybrid) và bộ sinh (LLM / LoRA / Reader)."
+                    "Hỏi đáp trên kho tài liệu **ViQuAD Wikipedia** hoặc **Quy chế đào tạo ĐHQGHN**. "  # noqa: E501 (giu nguyen chuoi prompt/log)
+                    "Hỗ trợ chuyển đổi linh hoạt retriever (BM25 / Dense / Hybrid) và bộ sinh (LLM / LoRA / Reader)."  # noqa: E501 (giu nguyen chuoi prompt/log)
                 )
                 with gr.Row():
                     with gr.Column(scale=3):
@@ -194,7 +195,9 @@ def build_demo_ui():
 
                         rag_latency_box = gr.Markdown("⏱️ **Độ trễ:** Chưa thực hiện")
 
-                        with gr.Accordion("📚 Các đoạn tài liệu nguồn được truy hồi & trích dẫn", open=True):
+                        with gr.Accordion(
+                            "📚 Các đoạn tài liệu nguồn được truy hồi & trích dẫn", open=True
+                        ):
                             rag_sources = gr.Markdown("Chưa có câu hỏi.")
 
                         if viquad_examples:
@@ -207,7 +210,7 @@ def build_demo_ui():
                             gr.Examples(
                                 examples=quyche_examples,
                                 inputs=[rag_input],
-                                label="📜 Câu hỏi mẫu (Quy chế ĐHQGHN — có câu không có trong quy chế):",
+                                label="📜 Câu hỏi mẫu (Quy chế ĐHQGHN — có câu không có trong quy chế):",  # noqa: E501 (giu nguyen chuoi prompt/log)
                             )
 
                 def on_rag_send(user_question, chat_history, corpus, retriever, top_k, generator):
@@ -235,7 +238,14 @@ def build_demo_ui():
 
                 rag_send_btn.click(
                     fn=on_rag_send,
-                    inputs=[rag_input, chatbot, rag_corpus, rag_retriever, rag_top_k, rag_generator],
+                    inputs=[
+                        rag_input,
+                        chatbot,
+                        rag_corpus,
+                        rag_retriever,
+                        rag_top_k,
+                        rag_generator,
+                    ],
                     outputs=[rag_input, chatbot, rag_sources, rag_latency_box],
                 )
                 rag_clear_btn.click(
@@ -261,7 +271,7 @@ def build_demo_ui():
                     | **E3.8** | Hybrid RRF + Reader XLM-R-large | 54.50 | 63.72 | Không sinh ảo giác ngoại sinh |
 
                     > ⚠️ **Cảnh báo:** Câu trả lời có thể sai hoặc chứa ảo giác; hãy luôn kiểm tra nguồn trích dẫn `[i]` kèm theo.
-                    """
+                    """  # noqa: E501 (giu nguyen noi dung giao dien)
                 )
 
     return demo
@@ -269,9 +279,13 @@ def build_demo_ui():
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Chạy ứng dụng Web Demo Gradio cho ViQA-RAG.")
-    parser.add_argument("--config", type=str, default="configs/demo/demo.yaml", help="Đường dẫn file cấu hình demo.")
+    parser.add_argument(
+        "--config", type=str, default="configs/demo/demo.yaml", help="Đường dẫn file cấu hình demo."
+    )
     parser.add_argument("--port", type=int, default=7860, help="Cổng HTTP (mặc định 7860).")
-    parser.add_argument("--share", action="store_true", help="Tạo public link Gradio (dùng trên Colab/Kaggle).")
+    parser.add_argument(
+        "--share", action="store_true", help="Tạo public link Gradio (dùng trên Colab/Kaggle)."
+    )
     return parser.parse_args()
 
 

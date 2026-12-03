@@ -2,7 +2,7 @@
   "exp_id": "E6.1",
   "module": "retrieval",
   "owner": "tv2",
-  "date": "2026-11-29",
+  "date": "2026-12-03",
   "description": "Regulation retrieval by unique article; 85-question set",
   "config_path": "configs/retrieval/week3.yaml",
   "resolved_config": {
@@ -114,20 +114,20 @@
       }
     }
   },
-  "git_commit": "29f9f37cbab865f135c6f34e7836c209fb3aacbe",
-  "git_dirty": true,
+  "git_commit": null,
+  "git_dirty": false,
   "hardware": "Article aggregation on CPU; actual encoder device stored per system",
   "source_sha256": {
     "data/processed/corpus/quyche_corpus.jsonl": "ea26bd1e575caa5f8cb8ba8d604d961255738756f66f56623725ef533da41481",
     "data/processed/qrels/quyche_test.jsonl": "020ea9d39c0c9155ad1b01703c59441ff120b77974c13ea54e767ea9d969feec"
   },
   "implementation_sha256": {
-    "src/viqa/retrieval/ablation.py": "f6f7edc68fef72db5de99d866dfce951c44231d39a932b24d1d8c30ab69905e3",
-    "src/viqa/retrieval/hybrid.py": "ac587c259fea0094197cab3b7d8c467e7d1503ac05ccc5ae3df3a8279d0efe7a",
-    "src/viqa/evaluation/retrieval_analysis.py": "227c8c1b9969eeb93f7d49ae6a4da9b75a058cefedc5f5228e651c41674aa1eb",
-    "src/viqa/text/stopwords.py": "d287925ce6d2d19e9d877e9a40435894b7cd4a8499435b3819a0f477f6ff816b",
+    "src/viqa/retrieval/ablation.py": "e9bd90891a49eb06cced4029a35e03d3e1ccc83be6d0c13064d95060560bcee6",
+    "src/viqa/retrieval/hybrid.py": "9efbd8843c70b82659c4973ff2697d7346e23683907e64363ef180abdbc998cd",
+    "src/viqa/evaluation/retrieval_analysis.py": "184b49e3eab7fdd8c4eb8f213e6e873935c08be40195399b7123ec36659ce255",
+    "src/viqa/text/stopwords.py": "62a138fa1acda3e1f545a62b8e8cfe1216068c9ee66e8a2154a90535c1022ebd",
     "src/viqa/retrieval/week3.py": "8d61d85020e81be0f89b05974445947bfb22516b560286c7f09a69ef4ae08a72",
-    "src/viqa/retrieval/quyche_experiments.py": "22c9f55862d7e0b7286f55d1f39cce02277635d23da7636367bc54ef1b3174cc"
+    "src/viqa/retrieval/quyche_experiments.py": "f8023fda0f84ae978a10bf865ceb4031dd23cd1a593cd6d7bbea1e5874738c39"
   },
   "wandb_url": null,
   "protocol_sha256": "2fd022ed33f15c92775bddefb3b6cf9021e9b66d698f5b9ca79a840c9a9af91f",
@@ -135,7 +135,7 @@
   "n_examples": 72,
   "n_questions_total": 85,
   "n_unanswerable": 13,
-  "status": "partial",
+  "status": "complete",
   "systems": {
     "bm25": {
       "ranking_unit": "unique_document_article",
@@ -156,17 +156,85 @@
       "passage_result": "results/retrieval/QC-BM25-60_test.json",
       "encoder_devices": [],
       "retrieval_latency_ms": {
-        "p50": 0.88,
-        "p95": 1.78
+        "p50": 0.95,
+        "p95": 1.26
+      }
+    },
+    "dense": {
+      "ranking_unit": "unique_document_article",
+      "denominator": "answerable_only",
+      "n_total": 85,
+      "n_unanswerable_excluded": 13,
+      "metrics": {
+        "n_examples": 72,
+        "recall@1": 91.67,
+        "recall@5": 98.61,
+        "recall@10": 100.0,
+        "recall@20": 100.0,
+        "recall@100": 100.0,
+        "mrr@10": 94.38,
+        "ndcg@10": 95.63
+      },
+      "config_path": "configs/retrieval/quyche_bge_m3_60.yaml",
+      "passage_result": "results/retrieval/QC-BGE-60_test.json",
+      "encoder_devices": [
+        "cuda:0"
+      ],
+      "retrieval_latency_ms": {
+        "p50": 18.34,
+        "p95": 19.72
+      }
+    },
+    "hybrid": {
+      "ranking_unit": "unique_document_article",
+      "denominator": "answerable_only",
+      "n_total": 85,
+      "n_unanswerable_excluded": 13,
+      "metrics": {
+        "n_examples": 72,
+        "recall@1": 95.83,
+        "recall@5": 100.0,
+        "recall@10": 100.0,
+        "recall@20": 100.0,
+        "recall@100": 100.0,
+        "mrr@10": 97.45,
+        "ndcg@10": 97.73
+      },
+      "config_path": "configs/retrieval/quyche_hybrid_60.yaml",
+      "passage_result": "results/retrieval/QC-HYBRID-60_test.json",
+      "encoder_devices": [
+        "cuda:0"
+      ],
+      "retrieval_latency_ms": {
+        "p50": 19.29,
+        "p95": 20.61
       }
     }
   },
   "completed_systems": [
-    "bm25"
-  ],
-  "missing_systems": [
+    "bm25",
     "dense",
     "hybrid"
   ],
-  "selection": "BGE-M3 / weighted alpha=0.5 fixed from ViQuAD val; no tuning on quyche_test"
+  "missing_systems": [],
+  "selection": "BGE-M3 / weighted alpha=0.5 fixed from ViQuAD val; no tuning on quyche_test",
+  "metrics": {
+    "n_examples": 72,
+    "recall@1": 95.83,
+    "recall@5": 100.0,
+    "recall@10": 100.0,
+    "recall@20": 100.0,
+    "recall@100": 100.0,
+    "mrr@10": 97.45,
+    "ndcg@10": 97.73
+  },
+  "metrics_system": "hybrid",
+  "packaged_source_sha256": "fff3045af51f316ccdd3eb18218ec8dc097dc1388ff31bba191450d78948064d",
+  "import_provenance": {
+    "archive": "TV2_quyche85_results.zip",
+    "archive_sha256": "e34718a629cfa55c4582c17279d36aeb97e60cca89ee067341800280662ba0c5",
+    "original_result_sha256": "feb050099c22b03f6128c99d10994899e86025c8e3e30d0441c21b7bc7a654a1",
+    "validation": "quyche85_import_validation.json",
+    "metrics_recomputed_from_rankings": true
+  }
 }

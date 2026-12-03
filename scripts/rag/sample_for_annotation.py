@@ -3,7 +3,8 @@
 Theo đặc tả docs/04 §8 và docs/03 §3.9:
 - Chọn 60 câu hỏi từ test1000 (40 có đáp án, 20 không có đáp án, seed 42).
 - Lưu danh sách 60 câu vào results/hallucination/sample_qids.txt.
-- Gom các câu trả lời từ các điều kiện thí nghiệm (ví dụ E3.1 closed-book, E3.2/E3.4 RAG, E5.1 LoRA).
+- Gom các câu trả lời từ các điều kiện thí nghiệm (ví dụ E3.1 closed-book, E3.2/E3.4 RAG, E5.1
+LoRA).
 - Ẩn hoàn toàn điều kiện sinh, xáo trộn ngẫu nhiên thứ tự (mù).
 - Chia thành 50 mẫu chung (cả 3 người cùng gán để tính độ đồng thuận Fleiss' / Cohen's kappa)
   và phần còn lại chia đều cho TV1, TV2, TV3.
@@ -25,7 +26,7 @@ _ROOT_DIR = Path(__file__).resolve().parents[2]
 if str(_ROOT_DIR / "src") not in sys.path:
     sys.path.insert(0, str(_ROOT_DIR / "src"))
 
-from viqa.common.io import read_jsonl
+from viqa.common.io import read_jsonl  # noqa: E402 (bootstrap sys.path cho CLI)
 
 
 def select_sample_qids(
@@ -92,7 +93,9 @@ def format_context_string(
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Tạo batch gán nhãn ảo giác mù (Blind Annotation).")
+    parser = argparse.ArgumentParser(
+        description="Tạo batch gán nhãn ảo giác mù (Blind Annotation)."
+    )
     parser.add_argument(
         "--exps",
         nargs="+",
@@ -123,10 +126,18 @@ def parse_args() -> argparse.Namespace:
         default="data/processed/corpus/viquad_corpus.jsonl",
         help="Đường dẫn file corpus để nạp nội dung đoạn nếu cần.",
     )
-    parser.add_argument("--n-has-ans", type=int, default=40, help="Số lượng câu có đáp án (mặc định 40).")
-    parser.add_argument("--n-no-ans", type=int, default=20, help="Số lượng câu không có đáp án (mặc định 20).")
-    parser.add_argument("--shared", type=int, default=50, help="Số lượng mẫu chung cả 3 người cùng gán.")
-    parser.add_argument("--batch-name", type=str, default="batch1", help="Tên batch gán nhãn (ví dụ batch1).")
+    parser.add_argument(
+        "--n-has-ans", type=int, default=40, help="Số lượng câu có đáp án (mặc định 40)."
+    )
+    parser.add_argument(
+        "--n-no-ans", type=int, default=20, help="Số lượng câu không có đáp án (mặc định 20)."
+    )
+    parser.add_argument(
+        "--shared", type=int, default=50, help="Số lượng mẫu chung cả 3 người cùng gán."
+    )
+    parser.add_argument(
+        "--batch-name", type=str, default="batch1", help="Tên batch gán nhãn (ví dụ batch1)."
+    )
     parser.add_argument(
         "--output-dir",
         type=str,
@@ -214,9 +225,13 @@ def main() -> None:
         if pred_file.exists():
             for p in read_jsonl(pred_file):
                 preds_by_qid[p["qid"]] = p
-            print(f"[sample_for_annotation] Đã nạp {len(preds_by_qid)} dự đoán từ {pred_file} (exp={exp_id})")
+            print(
+                f"[sample_for_annotation] Đã nạp {len(preds_by_qid)} dự đoán từ {pred_file} (exp={exp_id})"  # noqa: E501 (giu nguyen chuoi prompt/log)
+            )
         else:
-            print(f"[CẢNH BÁO] Không tìm thấy {pred_file}. Tạo placeholder giả lập cho exp={exp_id}")
+            print(
+                f"[CẢNH BÁO] Không tìm thấy {pred_file}. Tạo placeholder giả lập cho exp={exp_id}"
+            )
 
         for qid in selected_qids:
             ref = ref_map.get(qid, {})
@@ -236,19 +251,23 @@ def main() -> None:
                 answer = f"Placeholder answer for {qid} in {exp_id}"
                 context_str = ""
 
-            raw_candidates.append({
-                "qid": qid,
-                "exp_id": exp_id,
-                "condition": exp_id,
-                "is_impossible": is_impossible,
-                "question": q_text,
-                "gold_answer": gold_str,
-                "context": context_str,
-                "answer": answer,
-            })
+            raw_candidates.append(
+                {
+                    "qid": qid,
+                    "exp_id": exp_id,
+                    "condition": exp_id,
+                    "is_impossible": is_impossible,
+                    "question": q_text,
+                    "gold_answer": gold_str,
+                    "context": context_str,
+                    "answer": answer,
+                }
+            )
 
     total_samples = len(raw_candidates)
-    print(f"[sample_for_annotation] Tổng cộng {total_samples} mẫu đánh giá ({len(selected_qids)} câu × {len(args.exps)} điều kiện).")
+    print(
+        f"[sample_for_annotation] Tổng cộng {total_samples} mẫu đánh giá ({len(selected_qids)} câu × {len(args.exps)} điều kiện)."  # noqa: E501 (giu nguyen chuoi prompt/log)
+    )
 
     # 4. Xáo trộn toàn bộ mẫu (Blind shuffling)
     rng = random.Random(args.seed)
@@ -293,16 +312,20 @@ def main() -> None:
             writer = csv.DictWriter(f, fieldnames=csv_fields)
             writer.writeheader()
             for item in annotator_assignments[ann]:
-                writer.writerow({
-                    "sample_id": item["sample_id"],
-                    "question": item["question"],
-                    "gold_answer": item["gold_answer"],
-                    "context": item["context"],
-                    "answer": item["answer"],
-                    "label": "",
-                    "note": "",
-                })
-        print(f"[sample_for_annotation] Đã xuất {len(annotator_assignments[ann])} mẫu cho {ann} tại: {file_path}")
+                writer.writerow(
+                    {
+                        "sample_id": item["sample_id"],
+                        "question": item["question"],
+                        "gold_answer": item["gold_answer"],
+                        "context": item["context"],
+                        "answer": item["answer"],
+                        "label": "",
+                        "note": "",
+                    }
+                )
+        print(
+            f"[sample_for_annotation] Đã xuất {len(annotator_assignments[ann])} mẫu cho {ann} tại: {file_path}"  # noqa: E501 (giu nguyen chuoi prompt/log)
+        )
 
     # 7. Xuất file khóa (Key file)
     key_fields = ["sample_id", "qid", "exp_id", "condition", "is_impossible", "is_shared"]
@@ -312,14 +335,16 @@ def main() -> None:
         writer = csv.DictWriter(f, fieldnames=key_fields)
         writer.writeheader()
         for item in annotated_items:
-            writer.writerow({
-                "sample_id": item["sample_id"],
-                "qid": item["qid"],
-                "exp_id": item["exp_id"],
-                "condition": item["condition"],
-                "is_impossible": item["is_impossible"],
-                "is_shared": item["sample_id"] in shared_set,
-            })
+            writer.writerow(
+                {
+                    "sample_id": item["sample_id"],
+                    "qid": item["qid"],
+                    "exp_id": item["exp_id"],
+                    "condition": item["condition"],
+                    "is_impossible": item["is_impossible"],
+                    "is_shared": item["sample_id"] in shared_set,
+                }
+            )
     print(f"[sample_for_annotation] Đã lưu file khóa tại: {key_path}")
     print("\n[HOÀN THÀNH] Batch gán nhãn ảo giác đã sẵn sàng!")
 

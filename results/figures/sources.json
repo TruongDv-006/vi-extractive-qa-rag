@@ -1,0 +1,17 @@
+{
+  "generated": [
+    "recall_at_k",
+    "qa_f1_by_question_type",
+    "qa_f1_hasans_by_question_type",
+    "qa_outcomes_e1.6",
+    "lora_f1"
+  ],
+  "sources_sha256": {
+    "tables/recall_at_k.csv": "d443f23ca3048971a6afcb18bce5cf1f6554123a5e48839fae42cfcf0928711a",
+    "qa/E1.3_breakdown.json": "bbe0e51fe854a97a74f3100edfce977b18348a8cd3b42d4b09f6d92bef604bc6",
+    "lora/E5.1.json": "c8cc4886bf4383b1b0c14574aa01360ba586297efc5b963b19be74e082bea925"
+  },
+  "not_generated": {
+    "hallucination_distribution": "E4.1.json not available; annotations not merged"
+  }
+}

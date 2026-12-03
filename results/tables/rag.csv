@@ -1,0 +1,11 @@
+exp_id,split,source,status,citation_acc,contain,exact,f1,false_refusal_rate,has_ans_contain,has_ans_exact,has_ans_f1,latency_generate_ms,latency_retrieve_ms,latency_total_ms,n_has_ans,n_no_ans,n_retrieval_hit,n_retrieval_miss,n_total,no_ans_exact,no_ans_f1,recall_at_5_has_ans,refusal_f1,refusal_precision,refusal_rate,refusal_recall,retrieval_hit_f1,retrieval_miss_f1
+E3.1,val_smoke_200,rag/E3.1.json,recorded,,4.48,0.5,5.23,,,0.75,7.81,,,,134,66,,,200,0.0,,,,,0.0,,,
+E3.2,test,rag/E3.2.json,recorded,0.0,44.3,35.0,52.92,13.07,44.4,31.03,56.78,4434.44,15.97,4450.42,696,304,,,1000,44.08,44.08,,50.66,59.56,,44.08,,
+E3.4,test,rag/E3.4.json,recorded,69.4,44.4,34.5,53.66,12.21,45.83,31.61,59.14,4997.22,38.53,5035.74,696,304,,,1000,41.12,41.12,,48.64,59.52,,41.12,63.95,12.41
+E3.5,test,rag/E3.5.json,recorded,95.98,52.7,42.8,63.75,2.01,62.21,47.99,78.1,1791.41,0.0,1791.41,696,304,,,1000,30.92,30.92,,45.63,87.04,,30.92,78.1,
+E3.8,test,rag/E3.8.json,recorded,71.84,60.4,54.5,63.72,16.81,60.92,52.44,65.68,98.13,35.25,133.38,696,304,631,65,1000,59.21,59.21,90.66,59.9,60.61,,59.21,71.47,9.48
+E6.2,quyche_test,rag/E6.2.json,recorded,0.0,28.0,28.0,49.58,9.52,14.29,14.29,39.97,5302.56,0.92,5303.47,21,4,,,25,100.0,100.0,,80.0,66.67,,100.0,66.67,40.67
+E5.1-base-hybrid,test,lora/E5.1-base-hybrid.json,recorded,22.84,26.9,12.6,31.43,5.6,32.33,11.78,38.84,2105.92,32.78,2138.7,696,304,,,1000,14.47,14.47,,22.74,53.01,,14.47,41.45,13.1
+E5.1-base-oracle,test,lora/E5.1-base-oracle.json,recorded,53.3,33.8,20.0,41.68,4.45,44.4,24.57,55.72,768.28,0.0,768.28,696,304,,,1000,9.54,9.54,,15.93,48.33,,9.54,55.72,
+E5.1-lora-hybrid,test,lora/E5.1-lora-hybrid.json,recorded,49.71,46.2,41.3,49.67,39.08,35.92,28.88,40.9,1868.46,34.05,1902.51,696,304,,,1000,69.74,69.74,,53.81,43.8,,69.74,44.4,6.36
+E5.1-lora-oracle,test,lora/E5.1-lora-oracle.json,recorded,83.19,58.3,51.8,63.6,16.52,58.05,48.71,65.66,804.72,0.0,804.72,696,304,,,1000,58.88,58.88,,59.87,60.88,,58.88,65.66,

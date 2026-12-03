@@ -48,21 +48,35 @@ class MockGenerator:
         for msgs in batch_messages:
             user_text = msgs[-1]["content"]
             self.generated_queries.append(user_text)
-            results.append({
-                "text": self.default_response,
-                "n_in": 120,
-                "n_out": 10,
-                "ms": 15.5,
-            })
+            results.append(
+                {
+                    "text": self.default_response,
+                    "n_in": 120,
+                    "n_out": 10,
+                    "ms": 15.5,
+                }
+            )
         return results
 
 
 class TestRAGPipeline(unittest.TestCase):
     def setUp(self):
         self.corpus = {
-            "vq_0001_001": {"pid": "vq_0001_001", "title": "Hà Nội", "text": "Hà Nội là thủ đô của Việt Nam."},
-            "vq_0001_002": {"pid": "vq_0001_002", "title": "Diện tích", "text": "Diện tích rộng lớn."},
-            "vq_0002_001": {"pid": "vq_0002_001", "title": "Sài Gòn", "text": "TP.HCM là trung tâm kinh tế."},
+            "vq_0001_001": {
+                "pid": "vq_0001_001",
+                "title": "Hà Nội",
+                "text": "Hà Nội là thủ đô của Việt Nam.",
+            },
+            "vq_0001_002": {
+                "pid": "vq_0001_002",
+                "title": "Diện tích",
+                "text": "Diện tích rộng lớn.",
+            },
+            "vq_0002_001": {
+                "pid": "vq_0002_001",
+                "title": "Sài Gòn",
+                "text": "TP.HCM là trung tâm kinh tế.",
+            },
         }
         self.mock_retriever = MockRetriever()
         self.mock_generator = MockGenerator(default_response="Hà Nội [1]")
@@ -186,7 +200,7 @@ class TestRAGPipeline(unittest.TestCase):
                 {"qid": "q_003", "question": "Câu hỏi mới thứ hai?"},
             ]
 
-            results = pipeline.run(questions, out_path=out_file, batch_size=2)
+            pipeline.run(questions, out_path=out_file, batch_size=2)
 
             # Chỉ được gọi generator cho 2 câu mới (q_002 và q_003)
             self.assertEqual(test_gen.call_count, 2)

@@ -53,12 +53,47 @@ class TestHallucinationEvaluation(unittest.TestCase):
             key_path = tmp_dir / "key_batch1.csv"
             with key_path.open("w", encoding="utf-8", newline="") as f:
                 w = csv.DictWriter(
-                    f, fieldnames=["sample_id", "qid", "exp_id", "condition", "is_impossible", "is_shared"]
+                    f,
+                    fieldnames=[
+                        "sample_id",
+                        "qid",
+                        "exp_id",
+                        "condition",
+                        "is_impossible",
+                        "is_shared",
+                    ],
                 )
                 w.writeheader()
-                w.writerow({"sample_id": "s0001", "qid": "q1", "exp_id": "E3.4", "condition": "E3.4", "is_impossible": "False", "is_shared": "True"})
-                w.writerow({"sample_id": "s0002", "qid": "q2", "exp_id": "E3.4", "condition": "E3.4", "is_impossible": "True", "is_shared": "True"})
-                w.writerow({"sample_id": "s0003", "qid": "q3", "exp_id": "E3.1", "condition": "E3.1", "is_impossible": "False", "is_shared": "False"})
+                w.writerow(
+                    {
+                        "sample_id": "s0001",
+                        "qid": "q1",
+                        "exp_id": "E3.4",
+                        "condition": "E3.4",
+                        "is_impossible": "False",
+                        "is_shared": "True",
+                    }
+                )
+                w.writerow(
+                    {
+                        "sample_id": "s0002",
+                        "qid": "q2",
+                        "exp_id": "E3.4",
+                        "condition": "E3.4",
+                        "is_impossible": "True",
+                        "is_shared": "True",
+                    }
+                )
+                w.writerow(
+                    {
+                        "sample_id": "s0003",
+                        "qid": "q3",
+                        "exp_id": "E3.1",
+                        "condition": "E3.1",
+                        "is_impossible": "False",
+                        "is_shared": "False",
+                    }
+                )
 
             ann_data = {
                 "batch1_tv1.csv": [
@@ -80,7 +115,16 @@ class TestHallucinationEvaluation(unittest.TestCase):
                 p = tmp_dir / fname
                 with p.open("w", encoding="utf-8", newline="") as f:
                     w = csv.DictWriter(
-                        f, fieldnames=["sample_id", "question", "gold_answer", "context", "answer", "label", "note"]
+                        f,
+                        fieldnames=[
+                            "sample_id",
+                            "question",
+                            "gold_answer",
+                            "context",
+                            "answer",
+                            "label",
+                            "note",
+                        ],
                     )
                     w.writeheader()
                     for sid, lbl in rows:
