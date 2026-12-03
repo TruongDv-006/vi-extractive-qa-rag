@@ -4,7 +4,8 @@
 % TV1 biên tập và gộp (03/12/2026) từ bản nháp RAG của TV3, section_reader_draft.tex và
 % section_lora_draft.tex để vừa giới hạn 4 trang.
 % Số liệu: results/rag/E3.{1,2,4,5,8}.json, results/lora/E5.1-{base,lora}-{hybrid,oracle}.json,
-% results/lora/E5.1.json, results/hallucination/E4.1.json.
+% results/lora/E5.1.json, results/hallucination/E4.1.json, E4.2.json, E4.3.json, E4.1b_E5.1.json,
+% results/rag/E6.2-v3.json.
 % Lưu ý:
 %  - 60 mẫu closed-book của E4.1 lấy từ test1000 (lần chạy closed-book trên test, nhãn condition
 %    "E3.1"), KHÁC với số E3.1 trong results/rag/E3.1.json (200 câu val, prompt v0).
@@ -78,7 +79,7 @@ từ chối nhầm tăng từ 5,60 lên 39,08\%. Giả thuyết là tỉ lệ 32
 cao khi ngữ cảnh có nhiều đoạn nhiễu. LoRA 1.5B vẫn kém 7B 3,99 F1 với hybrid, ngang 7B với
 oracle (63,60 so với 63,75), nhưng 7B dùng few-shot nên chưa phải so sánh cùng điều kiện.
 
-\subsection{Đánh giá ảo giác (E4.1)}
+\subsection{Ảo giác, từ chối và RAG trên quy chế (E4.1--E4.3, E6.2)}
 \label{sec:exp_halluc}
 
 Ba thành viên gán 6 nhãn (đúng có/không căn cứ, sai bịa, sai mâu thuẫn ngữ cảnh, từ chối
@@ -88,3 +89,14 @@ thuẫn, trên các câu không từ chối) giảm từ 68,42\% (closed-book) x
 của RAG là \emph{mâu thuẫn ngữ cảnh} (14/60 mẫu), không phải bịa. \textbf{Lưu ý:} nhãn của TV1
 do LLM gán theo hướng dẫn và quyết định của TV1, nên $\kappa$ có liên quan TV1 (TV1--TV3 bằng
 1,000) cần đọc thận trọng; sẽ được rà lại trước báo cáo cuối.
+
+\emph{Chấm tự động (E4.2).} So với nhãn tay (3 lớp: có căn cứ, không căn cứ, từ chối) trên 70
+mẫu held-out, bộ chấm NLI (mDeBERTa-v3 XNLI) đạt $\kappa = 0{,}846$; tính riêng các mẫu thực sự do
+mô hình chấm (bỏ câu từ chối và closed-book, vốn gán theo luật) còn $\kappa = 0{,}455$, đủ
+ngưỡng 0,4 để dùng. LLM-judge (Qwen2.5-14B) có $\kappa = 0$ trên phần này nên không dùng.
+\emph{Từ chối (E4.3, test1000, lớp dương là NoAns).} F1 từ chối: E3.4 48,64, E3.5 45,63,
+reader E3.8 59,90, LoRA hybrid 53,81 (base 22,74). Đợt gán nhãn 60 câu của RAG + LoRA (E4.1b) có
+tỉ lệ ảo giác 25,93\%, nhưng chỉ do một LLM gán nên chỉ để tham khảo.
+\emph{Quy chế (E6.2, 85 câu, hybrid BGE-M3 + Qwen2.5-7B).} F1 69,32, trích nguồn đúng 91,67\%,
+F1 từ chối 88,00. Chấm tay cho đúng 89,41\% và tỉ lệ ảo giác 5,63\%; cũng chỉ một người chấm và
+là LLM (Claude) theo guideline, chưa có người thứ hai.

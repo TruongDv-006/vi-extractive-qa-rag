@@ -199,6 +199,7 @@ Gợi ý để giải thích kết quả: câu hỏi ViQuAD được người g�
    | `batch1_tv2.csv`, `batch1_tv3.csv` | TV2, TV3 (người) | |
    | `batch2_llm.csv` (E5.1, đợt 2) | LLM: Claude Opus 5.5 (Claude Code), theo `guideline.md`, theo yêu cầu của TV1 | 60/60 mẫu, ngày 03/12/2026; 1 annotator nên chưa có κ, không mù theo điều kiện; cần TV1/TV3 rà lại. Kết quả `results/hallucination/E4.1b_E5.1.json` |
    | `batch2_human.csv` | (chưa có) | Cùng 60 mẫu, cột `label` để trống cho TV2/TV3 gán ý kiến thứ hai |
+   | `results/rag/annotations/E6.2_E6.2-v3_llm.csv` (E6.2-v3, quy chế 85 câu) | LLM: Claude Opus 5.5 (Claude Code), theo `guideline.md`, theo yêu cầu của TV1 | 85/85 câu, ngày 03/12/2026; chấm 3 trục `correctness`/`label`/`citation_correct` (`viqa.evaluation.manual_grading`); không mù (thấy cả đáp án vàng); 1 annotator nên chưa có κ. Sheet trống cho người thứ hai: `E6.2_E6.2-v3_human.csv`. Tổng hợp ở khóa `manual_eval` của `results/rag/E6.2-v3.json` |
 4. **Bộ nhãn:**
 
 | Nhãn | Định nghĩa |

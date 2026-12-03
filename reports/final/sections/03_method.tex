@@ -148,10 +148,11 @@ nhãn mù). Mỗi mẫu nhận một trong sáu nhãn: đúng có căn cứ, đ�
 \citep{ji2023survey}. 50 mẫu chung được cả ba người gán để tính Fleiss' $\kappa$
 \citep{fleiss1971kappa} và Cohen's $\kappa$ theo cặp \citep{cohen1960kappa}; nhãn cuối lấy theo
 đa số (ít nhất 2/3). Tỉ lệ ảo giác là (sai bịa + sai mâu thuẫn) chia cho số câu không từ chối;
-tỉ lệ không căn cứ cộng thêm nhãn đúng không căn cứ vào tử số. Code có sẵn hai bộ chấm tự
-động: NLI (mDeBERTa-v3 fine-tune trên MNLI/XNLI, premise là ngữ cảnh, hypothesis là câu hỏi
-ghép câu trả lời, so xác suất entailment với ngưỡng) và LLM-judge (Qwen2.5-7B-Instruct 4-bit,
-greedy, hai nhãn có/không căn cứ).
+tỉ lệ không căn cứ cộng thêm nhãn đúng không căn cứ vào tử số. Hai bộ chấm tự động (E4.2):
+NLI (mDeBERTa-v3 đa ngữ fine-tune trên dữ liệu NLI gồm XNLI, premise là từng đoạn ngữ cảnh,
+hypothesis là câu hỏi ghép câu trả lời, so xác suất entailment với ngưỡng) và LLM-judge
+(Qwen2.5-14B-Instruct 4-bit, greedy, rubric có / một phần / không căn cứ); câu từ chối và câu
+closed-book được gán bằng luật.
 
 \subsection{QLoRA cho LLM nhỏ}
 \label{sec:method_lora}

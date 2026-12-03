@@ -158,16 +158,14 @@ luôn nằm nguyên văn trong đoạn được trích. Phân rã khoảng cách
 Mục~\ref{sec:analysis}.
 
 \paragraph{QLoRA (E5.1).}
-Adapter tăng F1 của mô hình 1.5B thêm 18,24 với hybrid và 21,92 với oracle; trích nguồn đúng
-tăng 26,87 và 29,89. Với hybrid, mức tăng chủ yếu đến từ việc \emph{biết từ chối}: NoAns tăng
-55,27 (14,47 lên 69,74), còn HasAns F1 chỉ tăng 2,06; đổi lại tỉ lệ từ chối nhầm tăng từ
-5,60\% lên 39,08\%, tức gần 2/5 câu có đáp án bị trả câu từ chối. Với oracle, adapter cải
-thiện cả HasAns F1 ($+9{,}94$) và từ chối nhầm chỉ 16,52\%: khi ngữ cảnh có nhiều đoạn nhiễu,
-mô hình fine-tune hay chọn từ chối. So với 7B, LoRA 1.5B kém 3,99 F1 với hybrid và gần ngang
-với oracle, nhưng kém xa ở HasAns. Giả thuyết của nhóm là tỉ
-lệ mẫu từ chối trong SFT (32,15\%) cao hơn mức cần khi đi cùng retriever thật; thí nghiệm
-E5.2 (thay đổi tỉ lệ này) chưa được chạy.
-% Số liệu RAG: results/rag/E3.{1,2,4,5}.json (metrics), results/rag/E6.2.json.
+Adapter tăng F1 của mô hình 1.5B thêm 18,24 (hybrid) và 21,92 (oracle), trích nguồn đúng thêm
+26,87 và 29,89. Với hybrid, mức tăng chủ yếu nhờ \emph{biết từ chối}: NoAns tăng từ 14,47 lên
+69,74, HasAns F1 chỉ tăng 2,06; đổi lại tỉ lệ từ chối nhầm tăng từ 5,60\% lên 39,08\%
+(\S\ref{sec:hallucination}). Với oracle, adapter cải thiện cả HasAns F1 ($+9{,}94$) và từ chối
+nhầm chỉ 16,52\%. So với 7B, LoRA 1.5B kém 3,99 F1 với hybrid, gần ngang với oracle nhưng kém xa
+ở HasAns. Giả thuyết của nhóm là tỉ lệ mẫu từ chối trong SFT (32,15\%) quá cao khi đi cùng
+retriever thật; E5.2 (thay đổi tỉ lệ này) chưa được chạy.
+% Số liệu RAG: results/rag/E3.{1,2,4,5}.json (metrics), results/rag/E6.2-v3.json.
 % Không dùng ../shared/tables/rag.tex vì bảng đó trộn E3.1 (val 200 câu) với test1000, ghi
 % citation E3.2 = 0,00 (không tính được) và dùng dấu chấm thập phân.
 \begin{table}[t]
@@ -204,8 +202,9 @@ F1 lên 78,10 và trích nguồn đúng lên 95,98\%, nhưng recall từ chối 
 hình dễ trả lời bằng một thực thể trong đoạn (\S\ref{sec:hallucination}). Contain cao hơn EM
 9,30--9,90 điểm ở cả ba cấu hình RAG, do LLM hay trả lời dài hơn span gold.
 
-Trên kho quy chế, lượt E6.2 sơ bộ (BM25 + 7B, 25 câu: 21 HasAns, 4 NoAns) đạt F1 49,58,
-HasAns F1 39,97, từ chối đúng cả 4 câu NoAns và từ chối nhầm 9,52\% câu HasAns. Trích nguồn
-đúng ghi 0,00\% dù có câu retriever trúng đoạn gold, nên cần kiểm tra lại bước ánh xạ PID.
-\todo{TV3: xác nhận 25 câu của E6.2 lấy từ bộ nào (bộ v3 có 85 câu), kiểm tra trích nguồn
-0,00\%, bổ sung chấm tay 2 người (E6.2).}
+\paragraph{RAG trên kho quy chế (E6.2).}
+% Số liệu: results/rag/E6.2-v3.json (metrics, manual_eval); thay lượt sơ bộ 25 câu (E6.2.json).
+Trên bộ v3 (72 HasAns, 13 NoAns), hybrid có trọng số (BM25 + BGE-M3, top-5) với 7B (prompt v1)
+đạt F1 69,32 (EM 37,65; HasAns F1 66,56; NoAns 84,62), F1 từ chối 88,00, từ chối nhầm 1,39\%,
+trích nguồn đúng 91,67\%, 2,5 s/câu. Một annotator LLM (Claude, chưa có $\kappa$) chấm 89,41\%
+câu đúng, tỉ lệ ảo giác 5,63\% (4/71 câu không từ chối), trích nguồn đúng 92,86\%.

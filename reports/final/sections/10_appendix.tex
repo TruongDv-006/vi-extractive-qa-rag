@@ -84,6 +84,15 @@ với batch 32 nên có ít bước cập nhật hơn khoảng 3 lần, và F1 v
 \label{fig:qa-qtype}
 \end{figure}
 
+\subsection{Ví dụ đầu ra bổ sung}
+\label{app:examples}
+% Chuyển từ Mục 5 (Ví dụ đầu ra) để giữ thân bài trong 8 trang.
+% Nguồn: results/hallucination/merged_annotations.jsonl (mã sample_id).
+\emph{Tốt} (s0027, E3.4): câu hỏi hai thực thể; mô hình trả đủ cả hai kèm hướng địa lý lấy
+từ đoạn. Đáp án đúng nhưng dài hơn span gold, nên EM bằng 0; đây là lý do nhóm báo thêm Contain.
+\emph{Xấu} (s0038, s0104, s0105, E3.1): khi không có tài liệu, mô hình 7B đôi khi chèn chữ
+Hán vào giữa câu trả lời tiếng Việt, và hai trong ba câu này là sai bịa.
+
 \subsection{Chi tiết QLoRA (E5.1)}
 \label{app:lora}
 Lượng tử hóa NF4 có double quantization, tính toán fp16, \texttt{attn\_implementation} là

@@ -5,13 +5,12 @@
 %
 % TRẠNG THÁI (03/12/2026): đã ghép đủ phần TV1, TV2, TV3. Thân bài (Mục 1--6) giới hạn 4 trang;
 % chi tiết phương pháp, ablation, phân tích lỗi và thiết lập QLoRA nằm ở phụ lục.
-% Mọi số liệu lấy từ results/*.json (đối chiếu ngày 03/12/2026). Không có số E4.2, E4.3, E6.2
-% vì các thí nghiệm này chưa hoàn tất.
+% Mọi số liệu lấy từ results/*.json (đối chiếu ngày 03/12/2026), kể cả E4.2, E4.3, E4.1b, E6.2-v3.
 %
 % Cấu trúc file:
 %   section_qa_draft.tex                 Mục 3.1 (kết quả QA, E1.1--E1.8)
 %   section_retrieval_draft.tex          Mục 3.2 (truy hồi, E2.1--E2.10, E6.1)
-%   section_rag_draft.tex                Mục 3.3--3.4 (RAG, reader E3.8, QLoRA E5.1, ảo giác E4.1)
+%   section_rag_draft.tex                Mục 3.3--3.4 (RAG, reader E3.8, QLoRA E5.1, E4.1--E4.3, E6.2)
 %   appendix_tv1_draft.tex               Phụ lục A, B (phương pháp QA, ablation, QLoRA)
 %   section_reader_draft.tex             Phụ lục C (phân rã khoảng cách E3.8)
 %   section_retrieval_week3_draft.tex    Phụ lục D (ablation, lỗi truy hồi, quy chế -- TV2)
@@ -106,15 +105,15 @@ câu bị từ chối tính là sai). Không tune bất cứ thứ gì trên tes
 $1{,}24 \cdot 10^{-5}$, top-10 trùng 100\%), ba encoder dense, hai cách trộn (E2.1--E2.8),
 ablation E2.9--E2.10, phân tích 50 lỗi, kho quy chế và E6.1, E6.3.
 \emph{RAG (TV3):} pipeline RAG, prompt \texttt{v1}, E3.1, E3.2, E3.4, E3.5; guideline và gán nhãn
-ảo giác E4.1; mã nguồn demo Gradio hai tab (QA và chatbot RAG).
+ảo giác E4.1; chấm tự động E4.2, phân tích từ chối E4.3, RAG trên 85 câu quy chế E6.2;
+mã nguồn demo Gradio hai tab (QA và chatbot RAG).
 \emph{Chung:} reader E3.8 (TV1, TV2), QLoRA E5.1 (TV1), script sinh bảng/hình từ
 \texttt{results/} (TV2). Toàn bộ test chạy trên CPU (\texttt{pytest}).
 
 \paragraph{Chưa xong và lý do.}
 E3.3 (RAG + dense) và E3.6 (top-$k$) chưa chạy vì ưu tiên quota GPU cho E3.4, E3.5 và E5.1.
-E4.2 (bộ chấm tự động) và E4.3 (từ chối) chưa có kết quả. E6.2 (RAG trên quy chế, chấm tay)
-cần chạy lại trên bộ 85 câu. Chưa có khoảng tin cậy bootstrap cho các bảng. Reranker E2.11
-(tùy chọn) chưa chạy.
+Nhãn E4.1b (RAG + LoRA) và chấm tay E6.2 mới có một người chấm là LLM, cần người thứ hai.
+Chưa có khoảng tin cậy bootstrap cho các bảng. Reranker E2.11 (tùy chọn) chưa chạy.
 
 % =====================================================================
 \section{Khó khăn và cách xử lý}
@@ -155,13 +154,12 @@ Chạy lại RAG với hybrid đã chốt (BGE-M3, weighted) để thống nhấ
 reranker E2.11 nếu còn quota; khoảng tin cậy bootstrap và paired bootstrap cho mọi bảng.
 
 \paragraph{RAG và ảo giác (TV3).}
-E3.3, E3.6; kiểm tra lại trích nguồn E3.2; E4.2 so bộ chấm tự động (NLI hoặc LLM-judge
-\citep{zheng2023judging}) với nhãn tay E4.1; E4.3 phân tích từ chối; E6.2 trên 85 câu quy chế,
-chấm tay hai người.
+E3.3, E3.6; kiểm tra lại trích nguồn E3.2; dùng bộ chấm NLI của E4.2 để ước lượng ảo giác trên
+toàn test1000 (LLM-judge \citep{zheng2023judging} không đạt); người thứ hai chấm E4.1b và E6.2.
 
 \paragraph{QA và QLoRA (TV1).}
 Tune lại $\tau$ của reader trong thiết lập top-5 trên val; E5.2 (tùy chọn) giảm tỉ lệ mẫu từ
-chối trong SFT để giảm từ chối nhầm; gán nhãn ảo giác cho điều kiện RAG + LoRA.
+chối trong SFT để giảm từ chối nhầm; rà lại nhãn E4.1b (RAG + LoRA) do LLM gán.
 
 \paragraph{Demo và báo cáo.}
 Hoàn thiện demo trên kho quy chế kèm video dự phòng (TV3); viết báo cáo cuối, slide và rà lại

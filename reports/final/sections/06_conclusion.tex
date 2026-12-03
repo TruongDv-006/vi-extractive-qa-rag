@@ -4,13 +4,15 @@
 \label{sec:conclusion}
 
 % Số liệu: results/qa/E1.3.json, results/retrieval/E2.8_test.json, results/rag/E3.4.json,
-% results/rag/E3.8.json, results/lora/E5.1.json, results/hallucination/E4.1.json.
+% results/rag/E3.8.json, results/lora/E5.1.json, results/hallucination/E4.1.json,
+% results/rag/E6.2-v3.json.
 Nhóm xây dựng hai hệ thống hỏi đáp tiếng Việt và nối chúng qua cùng một retriever. Với
 extractive QA, XLM-R-large đạt F1 72,07 trên test UIT-ViQuAD~2.0; ở cấp base, PhoBERT có tách
 từ hơn XLM-R 8,29 F1. Hybrid có trọng số đạt Recall@10 94,55\%. Trên cùng các đoạn top-5, reader
 extractive (F1 63,72) chính xác hơn LLM 7B (F1 53,66) và trích nguồn đúng nhiều hơn, còn RAG
 giảm tỉ lệ ảo giác của LLM từ 68,42\% xuống 31,25\% so với khi không truy hồi. QLoRA giúp LLM
-1.5B học cách từ chối (F1 31,43 lên 49,67) nhưng làm tăng từ chối nhầm. Phần lớn lỗi nằm ở
+1.5B học cách từ chối (F1 31,43 lên 49,67) nhưng làm tăng từ chối nhầm. Trên kho quy chế, RAG
+hybrid với 7B đạt F1 69,32 và trích nguồn đúng 91,67\%. Phần lớn lỗi nằm ở
 biên span và ở quyết định trả lời hay từ chối, hơn là ở việc định vị đáp án.
 
 Hướng phát triển gồm: tune lại ngưỡng $\tau$ và hiệu chỉnh điểm reader khi đọc nhiều đoạn;

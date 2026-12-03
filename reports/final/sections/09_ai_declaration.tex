@@ -15,12 +15,11 @@ Nhóm dùng công cụ AI trong quá trình phát triển và trong một số b
 Hệ thống được đánh giá trong báo cáo không gọi LLM thương mại: bộ sinh câu trả lời và bộ chấm tự
 động đều là mô hình mã nguồn mở. Các việc có AI hỗ trợ được liệt kê dưới đây, kèm người chịu trách
 nhiệm kiểm tra.
-Cụ thể, bộ sinh là Qwen2.5-7B-Instruct và Qwen2.5-1.5B-Instruct; hai bộ chấm tự động cài trong
-\texttt{evaluation/hallucination.py} mặc định dùng \texttt{MoritzLaurer/mDeBERTa-v3-base-mnli-xnli}
-(NLI) và Qwen2.5-7B-Instruct (LLM-judge), đều có trọng số mở. Đến thời điểm viết báo cáo, hai
-bộ chấm này chưa được chạy (E4.2).
-% Nguồn: src/viqa/evaluation/hallucination.py (auto_judge), configs/rag/*.yaml,
-%   configs/lora/qwen2.5-1.5b_qlora.yaml; results/README.md (E4.2 "chưa").
+Cụ thể, bộ sinh là Qwen2.5-7B-Instruct và Qwen2.5-1.5B-Instruct; hai bộ chấm tự động ở E4.2
+là \texttt{MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7} (NLI) và
+Qwen2.5-14B-Instruct 4-bit (LLM-judge), đều là mô hình mở, khác với LLM dùng để gán nhãn.
+% Nguồn: results/hallucination/E4.2.json (judges.nli.model_id, judges.llm.model_id),
+%   configs/rag/*.yaml, configs/lora/qwen2.5-1.5b_qlora.yaml.
 
 \paragraph{Viết code, test và tài liệu.}
 Nhóm dùng Claude Code (Anthropic) để hỗ trợ viết và sửa code, test, tài liệu trong
@@ -53,6 +52,14 @@ LLM gán có ghi chú bắt đầu bằng \texttt{[LLM]}. Hai phần còn lại 
 dùng để gán nhãn khác với bộ chấm tự động, để phép so độ khớp giữa bộ chấm và nhãn tay vẫn có
 ý nghĩa. Người chịu trách nhiệm: TV1 rà lại toàn bộ 74 nhãn trước khi tính độ đồng thuận.
 % TODO(TV1): xác nhận đã rà 74 nhãn; ghi số nhãn đã sửa (nếu có) vào câu trên.
+Ngoài ra, cũng theo quyết định của TV1 (03/12/2026), Claude Code là annotator duy nhất ở hai
+việc: gán nhãn ảo giác 60 mẫu của điều kiện RAG + LoRA (E5.1, \texttt{batch2\_llm.csv}) và chấm
+đúng/sai, ảo giác, trích nguồn cho 85 câu trả lời quy chế (E6.2,
+\texttt{E6.2\_E6.2-v3\_llm.csv}). Hai việc này chưa có người gán thứ hai nên không có độ đồng
+thuận; báo cáo ghi rõ nguồn nhãn mỗi khi dùng các số này. Người chịu trách nhiệm rà lại: TV1
+và TV3.
+% Nguồn: results/hallucination/E4.1b_E5.1.json (annotation), results/rag/E6.2-v3.json
+%   (manual_eval.note).
 
 \paragraph{Phân tích lỗi truy hồi.}
 Với 50 câu lấy ngẫu nhiên (seed 42) trong 208 câu mà retriever không đưa đoạn đúng vào top-10,

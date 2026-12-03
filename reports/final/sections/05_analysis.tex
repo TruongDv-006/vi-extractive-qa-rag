@@ -37,11 +37,9 @@ E6.3 v3 so sánh 51 chunk theo Điều, 183 theo Khoản, 186 cửa sổ 200 t�
 \label{fig:retrieval-final}
 \end{figure}
 \paragraph{RAG.}
-Ablation top-$k \in \{1,3,5\}$ (E3.6), RAG với dense (E3.3) và so LLM dự phòng (E3.7) chưa được
-chạy, nên nhóm không kết luận về số đoạn tối ưu. Few-shot cũng chưa có ablation riêng: mọi lượt
-RAG 7B dùng prompt v1 có few-shot, còn closed-book dùng v0 zero-shot, nên chênh lệch E3.1 và
-E3.2--E3.5 gộp cả tác động của tài liệu lẫn prompt. Oracle (1 đoạn) và hybrid (5 đoạn) khác cả
-số đoạn lẫn chất lượng đoạn, nên cũng không thay được ablation top-$k$.
+Ablation top-$k$ (E3.6), RAG với dense (E3.3) và LLM dự phòng (E3.7) chưa được chạy. Few-shot
+cũng chưa có ablation riêng (RAG 7B dùng v1 có few-shot, closed-book dùng v0 zero-shot), nên
+chênh lệch E3.1 và E3.2--E3.5 gộp cả tác động của tài liệu lẫn prompt.
 
 \subsection{Phân tích lỗi}
 % Số liệu: results/qa/E1.3_breakdown.json (confusion.outcomes, by_question_type,
@@ -122,29 +120,46 @@ căn cứ từ 100,00\% xuống 33,33\%; 32/40 câu HasAns được trả lời 
 cũng đổi: closed-book chủ yếu \emph{bịa} (12/13), còn RAG chủ yếu \emph{mâu thuẫn ngữ cảnh}
 (14/15), và 12/14 mẫu mâu thuẫn rơi vào câu NoAns. Với 12 trong 20 câu NoAns, mô hình lấy một
 thực thể có thật trong đoạn truy hồi để trả lời một câu hỏi đã bị sửa, khớp với recall từ chối
-thấp của E3.4 và E3.5 (Bảng~\ref{tab:rag}). Closed-book từ chối 41/60 câu, trong đó 25 câu có
-đáp án; đầu ra này lấy từ lượt chạy trên 60 câu test, khác lượt 200 câu val ở
-Bảng~\ref{tab:rag} (tỉ lệ từ chối 0,00\%). Mỗi điều kiện chỉ có 60 mẫu nên các tỉ lệ có sai
-số lớn. Điều kiện RAG + LoRA (E5.1) mới chỉ có nhãn do một LLM gán, chưa được người rà, nên chưa đưa
-vào bảng; hai bộ chấm tự động (E4.2) chưa được chạy, nên chưa có số đo độ khớp với nhãn tay. LLM-judge trong code mặc định dùng chính
-Qwen2.5-7B-Instruct, trùng bộ sinh của E3.4, nên dễ thiên lệch \citep{zheng2023judging}.
-\todo{TV3: xác nhận cấu hình (prompt v0 hay v1) của lượt closed-book dùng cho E4.1; bổ sung
-E4.2 (độ khớp NLI/LLM-judge với nhãn tay) và E5.1 nếu kịp.}
+thấp của E3.4 và E3.5 (Bảng~\ref{tab:rag}). Closed-book từ chối 41/60 câu (25 câu có đáp án),
+khác lượt 200 câu val ở Bảng~\ref{tab:rag}. Với 60 mẫu mỗi điều kiện, sai số còn lớn. Trên cùng 60 câu, RAG + LoRA (E5.1) có tỉ lệ ảo giác 25,93\% (7/27 câu trả lời, đều
+là mâu thuẫn ngữ cảnh) nhưng từ chối sai 17/40 câu HasAns; nhãn này do một LLM gán, không mù
+điều kiện, nên chỉ là xu hướng tham khảo, không so trực tiếp với Bảng~\ref{tab:hallucination}.
+\todo{TV3: xác nhận prompt (v0 hay v1) của lượt closed-book 60 câu dùng cho E4.1.}
+% Số liệu: results/hallucination/E4.1b_E5.1.json, E4.2.json (metrics, judges), E4.3.json.
+
+\paragraph{Bộ chấm tự động (E4.2).}
+So với nhãn tay (hai người và một LLM) trên ba lớp gộp (có căn cứ, không căn cứ, từ chối),
+chọn cấu hình trên 50 mẫu chung và báo trên 70 mẫu còn lại, NLI (ngưỡng entailment 0,9) đạt độ
+chính xác 90,00\% ($\kappa = 0{,}846$), LLM-judge Qwen2.5-14B (khác bộ sinh 7B nhưng cùng họ
+\citep{zheng2023judging}) đạt $\kappa = 0{,}764$. Song 43/70 mẫu là câu từ chối hoặc closed-book,
+quyết bằng luật; trên 27 mẫu mô hình thực sự chấm, NLI còn 74,07\% ($\kappa = 0{,}455$), còn
+LLM-judge gán mọi mẫu là có căn cứ (59,26\%, $\kappa = 0$) nên không dùng để suy rộng.
+
+\paragraph{Khả năng từ chối (E4.3).}
+Coi từ chối là lớp dương trên 304 câu NoAns của \texttt{test1000}, reader E3.8 có F1 từ chối cao
+nhất (59,90; precision 60,61, recall 59,21), hơn 7B (45,63--50,66) và LoRA 1.5B hybrid (53,81).
+Tỉ lệ từ chối nhầm khi
+top-5 chứa / không chứa đoạn gốc là 12,68\% / 56,92\% với E3.8 và 36,87\% / 60,94\% với LoRA
+hybrid: 233/272 lần từ chối nhầm của LoRA xảy ra khi đoạn đúng đã có trong ngữ cảnh, tức adapter
+từ chối quá mức chứ không chỉ do truy hồi trượt (E3.1 không có lượt \texttt{test1000}).
 
 \subsection{Ví dụ đầu ra}
 % Mẫu lấy từ results/hallucination/merged_annotations.jsonl (mã sample_id). Không chép câu hỏi
 % hay ngữ cảnh ViQuAD vào báo cáo (giấy phép), chỉ mô tả.
-Để tránh chép văn bản ViQuAD, nhóm mô tả các mẫu thay vì trích nguyên văn; mã mẫu ở
-\texttt{merged\_annotations.jsonl}.
-\emph{Tốt 1} (s0010, s0002, E3.4): hai câu hỏi về cùng một nhân vật chỉ khác năm, câu thứ hai
+Để tránh chép văn bản ViQuAD, nhóm mô tả các mẫu thay vì trích nguyên văn (mã mẫu ở
+\texttt{merged\_annotations.jsonl}; thêm ví dụ ở Phụ lục~\ref{app:examples}).
+\emph{Tốt} (s0010, s0002, E3.4): hai câu hỏi về cùng một nhân vật chỉ khác năm, câu thứ hai
 là NoAns. Mô hình trả lời đúng có căn cứ câu gốc, và với câu đã sửa thì trả câu từ chối chuẩn
 dù đoạn truy hồi nói về đúng nhân vật đó.
-\emph{Tốt 2} (s0027, E3.4): câu hỏi hai thực thể; mô hình trả đủ cả hai kèm hướng địa lý lấy
-từ đoạn. Đáp án đúng nhưng dài hơn span gold, nên EM bằng 0; đây là lý do nhóm báo thêm Contain.
-\emph{Xấu 1} (s0117, s0024, E3.4): câu NoAns s0024 hoán đổi hai địa danh trong câu gốc s0117.
+\emph{Xấu} (s0117, s0024, E3.4): câu NoAns s0024 hoán đổi hai địa danh trong câu gốc s0117.
 Ở cả hai câu, mô hình trả cùng một địa danh khác có trong đoạn, tức sai mâu thuẫn ngữ cảnh
 cả với câu có đáp án lẫn câu không có.
-\emph{Xấu 2} (s0038, s0104, s0105, E3.1): khi không có tài liệu, mô hình 7B đôi khi chèn chữ
-Hán vào giữa câu trả lời tiếng Việt, và hai trong ba câu này là sai bịa.
-\todo{TV3: thêm 1--2 ví dụ trên kho quy chế từ đầu ra E6.2
-(\texttt{outputs/rag/E6.2/quyche\_test.jsonl}, chưa có trong repo).}
+% Ví dụ quy chế: outputs/rag/E6.2-v3/quyche_test.jsonl, results/rag/annotations/E6.2_E6.2-v3_llm.csv.
+% Văn bản quy chế không bị hạn chế giấy phép như ViQuAD nên được trích ngắn.
+Trên kho quy chế (E6.2), \emph{tốt} (qc\_q004): hỏi khoảng điểm của hạng Giỏi, mô hình trả
+``3,20 đến 3,59'' và trích đúng Điều 47. \emph{Xấu} (qc\_q013, qc\_q016): câu hỏi liệt kê nhiều
+trường hợp; đầu ra thô có các mục a), b), c) nhưng bị cắt ở 128 token và hậu xử lý chỉ giữ dòng
+đầu, nên đáp án chỉ còn câu dẫn ``\ldots{} thuộc một trong các trường hợp sau'' hoặc mục a), và
+mất trích dẫn. Lỗi khác (qc\_q002, qc\_q067) là đọc nhầm số khi đoạn có nhiều con số, như trả
+``50\%'' (Khoản 3 Điều 22, chuyển đổi tín chỉ chung) thay cho ``không vượt quá 25\%'' của Khoản 4
+(trao đổi sinh viên), hay ``10'' thay cho 8 năm.
