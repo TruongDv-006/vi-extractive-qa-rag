@@ -39,6 +39,11 @@ File này là hướng dẫn chung cho **Claude Code và cả nhóm** khi làm v
   - Kaggle đã lên **transformers v5**: `apply_chat_template(tokenize=True)` trả dict; `TrainingArguments` bỏ `warmup_ratio`, `group_by_length`. `lora/train.py` tự nhận phiên bản (`chat_template_ids`, `compat_training_kwargs`). Eval khi train phải dùng `eval_batch_size: 1` (logits fp32 × vocab 151.936 gây OOM ở batch 4).
   - Runner `run_lora.ipynb` chạy song song trên T4×2 (train GPU 0; index + eval base GPU 1); mỗi tiến trình chỉ thấy một GPU. Output Kaggle tải về nên giải nén vào `outputs/kaggle/`, không vào `results/`.
   - `batch1_tv1.csv` (74/74) do LLM (Claude) gán theo quyết định của TV1, có ghi nguồn ở docs/04 §8 và cột `note` `[LLM]`; TV1 cần rà lại và báo TV2, TV3.
+  - **03/12/2026:** E1.8 (phobert-base v1, cấu hình E1.2) test F1 69,65, thấp hơn v2 1,23 →
+    dữ liệu pretrain giải thích phần lớn khoảng cách E1.2/E1.4; đã đưa vào milestone. Milestone có
+    thêm so sánh với 7B (E3.4/E3.5, lưu ý 7B dùng few-shot), số liệu phần TV1 đã đối chiếu khớp
+    `results/`. Khung báo cáo cuối ở `reports/final/` (nháp Đóng góp và Khai báo AI). Milestone
+    phần thân khoảng 4,2 trang khi chưa ghép TV2/TV3 → phải cắt.
   - Còn mở: gửi `outputs/rag/E5.1-lora-hybrid/test.jsonl` cho TV3 (đợt 2); báo TV3 `max_seq_len = 2048` và `eval_rag.py` hard-code `owner: "tv3"`; CI bootstrap chờ `evaluation/stats.py` (TV2); nộp milestone, tag `v0.3-milestone`.
 
 ## 2. Thành viên và phân công

@@ -44,11 +44,15 @@ card, \texttt{phobert-large} (370M tham số) chỉ được pretrain trên 20GB
 tức như bản \texttt{phobert-base} gốc \citep{nguyen-tuan-nguyen-2020-phobert}, còn
 \texttt{phobert-base-v2} (135M) được pretrain thêm 120GB văn bản OSCAR-2301, tổng cộng khoảng
 140GB, gấp 7 lần \citep{vinai-phobert-repo}. Phép so sánh chỉ khác kích thước phải là
-\texttt{phobert-base} (v1) với \texttt{phobert-large}. (b) \emph{Huấn luyện chưa đủ} (chưa kiểm
-chứng): với cùng số cửa sổ, 2 epoch $\times$ batch 32 cho số bước cập nhật ít hơn khoảng 3 lần
+\texttt{phobert-base} (v1) với \texttt{phobert-large}. E1.8 chạy \texttt{phobert-base} v1 với
+đúng cấu hình E1.2 và đạt F1 test 69,65 (EM 59,57; HasAns F1 71,75; NoAns 64,86; F1 val
+70,34), thấp hơn v2 1,23 F1: dữ liệu pretrain giải thích phần lớn chênh lệch 1,52 F1 giữa E1.2
+và E1.4. (b) \emph{Huấn luyện chưa đủ}: với cùng số cửa sổ, 2 epoch $\times$ batch 32 cho số bước cập nhật ít hơn khoảng 3 lần
 so với 3 epoch $\times$ batch 16 (lr cũng chỉ bằng một nửa), và F1 val của E1.4 vẫn tăng ở
 epoch cuối (66,36 $\to$ 70,42), giống XLM-R-large (68,70 $\to$ 74,59). Chênh lệch 1,5 F1 lại
-từ một seed, chưa có khoảng tin cậy, nên có thể một phần là nhiễu.
+từ một seed, chưa có khoảng tin cậy, nên có thể một phần là nhiễu. Vì E1.4 được huấn luyện ít
+bước hơn E1.8, việc PhoBERT-large chỉ ngang \texttt{phobert-base} v1 (69,36 so với 69,65)
+\textbf{chưa} đủ để kết luận về ảnh hưởng của kích thước.
 
 \paragraph{Ablation E1.5 và E1.6.}
 Hai ablation chỉ đánh giá trên \textbf{val} (3.522 câu), mỗi cấu hình tune $\tau$ riêng trên

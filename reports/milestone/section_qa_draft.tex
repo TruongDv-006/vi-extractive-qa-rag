@@ -117,9 +117,10 @@ cấp base, mô hình đơn ngữ với input tách từ thắng mô hình đa n
 hơn PhoBERT-base-v2; lợi thế của nó chủ yếu đến từ NoAns. \emph{PhoBERT-large thấp hơn
 PhoBERT-base-v2 1,5 F1}, nhưng hai mô hình khác nhau cả kích thước lẫn dữ liệu pretrain
 (\texttt{phobert-base-v2} được pretrain thêm 120GB văn bản \citep{vinai-phobert-repo}), nên
-kết quả này \textbf{không} cho thấy mô hình lớn hơn kém hơn (phân tích ở
-Phụ lục~\ref{app:tv1_qa}).
-% TODO(TV1): đưa E1.8 (phobert-base v1, results/qa/E1.8.json) vào đoạn này.
+kết quả này \textbf{không} cho thấy mô hình lớn hơn kém hơn. Để tách hai yếu tố, nhóm chạy
+\texttt{phobert-base} v1 với đúng cấu hình E1.2 (E1.8): F1 test 69,65, thấp hơn v2 1,23, nên
+phần lớn khoảng cách đến từ dữ liệu pretrain (phân tích ở Phụ lục~\ref{app:tv1_qa}).
+% Số liệu: results/qa/E1.8.json.
 \emph{NoAns là điểm yếu chung} (56,59--71,49 trên test), và $\tau$ tối ưu khác nhau rõ giữa các
 mô hình ($0{,}27$ đến $-1{,}47$), nên phải tune riêng cho từng checkpoint.
 
