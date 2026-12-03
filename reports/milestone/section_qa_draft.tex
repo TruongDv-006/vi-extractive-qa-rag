@@ -119,8 +119,7 @@ PhoBERT-base-v2 1,5 F1}, nhưng hai mô hình khác nhau cả kích thước l�
 (\texttt{phobert-base-v2} được pretrain thêm 120GB văn bản \citep{vinai-phobert-repo}), nên
 kết quả này \textbf{không} cho thấy mô hình lớn hơn kém hơn (phân tích ở
 Phụ lục~\ref{app:tv1_qa}).
-% TODO(TV1): chạy E1.8 (configs/qa/phobert_base_v1.yaml) và E1.9
-% (configs/qa/phobert_large_matched_steps.yaml) trên Kaggle rồi cập nhật đoạn này.
+% TODO(TV1): đưa E1.8 (phobert-base v1, results/qa/E1.8.json) vào đoạn này.
 \emph{NoAns là điểm yếu chung} (56,59--71,49 trên test), và $\tau$ tối ưu khác nhau rõ giữa các
 mô hình ($0{,}27$ đến $-1{,}47$), nên phải tune riêng cho từng checkpoint.
 
