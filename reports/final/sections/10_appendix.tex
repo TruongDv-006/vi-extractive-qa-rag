@@ -3,8 +3,63 @@
 \section{Phụ lục}
 \label{sec:appendix}
 
-% TODO(TV2): lưới BM25 E2.9, fusion E2.10, đường cong Recall@k.
-\todo{Phụ lục phần TV2.}
+% Phần TV2. Số liệu: results/retrieval/E2.9.json, E2.10.json (trials), recall_curves.json;
+% hình ../shared/figures/recall_at_k.pdf sinh bằng scripts/report/make_figures.py.
+\subsection{Chi tiết truy hồi}
+\label{app:retrieval}
+Bảng~\ref{tab:bm25-grid} và~\ref{tab:fusion} là toàn bộ lưới E2.9 và E2.10 trên val
+(3.522 câu); cấu hình mới chọn từ hai lưới chưa được chạy trên test. Hình~\ref{fig:retrieval-final}
+là Recall@$k$ trên test của ba cấu hình tuần 2 trong Bảng~\ref{tab:retrieval-final}.
+
+\begin{table*}[t]
+\centering\footnotesize
+\begin{tabular}{@{}lccc|ccc@{}}
+\toprule
+ & \multicolumn{3}{c|}{Không lọc stopword} & \multicolumn{3}{c}{Lọc 20 từ chức năng} \\
+$k_1$ \textbackslash{} $b$ & 0,5 & 0,75 & 0,9 & 0,5 & 0,75 & 0,9 \\
+\midrule
+0,9 & 92,56 / 80,95 & 92,87 / 81,49 & 92,79 / 81,38 & 92,73 / 80,87 & \textbf{92,96 / 81,25} & 92,76 / 81,19 \\
+1,2 & 92,48 / 80,66 & 92,76 / 80,88 & 92,65 / 80,73 & 92,65 / 80,23 & 92,73 / 80,48 & 92,25 / 80,29 \\
+1,5 & 92,42 / 79,98 & 92,53 / 80,20 & 92,33 / 79,89 & 92,25 / 79,76 & 92,53 / 79,74 & 92,16 / 79,51 \\
+2,0 & 91,88 / 78,89 & 91,91 / 78,97 & 91,57 / 78,49 & 91,82 / 78,67 & 91,71 / 78,76 & 91,40 / 78,26 \\
+\bottomrule
+\end{tabular}
+\caption{E2.9: lưới BM25 (token từ) trên val, mỗi ô là R@10 / MRR@10 (\%). In đậm: cấu hình
+chọn theo R@10 rồi MRR. Ô $k_1=1{,}5$, $b=0{,}75$, không lọc là mặc định (E2.2).}
+\label{tab:bm25-grid}
+\end{table*}
+
+\begin{table}[h]
+\centering\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Fusion & $N=20$ & $N=50$ & $N=100$ \\
+\midrule
+RRF $k_{\mathrm{rrf}}=10$ & 95,94 / 81,70 & 96,25 / 82,05 & \textbf{96,37 / 82,07} \\
+RRF $k_{\mathrm{rrf}}=30$ & 95,68 / 81,22 & 95,29 / 81,12 & 95,40 / 81,13 \\
+RRF $k_{\mathrm{rrf}}=60$ & 95,68 / 81,19 & 94,97 / 80,93 & 94,63 / 80,84 \\
+RRF $k_{\mathrm{rrf}}=100$ & 95,68 / 81,17 & 94,80 / 80,87 & 94,24 / 80,75 \\
+\midrule
+Weighted $\alpha=0{,}3$ & 95,74 / 83,67 & 95,06 / 84,07 & 95,77 / 84,27 \\
+Weighted $\alpha=0{,}5$ & 96,08 / 83,95 & 96,17 / 84,37 & 96,22 / 84,89 \\
+Weighted $\alpha=0{,}7$ & 95,12 / 79,66 & 94,01 / 80,65 & 94,24 / 81,16 \\
+\bottomrule
+\end{tabular}
+\caption{E2.10: fusion BM25 từ + BGE-M3 trên val (replay từ run đã lưu), mỗi ô là R@10 /
+MRR@10 (\%); $N$ là số ứng viên lấy từ mỗi retriever. In đậm: cấu hình chọn theo R@10. Bảng
+chính (Bảng~\ref{tab:retrieval-final}) dùng RRF $k_{\mathrm{rrf}}=60$ và weighted
+$\alpha=0{,}5$, cùng $N=100$.}
+\label{tab:fusion}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{recall_at_k.pdf}
+\caption{Recall@$k$ trên test ViQuAD (3.814 câu) của BM25 từ (E2.2), BGE-M3 (E2.5) và hybrid
+weighted (E2.8), cấu hình tuần 2 cố định; không chọn tham số từ đường cong này.}
+\label{fig:retrieval-final}
+\end{figure}
 
 % Phần TV1. Số liệu: results/qa/E1.{1,2,3,4,8}.json (config, runtime_minutes, history),
 % results/qa/E1.{5,6,7}.json (runs), results/qa/E1.3_breakdown.json, results/lora/E5.1_train.json,

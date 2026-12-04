@@ -22,20 +22,15 @@ xuống 63,50) trong khi HasAns F1 chỉ giảm 0,68. Input khác lúc pretrain 
 chắn hơn khi quyết định có đáp án hay không.
 
 \paragraph{Truy hồi (val).}
-% TODO(TV2): E2.9 lưới BM25, E2.10 fusion, E6.3 cách chia chunk.
-Trên validation, E2.9 thử 24 tổ hợp stopword/$k_1$/$b$, chọn lọc 20 từ
-chức năng, $k_1=0.9,b=0.75$: R@10 92,96\%, so với baseline 92,53\%.
-E2.10 replay 21 tổ hợp; theo tiêu chí R@10 rồi MRR, chọn RRF-$k=10,N=100$
-(96,37\%/82,07\%). Weighted $\alpha=0.5,N=100$ có R@10 thấp hơn (96,22\%) nhưng
-MRR cao hơn (84,89\%). Chưa đánh giá test cấu hình mới; bảng chính giữ cấu hình tuần 2.
-E6.3 v3 so sánh 51 chunk theo Điều, 183 theo Khoản, 186 cửa sổ 200 từ;
-đây là mô tả trên test quy chế, không chọn lại chunking hoặc suy ra hiệu quả dense.
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{recall_at_k.pdf}
-\caption{Recall@k test với cấu hình tuần 2 cố định; không chọn tham số từ đường cong test.}
-\label{fig:retrieval-final}
-\end{figure}
+% Số liệu: results/retrieval/E2.9.json, E2.10.json (trials, selected), E6.3.json (variants).
+Bảng đầy đủ ở Phụ lục~\ref{app:retrieval}. \emph{E2.9} (24 tổ hợp $k_1$, $b$, stopword):
+$k_1$ nhỏ tốt hơn ở mọi $b$; cấu hình chọn ($k_1=0{,}9$, $b=0{,}75$, lọc 20 từ chức năng) chỉ
+hơn mặc định 0,43 điểm R@10 (92,96\%). \emph{E2.10} (21 tổ hợp fusion): RRF
+$k_{\mathrm{rrf}}=10$, $N=100$ có R@10 cao nhất (96,37\%) nhưng MRR@10 (82,07\%) thấp hơn
+weighted $\alpha=0{,}5$ (84,89\%); $\alpha=0{,}7$ (nghiêng về dense) kém nhất. Cấu hình mới chưa
+chạy trên test. \emph{E6.3} (quy chế, BM25): chunk theo Điều, Khoản hay cửa sổ 200 từ cho R@1
+87,50/86,11/88,89\%, chỉ lệch 1--2 câu.
+
 \paragraph{RAG.}
 Ablation top-$k$ (E3.6), RAG với dense (E3.3) và LLM dự phòng (E3.7) chưa được chạy. Few-shot
 cũng chưa có ablation riêng (RAG 7B dùng v1 có few-shot, closed-book dùng v0 zero-shot), nên
@@ -70,13 +65,11 @@ so trực tiếp mà không hiệu chỉnh. Hướng xử lý là tune lại $\t
 lập top-5.
 
 \paragraph{Truy hồi.}
-% TODO(TV2): 50 lỗi truy hồi (results/retrieval/error_analysis_50.csv), ghi rõ nhãn có AI hỗ trợ.
-Trong 208 miss gold PID top-10 của hybrid, 101 là HasAns và 107 NoAns.
-Mẫu reservoir seed 42 gồm 50 câu (22 HasAns, 28 NoAns), đối chiếu nguồn bằng AI:
-23 câu mơ hồ/tiền đề lệch, 16 lệch thực thể/số liệu, 8 lệch diễn đạt, 3 có đoạn gần
-tương đương chứa đáp án. Không khai đây là nhãn người độc lập và không ngoại suy tỷ lệ
-mẫu thành tỷ lệ test. Với NoAns biến đổi chủ thể, miss PID gốc chưa chắc sai relevance.
-Khớp chuỗi đáp án ngắn cũng có thể sai (``Nga'' nằm trong ``Singapore'').
+% Số liệu: results/retrieval/error_analysis_summary.json, error_analysis_50.csv.
+Hybrid weighted trượt PID gold ở top-10 với 208 câu test (101 HasAns, 107 NoAns). Đối chiếu
+nguồn có AI hỗ trợ trên 50 câu ngẫu nhiên (seed 42): 23 câu mơ hồ hoặc tiền đề lệch với đoạn
+gold, 16 lệch thực thể/số liệu, 8 lệch diễn đạt, 3 có đoạn gần trùng cũng chứa đáp án. Câu
+NoAns thường đổi chủ thể câu gốc, nên trượt đoạn gốc chưa hẳn là lỗi.
 
 \subsection{Ảo giác}
 \label{sec:hallucination}

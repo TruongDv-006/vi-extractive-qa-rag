@@ -18,14 +18,15 @@ PhoBERT \citep{nguyen-tuan-nguyen-2020-phobert}, đơn ngữ và cần input đ�
 VnCoreNLP \citep{vu-etal-2018-vncorenlp}.
 
 \paragraph{Truy hồi thưa, dày và kết hợp.}
-% TODO(TV2): BM25, DPR, multilingual-e5, BGE-M3, RRF, FAISS.
 BM25 khai thác trùng từ với bão hòa tần suất và hiệu chỉnh độ dài đoạn
 \citep{robertson2009bm25}. Bi-encoder biểu diễn câu hỏi và đoạn văn trong không gian
 vector, như hướng truy hồi dày của \citet{karpukhin-etal-2020-dense}.
-Nhóm dùng encoder pretrained, không huấn luyện lại retriever: BGE-M3 hỗ trợ nhiều
+Nhóm dùng encoder pretrained, không huấn luyện lại retriever: multilingual-e5
+\citep{wang2024me5} cần tiền tố ``query:''/``passage:'', còn BGE-M3 hỗ trợ nhiều
 ngôn ngữ và nhiều dạng biểu diễn \citep{chen-etal-2024-m3}, nhưng ở đây chỉ dùng
-biểu diễn dense. RRF cộng nghịch đảo thứ hạng để kết hợp các hệ thống khác thang
-điểm \citep{cormack2009rrf}; nhóm đối chiếu với tổng có trọng số sau chuẩn hóa điểm.
+biểu diễn dense. Tìm kiếm vector dùng FAISS \citep{johnson2019faiss}. RRF cộng nghịch
+đảo thứ hạng để kết hợp các hệ thống khác thang điểm \citep{cormack2009rrf}; nhóm đối
+chiếu với tổng có trọng số sau chuẩn hóa điểm.
 
 \paragraph{RAG và ảo giác.}
 \citet{lewis2020rag} kết hợp retriever dày với bộ sinh seq2seq và huấn luyện chung hai phần;

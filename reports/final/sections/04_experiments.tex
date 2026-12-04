@@ -15,12 +15,11 @@ val có 3.522 câu (14 bài, 32,91\% không có đáp án), train còn 24.932 c�
 Mọi siêu tham số và ngưỡng $\tau$ chỉ chọn trên val. Các thí nghiệm RAG dùng
 \texttt{test1000}: 1.000 câu lấy ngẫu nhiên có phân tầng (seed 42) từ test, gồm 696 câu có
 đáp án và 304 câu không có.
-% TODO(TV2): kho đoạn ViQuAD, qrels; kho quy chế (51 Điều, 145 chunk) và 85 câu hỏi v3.
-Kho truy hồi ViQuAD gộp 4.658 đoạn của các split; qrels trỏ tới PID ngữ cảnh
-gốc. Câu hỏi test không tham gia lựa chọn siêu tham số; việc có đoạn test trong kho
-là thiết lập open-domain đã công bố, không phải huấn luyện trên câu hỏi test.
-Kho quy chế có 51 Điều/145 chunk, bộ v3 gồm 85 câu (72 HasAns, 13 NoAns), một phần
-soạn với AI hỗ trợ. Snapshot v2 gồm 60 câu được giữ riêng để tái lập kết quả trước.
+% Nguồn truy hồi: data/README.md (4.658 đoạn), results/retrieval/E6.1.json, E6.1_quyche60_v2.json.
+Kho truy hồi ViQuAD gộp 4.658 đoạn duy nhất của mọi split; qrels của mỗi câu (kể cả NoAns)
+trỏ tới PID ngữ cảnh gốc. Câu hỏi test không dùng để chọn siêu tham số. Kho quy chế đào tạo
+có 51 Điều (145 chunk). Bộ câu hỏi v3 gồm 85 câu (72 HasAns, 13 NoAns): 60 câu của bộ v2 và
+25 câu bổ sung, một phần soạn với AI hỗ trợ; qrels ghi Điều/Khoản chứa đáp án.
 
 \subsection{Thiết lập và độ đo}
 % Số liệu: results/qa/E1.{1,2,3,4}.json (config, runtime_minutes), results/lora/E5.1_train.json,
@@ -41,12 +40,12 @@ bị bỏ vì dài quá 2.048 token. Mô hình 1.5B có và không có adapter �
 \texttt{test1000} với cùng prompt v1 (không few-shot), greedy decoding và cùng retriever
 hybrid RRF top-5, ở hai chế độ: \emph{hybrid} và \emph{oracle} (chỉ đưa đoạn gốc).
 
-% TODO(TV2): Recall@k, MRR@10, nDCG@10.
-\paragraph{Truy hồi.} Retrieval báo Recall/Hit@$k$ (tìm ít nhất một PID gold), MRR@10, nDCG@10
-và p50/p95 thời gian truy hồi. ViQuAD dùng toàn bộ 3.522 câu val để chọn, 3.814 câu
-test để báo cáo. Với quy chế, chỉ chấm câu có đáp án và xếp theo Điều duy nhất;
-số passage trên cả HasAns/NoAns có mẫu số khác và không được trộn vào bảng Điều.
-Độ trễ lấy từ lượt chạy thực trên Kaggle, không dùng thời gian replay làm độ trễ encoder.
+% Nguồn: src/viqa/evaluation/retrieval_metrics.py, retrieval_analysis.py (evaluate_articles).
+\paragraph{Truy hồi.} Recall@$k$ (R@$k$) bằng 1 nếu top-$k$ chứa ít nhất một PID gold;
+MRR@10 là trung bình $1/r$ của PID gold đầu tiên (0 nếu ngoài top-10); nDCG@10 dùng
+relevance nhị phân. ViQuAD dùng 3.522 câu val để chọn, 3.814 câu test để báo cáo. Với quy
+chế, chỉ chấm câu có đáp án; các chunk cùng Điều được gộp (giữ thứ hạng cao nhất) trước khi
+cắt top-$k$.
 % Nguồn: src/viqa/evaluation/rag_metrics.py, src/viqa/generation/llm.py, configs/rag/*.yaml.
 \paragraph{Sinh câu trả lời.} Các lượt RAG dùng Qwen2.5-7B-Instruct 4-bit, prompt v1 có
 few-shot, top-5, trên \texttt{test1000}. Oracle đưa đúng một đoạn gốc của câu hỏi (cận trên của
@@ -99,21 +98,40 @@ thấp hơn v2 1,23 F1, nên phần lớn khoảng cách đến từ dữ liệu
 lớn hơn kém hơn. Ngưỡng $\tau$ tối ưu khác nhau rõ giữa các mô hình ($0{,}27$ đến
 $-1{,}875$), nên phải tune riêng cho từng checkpoint.
 
-% TODO(TV2): Bảng retrieval E2.x (val để chọn, test để báo cáo), E6.1 quy chế.
+% Số liệu: results/retrieval/E2.{1,2,4,5,6,7,8}{,_test}.json, results/retrieval/E6.1.json.
+% Không \input ../shared/tables/retrieval.tex vì bảng đó dùng dấu chấm thập phân và chỉ ghi mã
+% thí nghiệm; số dưới đây chép từ cùng các JSON (đã đối chiếu 04/12/2026).
 \begin{table}[t]
-\centering\small
-\input{../shared/tables/retrieval.tex}
-\caption{Retrieval trên test ViQuAD, cấu hình tuần 2 cố định. Các giá trị là phần trăm.}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \begin{tabular}[b]{@{}c@{}}Val\\R@10\end{tabular} & R@1 & R@5 & R@10 & MRR & nDCG \\
+\midrule
+BM25 âm tiết & 91,68 & 64,45 & 84,08 & 88,57 & 72,70 & 76,56 \\
+BM25 từ & 92,53 & 66,39 & 84,24 & 88,73 & 74,05 & 77,62 \\
+mE5-base & 89,38 & 62,51 & 84,48 & 89,70 & 71,92 & 76,25 \\
+BGE-M3 & 89,44 & 62,43 & 83,77 & 89,01 & 71,41 & 75,68 \\
+Vi-bi-encoder & 77,34 & 47,75 & 69,48 & 75,49 & 56,89 & 61,39 \\
+RRF & 94,63 & 69,85 & 88,41 & 93,21 & 78,08 & 81,76 \\
+Weighted & \textbf{96,22} & \textbf{74,28} & \textbf{91,06} & \textbf{94,55} &
+  \textbf{81,61} & \textbf{84,78} \\
+\bottomrule
+\end{tabular}
+\caption{Truy hồi trên ViQuAD (\%; MRR và nDCG ở mức 10): E2.1, E2.2, E2.4--E2.8. Cột Val
+R@10 dùng để chọn, các cột còn lại trên test. RRF ($k=60$) và weighted ($\alpha=0{,}5$) kết
+hợp BM25 từ với BGE-M3.}
 \label{tab:retrieval-final}
 \end{table}
-Bảng~\ref{tab:retrieval-final} cho thấy weighted hybrid đạt R@10 94,55\%, MRR@10
-81,61\%, so với BM25 từ 88,73\%/74,05\% và BGE-M3 89,01\%/71,41\%.
-Kết hợp hữu ích khi hai retriever bổ sung nhau; chưa suy ra ưu thế mọi loại câu hỏi.
-Snapshot quy chế v2 (60 câu) có đủ ba hệ thống: R@1 BM25/BGE/hybrid là
-82,35/92,16/94,12\% trên 51 HasAns. Bộ v3 (85 câu) có R@1 BM25/BGE/hybrid lần lượt 87,50/91,67/95,83\%,
-MRR@10 92,65/94,38/97,45\%, R@10 đều 100\% trên 72 HasAns (13 NoAns loại riêng).
-Kết quả GPU đã được đối chiếu hash nguồn/protocol và tính lại từ từng run.
-Hai phiên bản khác câu hỏi nên không diễn giải chênh lệch như cải thiện mô hình.
+
+\paragraph{Truy hồi.}
+Bảng~\ref{tab:retrieval-final}: trên val, BM25 từ hơn BM25 âm tiết và hơn cả ba encoder dense;
+BGE-M3 được chọn vì R@10 val cao nhất, dù trên test mE5-base cao hơn. Hybrid weighted đạt R@10
+94,55\% và MRR@10 81,61\%, hơn BM25 từ 5,82 và 7,56 điểm và hơn RRF ở mọi độ đo (p50 35,45
+ms/câu trên Kaggle). Trên quy chế v3 (E6.1, 72 HasAns, xếp theo Điều, cấu hình giữ nguyên từ
+ViQuAD), BM25 từ/BGE-M3/hybrid weighted có R@1 87,50/91,67/95,83\% và MRR@10
+92,65/94,38/97,45\%; R@10 đều 100\% vì kho chỉ có 51 Điều. Trong bộ v3, 51 câu cũ (bộ v2) vẫn
+có R@1 BM25 82,35\% còn 21 câu HasAns mới đạt 100\%, tức các câu mới sát từ ngữ văn bản hơn.
 
 % Số liệu: results/rag/E3.8.json (metrics, oracle_reference), results/lora/E5.1.json (runs),
 % results/rag/E3.4.json, results/rag/E3.5.json. Ghi chú cho TV3: bảng này đã có dòng E3.4/E3.5
@@ -151,7 +169,7 @@ few-shot). Một seed (42), greedy.}
 
 \paragraph{Reader sau retriever (E3.8).}
 Đặt reader E1.3 sau retriever hybrid RRF top-5 (BM25 từ + multilingual-e5-base
-\citep{wang2024me5}, cấu hình E2.7) cho F1 63,72 và trích nguồn đúng 71,84\%
+\citep{wang2024me5}, cùng retriever với E3.4) cho F1 63,72 và trích nguồn đúng 71,84\%
 (Bảng~\ref{tab:reader-lora}), cao hơn RAG dùng LLM 7B trên cùng các đoạn (53,66 và
 69,40\%), với độ trễ 133,38 ms/câu trên T4. Vì reader chỉ trích span có sẵn, câu trả lời
 luôn nằm nguyên văn trong đoạn được trích. Phân rã khoảng cách so với oracle ở

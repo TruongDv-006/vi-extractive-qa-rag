@@ -93,23 +93,31 @@ bỏ xử lý dấu thanh thì còn 96,86\%.
 
 \subsection{Truy hồi}
 \label{sec:method_retrieval}
-% TODO(TV2): BM25 tự cài (inverted index, IDF), dense (BGE-M3 + FAISS), hybrid (RRF, weighted
-%   alpha), chunking kho quy chế.
-BM25 tự cài dùng inverted index; với tần suất $f(t,d)$, độ dài $|d|$ và độ dài
-trung bình $\overline L$, điểm là
+% Nguồn: src/viqa/retrieval/{bm25,dense,hybrid}.py, src/viqa/data/chunking.py,
+% configs/retrieval/*.yaml, results/retrieval/week2_selection.json.
+\paragraph{BM25 tự cài.}
+Văn bản được chuẩn hóa (NFC, dấu thanh, chữ thường, bỏ dấu câu) rồi token hóa; inverted
+index lưu danh sách (PID, tần suất $f(t,d)$) của mỗi term cùng $df_t$, độ dài $|d|$ và độ dài
+trung bình $\overline L$ trên $N$ đoạn. Với
+$\mathrm{idf}_t=\log\big(1+\frac{N-df_t+0.5}{df_t+0.5}\big)$ (luôn không âm),
 \begin{equation}
-s_B(q,d)=\sum_{t\in q}\log\left(1+\frac{N-df_t+0.5}{df_t+0.5}\right)
+s_B(q,d)=\sum_{t\in q}\mathrm{idf}_t\,
 \frac{f(t,d)(k_1+1)}{f(t,d)+k_1(1-b+b|d|/\overline L)}.
 \end{equation}
-Nhóm so sánh đơn vị âm tiết với từ được tách bởi PyVi. Dense dùng embedding
-chuẩn hóa L2 và FAISS IndexFlatIP (tìm chính xác tích vô hướng), giới hạn 512 token;
-so sánh multilingual-e5-base, BGE-M3 và vietnamese-bi-encoder trên validation.
-RRF cộng $1/(k_{\mathrm{rrf}}+r_d)$ của mỗi danh sách. Weighted fusion dùng
-$(1-\alpha)\widehat s_B+\alpha\widehat s_D$, chuẩn hóa min--max riêng mỗi danh sách
-top-100 và cho điểm 0 nếu đoạn vắng mặt. Khi toàn bộ điểm bằng nhau, nhóm cho các
-ứng viên trong danh sách điểm 1. Hòa điểm được xử lý xác định theo PID.
-Quy chế chia theo Điều/Khoản; tiêu đề Điều được giữ trong text. Đánh giá theo Điều
-gộp các PID cùng văn bản và số Điều trước khi cắt top-$k$.
+Nhóm so sánh token âm tiết với từ tách bằng PyVi; mặc định $k_1=1{,}5$, $b=0{,}75$. Top-10
+của bản tự cài trùng hoàn toàn với thư viện \texttt{bm25s} trên val (E2.3).
+
+\paragraph{Dense và hybrid.}
+Bi-encoder pretrained (tối đa 512 token) mã hóa câu hỏi và đoạn thành vector chuẩn hóa L2;
+FAISS \texttt{IndexFlatIP} \citep{johnson2019faiss} tìm chính xác theo tích vô hướng, tức
+cosine. Ba encoder được so trên val: multilingual-e5-base \citep{wang2024me5} (tiền tố
+``query: ''/``passage: ''), BGE-M3 \citep{chen-etal-2024-m3} và vietnamese-bi-encoder (input
+tách từ). Hybrid kết hợp top-100 của BM25 từ và dense: RRF \citep{cormack2009rrf} cho điểm
+$\sum 1/(k_{\mathrm{rrf}}+r_d)$ với thứ hạng $r_d$ ($k_{\mathrm{rrf}}=60$); weighted dùng
+$(1-\alpha)\widehat s_B+\alpha\widehat s_D$, với $\widehat s$ chuẩn hóa min--max trong mỗi
+danh sách, bằng 0 nếu đoạn vắng mặt. Encoder và $\alpha=0{,}5$ được chọn trên val; hòa điểm
+phá theo PID. Quy chế được tách theo Chương/Điều/Khoản: Điều tối đa 300 từ là một chunk, Điều
+dài hơn tách theo Khoản (lặp lại tiêu đề Điều), cho 145 chunk từ 51 Điều.
 
 \subsection{Sinh câu trả lời kèm nguồn}
 \label{sec:method_rag}
