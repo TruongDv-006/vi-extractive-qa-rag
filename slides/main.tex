@@ -6,7 +6,7 @@
 %
 % QUY ƯỚC SỐ LIỆU: mọi con số chỉ lấy từ results/*.json, results/README.md và
 % results/tables/*.csv (đã đối chiếu ngày 03/12/2026). Thí nghiệm chưa có kết quả
-% (E3.3, E3.6, E3.7, E2.11) ghi rõ "chưa có", KHÔNG điền số. Số do LLM (Claude) gán nhãn
+% (E3.3, E3.6, E3.7, E5.2, E2.11) ghi rõ "chưa có", KHÔNG điền số. Số do LLM (Claude) gán nhãn
 % (E4.1b, chấm E6.2-v3, nhãn TV1 trong E4.1) luôn kèm chú thích nhỏ "nhãn LLM".
 % Ghi chú cho người nói viết dạng comment "% NÓI:" ngay trong từng frame.
 % Thời lượng mục tiêu: 10–12 phút, khoảng 50–60 giây mỗi slide.
@@ -104,11 +104,11 @@
       \setlength{\tabcolsep}{4pt}
       \begin{tabular}{lrrr}
         \toprule
-        Split & Bài & Câu hỏi & \% NoAns \\
+        Split & Câu hỏi & NoAns & \% NoAns \\
         \midrule
-        train & 124 & 24.932 & 32,32 \\
-        val (tách từ train) & 14 & 3.522 & 32,91 \\
-        test (= dev chính thức) & 19 & 3.814 & 30,44 \\
+        train & 24.932 & -- & -- \\
+        val (tách từ train) & 3.522 & 1.159 & 32,91 \\
+        test (= dev chính thức) & 3.814 & 1.161 & 30,44 \\
         \bottomrule
       \end{tabular}\\[0.4em]
       \begin{itemize}\small
@@ -126,10 +126,12 @@
     \end{column}
   \end{columns}
   \vfill
-  \src{data/processed/viquad/stats.json, results/rag/E3.8, results/retrieval/E6.1,
-  results/data/quyche\_preparation}
+  \src{results/qa/E1.1, E1.3 (n\_examples, n\_train\_examples, HasAns/NoAns), results/rag/E3.8,
+  results/retrieval/E6.1, results/data/quyche\_preparation}
   % NÓI (TV1, ~50 s): Khoảng 1/3 câu hỏi không có đáp án, nên luôn báo cáo HasAns và NoAns
-  % riêng. Test chính thức không có nhãn nên dùng dev chính thức làm test; val tách từ
+  % riêng. (Số bài mỗi split và tỉ lệ NoAns của train có trong data card data/README.md,
+  % không nằm trong results/ nên không đưa lên slide.)
+  % Test chính thức không có nhãn nên dùng dev chính thức làm test; val tách từ
   % train theo title. Mọi thứ (τ, siêu tham số, chọn retriever) đều chọn trên val.
   % 25 câu quy chế qc_q061–q085 do TV1 soạn có hỗ trợ AI (đã khai báo trong báo cáo).
   % Câu hỏi dễ bị hỏi: vì sao không tách val ngẫu nhiên theo câu? -> rò rỉ ngữ cảnh.
@@ -497,7 +499,7 @@
       \textbf{Chế độ chạy}
       \begin{itemize}\small
         \item GPU: hybrid + Qwen 7B, có nguồn [i]
-        \item Câu 3--5: Qwen 7B đã trả lời đúng trong lượt E6.2
+        \item Câu 3--5: Qwen 7B đã trả lời đúng trong lượt E6.2-v3
         \item CPU dự phòng: BM25 + extractive reader
         \item Video dự phòng 2--3 phút
       \end{itemize}
@@ -524,7 +526,7 @@
   \end{itemize}
   \textbf{Hạn chế}
   \begin{itemize}\small
-    \item RAG đo trên test1000, một seed; chưa chạy E3.3 (dense + LLM)
+    \item RAG đo trên test1000, một seed; chưa chạy E3.3, E3.6, E3.7, E5.2, E2.11
     \item Một phần nhãn do LLM gán (E4.1 của TV1, E4.1b, E6.2), chưa có người rà lại
     \item LoRA từ chối quá tay: từ chối sai 39,08\%, phần lớn khi đã truy hồi trúng
   \end{itemize}
@@ -533,6 +535,8 @@
   % thì nói là chưa xong, không suy đoán. Thêm: 25 câu quy chế mới (TV1) sát từ ngữ văn bản
   % nên số quy chế có thể lạc quan. Hướng tiếp: reranker bge-reranker (E2.11, chưa chạy),
   % hiệu chỉnh từ chối, diễn đạt lại câu quy chế cho khó hơn. Cảm ơn thầy/cô, mời đặt câu hỏi.
+  % Nếu được hỏi các mã chưa chạy: E3.3 = RAG + dense, E3.6 = ablation top-k, E3.7 = LLM dự
+  % phòng, E5.2 = tỉ lệ mẫu NoAns trong SFT, E2.11 = reranker. Không có số cho các mục này.
 \end{frame}
 
 \end{document}
