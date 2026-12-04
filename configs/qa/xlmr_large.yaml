@@ -2,7 +2,9 @@
 # 560M tham số: trên T4 (16 GB) cần batch nhỏ + gradient accumulation + gradient checkpointing.
 #   python scripts/qa/train_qa.py --config configs/qa/xlmr_large.yaml
 #   python scripts/qa/eval_qa.py  --config configs/qa/xlmr_large.yaml --split test
-# TODO(TV1): thêm `base: configs/base.yaml` khi TV2 có viqa.common.config (T1-TV2-03).
+# Cố ý KHÔNG kế thừa configs/base.yaml: base không đổi khóa nào QA dùng, chỉ thêm khóa thừa
+# (data.quyche, paths, fp16/text.segmenter ở cấp gốc, ...) vào config ghi trong results/qa/,
+# dễ nhầm với train.fp16, preprocess.segmenter. Giữ độc lập để tái lập đúng các lần chạy E1.x.
 
 exp_id: E1.3
 description: XLM-R-large

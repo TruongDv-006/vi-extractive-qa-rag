@@ -2,7 +2,9 @@
 # Cần Java (VnCoreNLP/RDRSegmenter) và py_vncorenlp như E1.2; notebook runner tự cài.
 #   python scripts/qa/train_qa.py --config configs/qa/phobert_large.yaml
 #   python scripts/qa/eval_qa.py  --config configs/qa/phobert_large.yaml --split test
-# TODO(TV1): thêm `base: configs/base.yaml` khi TV2 có viqa.common.config (T1-TV2-03).
+# Cố ý KHÔNG kế thừa configs/base.yaml: base không đổi khóa nào QA dùng, chỉ thêm khóa thừa
+# (data.quyche, paths, fp16/text.segmenter ở cấp gốc, ...) vào config ghi trong results/qa/,
+# dễ nhầm với train.fp16, preprocess.segmenter. Giữ độc lập để tái lập đúng các lần chạy E1.x.
 
 exp_id: E1.4
 description: PhoBERT-large (tách từ RDRSegmenter)
