@@ -15,8 +15,8 @@ Luồng `run(cfg)`:
     → ghi dự đoán và file kết quả.
 
 Luồng `run_eval(cfg, split="test")`:
-    nạp checkpoint → dự đoán val, tune lại τ → dự đoán test, áp NGUYÊN τ đó → EM/F1 test
-    → cập nhật `results/qa/<exp_id>.json`. Không tune gì trên test.
+    nạp checkpoint → dự đoán val, tune lại τ → dự đoán test, áp NGUYÊN τ đó → EM/F1 test (kèm CI 95%
+    bootstrap) → cập nhật `results/qa/<exp_id>.json`. Không tune gì trên test.
 
 Đọc JSONL và đặt seed dùng `viqa.common` (TV2).
 """
@@ -40,7 +40,8 @@ from transformers import AutoTokenizer, get_linear_schedule_with_warmup
 
 from viqa.common.io import read_jsonl
 from viqa.common.seed import set_seed
-from viqa.evaluation.qa_metrics import evaluate
+from viqa.evaluation.qa_metrics import evaluate, per_example_scores
+from viqa.evaluation.stats import bootstrap_ci
 from viqa.qa import phobert_align, preprocess
 from viqa.qa.model import SpanQAModel
 from viqa.qa.postprocess import (
@@ -204,6 +205,24 @@ def score_with_threshold(
         tau = float(null_threshold)
     preds, null_odds = apply_null_threshold(nbest, tau)
     return tau, preds, null_odds, {**evaluate(preds, records), **best}
+
+
+def bootstrap_ci95(
+    predictions: dict[str, str], records: list[dict], n: int = 1000, seed: int = 42
+) -> dict[str, list[float]]:
+    """Khoảng tin cậy 95% (bootstrap percentile theo câu hỏi) cho EM/F1 tổng, thang 0–100.
+
+    EM/F1 tổng là trung bình điểm từng câu, nên lấy mẫu lại có hoàn lại các câu hỏi rồi tính
+    lại trung bình là hợp lệ (`viqa.evaluation.stats.bootstrap_ci`). τ được giữ cố định (đã
+    tune trên val), nên CI chỉ phản ánh biến thiên do mẫu đánh giá, không gồm biến thiên do
+    chọn τ hay do seed huấn luyện. Trả `{"exact": [thấp, cao], "f1": [thấp, cao]}`.
+    """
+    per_ex = per_example_scores(predictions, records)
+    ci: dict[str, list[float]] = {}
+    for name in ("exact", "f1"):
+        low, high = bootstrap_ci([s[name] for s in per_ex.values()], n=n, seed=seed)
+        ci[name] = [round(100.0 * low, 2), round(100.0 * high, 2)]
+    return ci
 
 
 # ---------------------------------------------------------------- điều phối
@@ -384,7 +403,8 @@ def run_eval(cfg: dict[str, Any], split: str = "test",
         else "fixed",
         "metrics": metrics,
         "val_metrics": val_metrics,
-        # TODO(TV1): thêm "ci95" bằng viqa.evaluation.stats.bootstrap_ci khi TV2 merge stats.py.
+        # CI 95% của EM/F1 trên `split` (1000 lần bootstrap, seed của config).
+        "ci95": bootstrap_ci95(preds, recs, seed=int(cfg.get("seed", 42))),
     })
     result.setdefault("artifacts", {})
     result["artifacts"].update({
@@ -466,7 +486,8 @@ def _write_split_outputs(
 def _init_wandb(cfg: dict[str, Any]) -> Any:
     """Bật W&B nếu config cho phép và có gói `wandb`; không có thì chạy tiếp, chỉ in log.
 
-    TODO(TV1): đổi sang `viqa.common.tracking.init_tracking` khi TV2 merge.
+    TODO(TV1): đổi sang `viqa.common.tracking.init_tracking` khi có; module này thuộc TV2 và
+    chưa tồn tại (kiểm tra 04/12/2026: `viqa.common` chỉ có config, io, paths, seed).
     """
     wcfg = cfg.get("wandb", {})
     if not wcfg.get("enabled", False):
