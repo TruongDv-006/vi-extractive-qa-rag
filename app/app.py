@@ -16,14 +16,25 @@ from pathlib import Path
 _ROOT_DIR = Path(__file__).resolve().parents[1]
 if str(_ROOT_DIR / "src") not in sys.path:
     sys.path.insert(0, str(_ROOT_DIR / "src"))
+if str(_ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(_ROOT_DIR))
 
-from app.backend import (  # noqa: E402
-    answer_extractive,
-    answer_rag,
-    is_gpu_available,
-    load_backend,
-    load_examples,
-)
+try:
+    from app.backend import (  # noqa: E402
+        answer_extractive,
+        answer_rag,
+        is_gpu_available,
+        load_backend,
+        load_examples,
+    )
+except ModuleNotFoundError:
+    from backend import (  # type: ignore[no-redef]  # noqa: E402
+        answer_extractive,
+        answer_rag,
+        is_gpu_available,
+        load_backend,
+        load_examples,
+    )
 
 
 def build_demo_ui():
