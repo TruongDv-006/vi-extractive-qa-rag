@@ -1,104 +1,37 @@
 % =====================================================================
-% BẢN NHÁP PHẦN RETRIEVER + EXTRACTIVE READER (E3.8) CHO BÁO CÁO MILESTONE
+% PHỤ LỤC: PHÂN RÃ KHOẢNG CÁCH CỦA RETRIEVER + READER (E3.8)
 % Task: T2-ALL-03 (TV1 cùng TV2). Người viết và biên tập: Trường (TV1).
-% Dùng: \input{section_reader_draft} trong reports/milestone/main.tex.
-% Số liệu lấy từ results/rag/E3.8.json, results/qa/E1.3.json và configs/rag/reader_hybrid.yaml,
-% configs/retrieval/hybrid_rrf.yaml. Định nghĩa metric: src/viqa/evaluation/rag_metrics.py.
+% Bảng kết quả E3.8 đã gộp vào Bảng tab:rag (section_rag_draft.tex); file này chỉ giữ phần phân
+% tích chi tiết. Số liệu: results/rag/E3.8.json (metrics, oracle_reference).
 % =====================================================================
 
-\subsection{Retriever kết hợp extractive reader}
-\label{sec:reader}
+\section{Chi tiết retriever + reader (E3.8)}
+\label{app:reader}
 
-\paragraph{Phương pháp.}
-Để nối hai hệ thống, nhóm đặt mô hình QA tốt nhất (XLM-R-large, E1.3) sau retriever, thay cho
-LLM. Với câu hỏi $q$, retriever hybrid trả về 5 đoạn từ kho 4.658 đoạn ViQuAD. Retriever này
-trộn BM25 tự cài trên token từ \citep{robertson2009bm25} và multilingual-e5-base
-\citep{wang2024me5} bằng Reciprocal Rank Fusion \citep{cormack2009rrf}: mỗi hệ lấy 100 ứng
-viên, và đoạn $d$ có điểm $\sum_{r} 1/(60 + \mathrm{rank}_r(d))$, với $\mathrm{rank}_r$ bắt đầu
-từ 1. Reader đọc \emph{độc lập} từng đoạn với đúng tiền xử lý, hậu xử lý và ngưỡng
-$\tau = -1{,}28$ đã tune trên val ở Mục~\ref{sec:method_qa}. Trong các đoạn không bị coi là
-null, reader chọn span có điểm $s_i + e_j$ cao nhất, và đoạn chứa span đó là nguồn trích dẫn.
-Nếu đoạn nào cũng null thì hệ thống từ chối và trả chuỗi rỗng. Điểm logit được so trực tiếp giữa
-các đoạn mà không chuẩn hóa, nên đây chỉ là cách chọn xấp xỉ.
+\paragraph{Thiết lập.}
+Retriever là hybrid RRF trộn BM25 tự cài trên token từ \citep{robertson2009bm25} và
+multilingual-e5-base \citep{wang2024me5}: mỗi hệ lấy 100 ứng viên, đoạn $d$ có điểm
+$\sum_{r} 1/(60 + \mathrm{rank}_r(d))$ \citep{cormack2009rrf}. Reader XLM-R-large (E1.3) đọc
+\emph{độc lập} từng đoạn trong top-5 với $\tau = -1{,}28$ tune trên val. Điểm logit được so
+trực tiếp giữa các đoạn mà không chuẩn hóa, nên đây chỉ là cách chọn xấp xỉ. Pipeline
+(\texttt{ReaderPipeline}) do nhóm tự viết, chạy theo lô và chạy tiếp được khi phiên bị ngắt.
+Độ trễ trung bình 133,38~ms/câu trên một T4 (truy hồi 35,25, đọc 98,13).
 
-Pipeline (\texttt{ReaderPipeline}) do nhóm tự viết: chạy theo lô, ghi dần ra JSONL và chạy
-tiếp được từ chỗ dừng nếu phiên Kaggle bị ngắt. Retriever và metric RAG là phần của TV2 và TV3.
+\paragraph{Phân rã khoảng cách so với oracle.}
+Mốc là cùng reader được đưa sẵn đoạn đúng, chấm trên đúng 1.000 câu \texttt{test1000}: F1~71,58
+(HasAns 71,52; NoAns 71,71). E3.8 đạt 63,72, thấp hơn 7,86 điểm. Vì mỗi câu đóng góp $1/1000$
+vào F1 tổng, khoảng cách tách chính xác thành ba phần:
+\emph{(i) Truy hồi trượt, 3,19 điểm.} Với 65 câu HasAns trượt top-5, F1 chỉ còn 9,48 so với
+58,63 của oracle: $65 \times (58{,}63 - 9{,}48)/1000$. Các câu này vốn đã khó hơn với reader
+(58,63 so với 72,85 ở nhóm trúng).
+\emph{(ii) Đoạn nhiễu khi đã trúng, 0,87 điểm.} 631 câu trúng có F1 71,47 so với 72,85 của
+oracle, do reader đôi khi chọn span điểm cao hơn ở một đoạn nhiễu.
+\emph{(iii) Từ chối kém đi, 3,80 điểm.} NoAns giảm từ 71,71 xuống 59,21 trên 304 câu. Hệ thống
+chỉ từ chối khi \emph{cả 5} đoạn đều null, nên $\tau$ tune cho một đoạn trở nên quá ``dễ dãi'';
+đồng thời 16,81\% câu HasAns vẫn bị từ chối nhầm. Hướng xử lý: tune lại $\tau$ trên val trong
+chính thiết lập top-5.
 
-\paragraph{Thiết lập và metric.}
-Nhóm đánh giá trên \texttt{test1000}, gồm 1.000 câu lấy ngẫu nhiên có phân tầng (seed 42) từ
-test, trong đó 696 câu có đáp án và 304 câu không có. Đây cũng là tập mà các thí nghiệm RAG
-dùng LLM đánh giá. Ngoài EM/F1, nhóm báo cáo:
-\emph{Contain}, tức đáp án chuẩn (đã chuẩn hóa) có nằm trong câu trả lời hay không;
-\emph{F1 từ chối}, coi ``từ chối trên câu NoAns'' là lớp dương;
-\emph{từ chối nhầm}, tức tỉ lệ câu HasAns bị từ chối;
-\emph{trích nguồn đúng}, tức tỉ lệ câu HasAns có đoạn được trích nằm trong các đoạn gốc (câu
-bị từ chối tính là sai);
-và độ trễ trung bình mỗi câu trên một GPU T4 (Kaggle).
-
-\begin{table}[t]
-\centering\small
-\begin{tabular}{@{}lr@{}}
-\toprule
-Metric & E3.8 \\
-\midrule
-EM / F1 & 54,50 / 63,72 \\
-Contain & 60,40 \\
-HasAns F1 & 65,68 \\
-NoAns (EM) & 59,21 \\
-F1 từ chối (P / R) & 59,90 (60,61 / 59,21) \\
-Từ chối nhầm & 16,81 \\
-Trích nguồn đúng & 71,84 \\
-\midrule
-HasAns F1, truy hồi trúng (631) & 71,47 \\
-HasAns F1, truy hồi trượt (65) & 9,48 \\
-\midrule
-Độ trễ (ms): truy hồi + đọc & 35,25 + 98,13 \\
-Độ trễ tổng (ms) & 133,38 \\
-\bottomrule
-\end{tabular}
-\caption{Hybrid RRF (top-5) kết hợp reader XLM-R-large (E1.3) trên \texttt{test1000} (696
-HasAns, 304 NoAns). ``Trúng'' nghĩa là đoạn gốc nằm trong top-5. Một seed (42).}
-\label{tab:reader_results}
-\end{table}
-% TODO(TV2): thêm R@5 của hybrid RRF (E2.7) trên test1000 để đối chiếu với dòng "trúng/trượt".
-
-\paragraph{Kết quả và nhận xét.}
-Bảng~\ref{tab:reader_results} cho kết quả. Mốc so sánh là cùng reader E1.3 được đưa sẵn đoạn
-đúng (``oracle''), chấm trên đúng 1.000 câu của \texttt{test1000}: F1~71,58 (HasAns 71,52;
-NoAns 71,71), gần với số trên toàn bộ test (72,07). Khi phải tự tìm đoạn văn, hệ thống đạt
-F1~63,72, tức thấp hơn oracle 7,86 điểm. Vì mỗi câu đóng góp $1/1000$ vào F1 tổng, khoảng cách
-này tách được chính xác thành ba phần:
-
-\emph{Truy hồi trượt (khoảng 3,2 điểm).} Đoạn gốc nằm trong top-5 ở 631/696 câu HasAns
-(90,66\%). Với 65 câu bị trượt, F1 chỉ còn 9,48, trong khi oracle đạt 58,63 trên chính 65 câu
-này. Mất $65 \times (58{,}63 - 9{,}48)/1000 \approx 3{,}19$ điểm. Lưu ý là các câu bị trượt
-vốn đã khó hơn với reader (58,63 so với 72,85 ở nhóm trúng): câu khó tìm đoạn thường cũng khó
-trích đáp án. Số F1 9,48 còn lớn hơn 0 có thể vì đáp án, hoặc một phần của nó, cũng xuất hiện ở
-đoạn khác. Nhóm chưa kiểm tra giả thuyết này.
-
-\emph{Đoạn nhiễu khi đã trúng (khoảng 0,9 điểm).} Với 631 câu trúng, F1 là 71,47 so với 72,85
-của oracle: mất $631 \times (72{,}85 - 71{,}47)/1000 \approx 0{,}87$ điểm, do reader đôi khi
-chọn span điểm cao hơn ở một trong 4 đoạn nhiễu.
-
-\emph{Từ chối kém hơn khi có nhiều đoạn (khoảng 3,8 điểm).} NoAns giảm từ 71,71 (oracle) xuống
-59,21: mất $304 \times (71{,}71 - 59{,}21)/1000 \approx 3{,}80$ điểm. Ba phần cộng lại
-$3{,}19 + 0{,}87 + 3{,}80 = 7{,}86$, đúng bằng khoảng cách. Đây là nguồn sụt lớn nhất.
-Ngưỡng $\tau$ được tune khi mỗi câu chỉ có một đoạn. Nhưng hệ thống chỉ từ chối khi \emph{cả
-5} đoạn đều null, nên chỉ cần một đoạn nhiễu có span đủ điểm là câu NoAns đã bị trả lời. Cũng vì
-vậy, $\tau$ tune cho từng đoạn trở nên quá ``dễ dãi'' khi có 5 đoạn. Ngược lại, 16,81\% câu
-HasAns vẫn bị từ chối nhầm. Hướng xử lý dự kiến là tune lại $\tau$ trên val \emph{trong chính
-thiết lập top-5}.
-
-\emph{Trích nguồn.} Câu bị từ chối nhầm được tính là trích sai, nên trích nguồn đúng không thể
-vượt $100 - 16{,}81 = 83{,}19\%$. Như vậy, trong các câu HasAns mà hệ thống có trả lời, khoảng
-86\% ($71{,}84/83{,}19$) trích đúng đoạn gốc. Vì reader chỉ trích span có sẵn, mọi câu trả lời
-đều nằm nguyên văn trong đoạn được trích. Reader có thể chọn sai span, nhưng không thể bịa ra
-nội dung ngoài tài liệu.
-
-\emph{So sánh với RAG dùng LLM.} Trên cùng \texttt{test1000} và cùng retriever hybrid top-5,
-RAG sinh bằng Qwen2.5-7B-Instruct 4-bit \citep{qwen2025qwen25} (E3.4, phần của TV3) đạt
-F1~53,66 và trích nguồn đúng 69,40\%, thấp hơn reader (63,72 và 71,84\%). Như vậy, với cùng
-các đoạn truy hồi, reader extractive chính xác hơn LLM 7B 10,06 F1. Độ trễ của E3.4 (khoảng
-5.036~ms/câu, so với 133~ms/câu của reader) chỉ mang tính tham khảo, vì hai lần chạy không ghi
-cùng cấu hình phần cứng.
-% Số liệu: results/rag/E3.4.json (f1, citation_acc, latency); results/rag/E3.8.json.
+\paragraph{Trích nguồn.}
+Câu bị từ chối nhầm được tính là trích sai, nên trích nguồn đúng không thể vượt
+$100 - 16{,}81 = 83{,}19\%$; trong các câu HasAns mà hệ thống có trả lời, khoảng 86\%
+($71{,}84/83{,}19$) trích đúng đoạn gốc.

@@ -3,10 +3,33 @@
 \section{Giới thiệu}
 \label{sec:intro}
 
-% TODO(TV3): động lực (hỏi đáp tiếng Việt, tra cứu quy chế đào tạo), phát biểu bài toán với
-%   đầu vào/đầu ra rõ ràng cho cả hai hệ thống:
-%   - Extractive QA: (câu hỏi, đoạn văn) -> span trong đoạn, hoặc chuỗi rỗng nếu không có đáp án.
-%   - RAG: (câu hỏi, kho tài liệu) -> câu trả lời kèm nguồn, hoặc câu từ chối chuẩn
-%     "Không tìm thấy thông tin trong tài liệu."
-% TODO(TV3): tóm tắt đóng góp (3--4 gạch đầu dòng), mỗi ý trỏ tới mục tương ứng.
-\todo{Giới thiệu: động lực, phát biểu bài toán, đóng góp (TV3).}
+Sinh viên thường phải tra cứu quy chế đào tạo dài hàng chục Điều để trả lời những câu hỏi
+cụ thể như số tín chỉ tối thiểu hay điều kiện tốt nghiệp. Câu trả lời cần đúng và phải chỉ ra
+được căn cứ trong văn bản. Mô hình ngôn ngữ lớn (LLM) trả lời trôi chảy nhưng dễ sinh nội dung
+không có căn cứ, tức ảo giác \citep{ji2023survey}. Truy hồi kết hợp sinh (RAG) giảm rủi ro này
+bằng cách đưa tài liệu liên quan vào ngữ cảnh của bộ sinh \citep{lewis2020rag}. Với tiếng Việt,
+tài nguyên đánh giá còn ít, nên nhóm dùng UIT-ViQuAD 2.0
+\citep{nguyen-etal-2020-vietnamese,nguyen2022vimrc} làm chuẩn định lượng và kho quy chế đào tạo
+làm kịch bản ứng dụng.
+
+Nhóm xây dựng và so sánh hai hệ thống:
+\begin{itemize}
+\item \textbf{Extractive QA.} Đầu vào là câu hỏi $q$ và đoạn văn $c$. Đầu ra là một đoạn con
+  liên tục (span) của $c$, hoặc chuỗi rỗng khi $c$ không chứa đáp án.
+\item \textbf{RAG.} Đầu vào là câu hỏi $q$ và kho tài liệu $\mathcal{D}$. Retriever lấy $k$ đoạn
+  liên quan, LLM sinh câu trả lời ngắn kèm số thứ tự đoạn làm nguồn. Nếu các đoạn không chứa
+  thông tin, hệ thống trả câu từ chối chuẩn ``Không tìm thấy thông tin trong tài liệu.''
+\end{itemize}
+
+\noindent Đóng góp của nhóm gồm:
+\begin{itemize}
+\item Fine-tune XLM-R và PhoBERT cho QA có câu hỏi không đáp án, với cửa sổ trượt, ngưỡng null
+  và căn chỉnh span cho PhoBERT do nhóm tự cài (\S\ref{sec:method_qa}).
+\item Tự cài BM25, kết hợp với dense retrieval qua FAISS và hai cách fusion, đánh giá trên kho
+  ViQuAD và kho quy chế (\S\ref{sec:method_retrieval}, \S\ref{sec:experiments}).
+\item Pipeline RAG có prompt đánh số đoạn, hậu xử lý trích nguồn và từ chối; so sánh
+  closed-book, RAG, oracle, reader trích xuất và QLoRA cho LLM 1.5B
+  (\S\ref{sec:method_rag}, \S\ref{sec:method_lora}).
+\item Gán nhãn ảo giác 6 lớp trên 120 mẫu: RAG giảm tỉ lệ ảo giác từ 68,42\% xuống 31,25\%,
+  nhưng lỗi còn lại tập trung ở câu không có đáp án (\S\ref{sec:hallucination}).
+\end{itemize}

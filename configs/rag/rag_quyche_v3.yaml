@@ -1,0 +1,22 @@
+# E6.2 (bản v3): RAG trên kho Quy chế đào tạo với bộ 85 câu hỏi v3 (72 HasAns / 13 NoAns).
+# Kế thừa rag_quyche.yaml (bản 25 câu cũ, giữ nguyên để tái lập results/rag/E6.2.json) và chỉ
+# đổi retriever sang hybrid tốt nhất của TV2 (weighted alpha=0,5, BM25-word + BGE-M3, chọn trên
+# val ViQuAD) với index dựng trên 145 chunk quy chế.
+# Cần GPU (Qwen2.5-7B 4-bit NF4 qua bitsandbytes): chạy bằng notebooks/colab/run_e62_quyche.ipynb.
+# Lưu ý: RAGPipeline dùng few-shot khi prompt.version != "v0"; khóa prompt.few_shot chỉ để ghi lại.
+base: rag_quyche.yaml
+
+exp_id: E6.2-v3
+description: RAG quy chế v3 (85 câu), hybrid weighted BM25+BGE-M3 + Qwen2.5-7B-Instruct 4-bit
+retriever_config: configs/retrieval/quyche_hybrid_60.yaml   # tên "_60" nhưng qrels là bản 85 câu
+top_k: 5
+
+eval:
+  split: quyche_test
+  subset_file: null
+  references: data/manual/quyche_qa_test.jsonl   # v3: 85 câu
+  qrels: data/processed/qrels/quyche_test.jsonl  # 85 qrels (prepare_quyche.py)
+
+owner: tv3
+output_dir: outputs/rag/E6.2-v3
+results_dir: results/rag

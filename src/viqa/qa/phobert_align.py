@@ -303,8 +303,11 @@ def load_rdrsegmenter(save_dir: str | Path, max_heap_size: str = "-Xmx2g") -> Se
     `py_vncorenlp.VnCoreNLP` tự `os.chdir` sang `save_dir` khi khởi tạo, nên ta trả lại thư
     mục làm việc cũ ngay sau đó (nếu không, mọi đường dẫn tương đối phía sau sẽ sai).
 
-    TODO(TV1): chuyển sang `viqa.text.segment(..., "vncorenlp")` khi TV2 hỗ trợ backend này
-    (hiện `segment` của TV2 báo lỗi với vncorenlp và yêu cầu khởi tạo bên ngoài).
+    TODO(TV1): chuyển sang `viqa.text.segment(..., "vncorenlp")` khi TV2 hỗ trợ backend này.
+    Kiểm tra 04/12/2026: `viqa.text.segment` vẫn ném `RuntimeError` với "vncorenlp" (chỉ có
+    pyvi, underthesea). Để thay được, backend đó cần: khởi tạo `py_vncorenlp` một lần với
+    `save_dir`/`max_heap_size`, tự tải model, khôi phục `os.getcwd()` sau `os.chdir`, và nối
+    các câu của `word_segment` bằng khoảng trắng như hàm dưới đây.
     """
     import py_vncorenlp
 

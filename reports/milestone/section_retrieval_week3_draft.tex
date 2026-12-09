@@ -1,5 +1,8 @@
 % TV2 cung cấp: số thực 27/11/2026; TV1 chọn phần phù hợp giới hạn trang.
-\subsection{Truy hồi: ablation và phân tích lỗi}
+% 03/12/2026 (TV1 biên tập): chuyển thành Phụ lục D; đoạn quy chế cập nhật sang bộ 85 câu (v3,
+% results/retrieval/E6.1.json, E6.3.json); số 60 câu (v2) giữ ở E6.1_quyche60_v2.json.
+\section{Chi tiết truy hồi: ablation, lỗi và kho quy chế}
+\label{app:retrieval}
 Chúng tôi thử 24 cấu hình BM25 trên 3.522 câu validation: bật/tắt 20 từ chức năng cố định,
 $k_1\in\{0.9,1.2,1.5,2.0\}$ và $b\in\{0.5,0.75,0.9\}$.
 Bản tính grid dùng NumPy được đối chiếu điểm và thứ hạng với BM25 tham chiếu;
@@ -33,14 +36,14 @@ Ngoài ra, khớp chuỗi đáp án có thể dương tính giả, chẳng hạn
 Tỷ lệ nhóm lỗi trong mẫu 50 không được ngoại suy thành tỷ lệ toàn bộ test.
 
 \paragraph{Quy chế.}
-Bộ quy chế có 60 câu, gồm 51 HasAns và 9 NoAns. Đánh giá theo Điều duy nhất
-sau khi gộp các Khoản, mẫu số retrieval chỉ gồm 51 HasAns.
-BM25 cấu hình cố định đạt Recall@1 82,35\%, Recall@10 100\%, MRR@10 89,62\%.
-BGE-M3 đạt Recall@1 92,16\%, MRR@10 94,61\%; hybrid weighted $\alpha=0.5$
-(cố định từ validation ViQuAD) đạt Recall@1 94,12\%, MRR@10 96,41\%.
-Recall@10 cả ba hệ thống đều 100\%. Kết quả GPU được tính lại từ run và đối chiếu hash nguồn/code;
-không chọn lại tham số từ test quy chế. Tập nhỏ, chưa suy ra ý nghĩa thống kê từ chênh lệch này.
-E6.3 trên BM25 so sánh theo Điều (51 chunk), Khoản (183), window 200 từ (186);
-Recall@1 lần lượt 82,35/82,35/84,31\% và Recall@10 đều 100\%.
-Đây là so sánh cố định trên test quy chế, không chọn chunking từ test;
-chưa suy ra hiệu quả dense hay ý nghĩa thống kê từ chênh lệch một câu.
+Kho gồm 51 Điều của Quy chế đào tạo đại học ĐHQGHN (2022), chia thành 145 chunk. Bộ câu hỏi v3
+có 85 câu, gồm 72 HasAns và 13 NoAns; đánh giá theo Điều duy nhất sau khi gộp các Khoản, nên
+mẫu số retrieval chỉ gồm 72 HasAns. BM25, BGE-M3 và hybrid weighted $\alpha=0.5$ (cố định từ
+validation ViQuAD) đạt Recall@1 87,50/91,67/95,83\%, MRR@10 92,65/94,38/97,45\%; Recall@10 cả
+ba đều 100\%. Trên 60 câu cũ (v2, 51 HasAns), số tương ứng là Recall@1 82,35/92,16/94,12\%.
+21 câu HasAns mới đều được BM25 xếp đúng Điều ở hạng 1 ($63 - 42$ câu đúng ở R@1 của v3 so
+với v2), tức các câu mới bám sát từ ngữ văn bản. Kết quả GPU được tính lại từ run
+và đối chiếu hash nguồn/code; không chọn lại tham số từ test quy chế. Tập nhỏ, chưa suy ra ý
+nghĩa thống kê từ chênh lệch này.
+E6.3 trên BM25 so sánh theo Điều, Khoản và window 200 từ; Recall@1 lần lượt 87,50/86,11/88,89\%
+và Recall@10 đều 100\%. Đây là so sánh cố định trên test quy chế, không chọn chunking từ test.

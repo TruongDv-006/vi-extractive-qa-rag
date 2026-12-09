@@ -122,7 +122,7 @@ Tokenizer của PhoBERT là loại **chậm, không có `offset_mapping`**, và 
 | Script | Việc làm |
 |---|---|
 | `train_qa.py --config ...` | Seed → tracking → tiền xử lý (theo `model.type`) → huấn luyện → hậu xử lý trên val → ghi τ |
-| `eval_qa.py --config ... --split test [--checkpoint dir\|hub_id]` | Gọi `train.run_eval`: nạp checkpoint tốt nhất → dự đoán val, tune τ → dự đoán test, áp nguyên τ → `qa_metrics.evaluate` → cập nhật `results/qa/<exp_id>.json` (giữ số huấn luyện ở `train_val_metrics`, `history`). Bootstrap CI thêm khi có `evaluation/stats.py` (TV2) |
+| `eval_qa.py --config ... --split test [--checkpoint dir\|hub_id]` | Gọi `train.run_eval`: nạp checkpoint tốt nhất → dự đoán val, tune τ → dự đoán test, áp nguyên τ → `qa_metrics.evaluate` → cập nhật `results/qa/<exp_id>.json` (giữ số huấn luyện ở `train_val_metrics`, `history`). Thêm `ci95: {"exact": [thấp, cao], "f1": [thấp, cao]}` (thang 0–100) bằng `train.bootstrap_ci95` → `stats.bootstrap_ci` (1000 lần lấy mẫu lại câu hỏi, seed config, τ cố định) |
 | `predict_qa.py --checkpoint ... --question ... --context ...` | Chạy thử nhanh, in n-best |
 | `merge_sweep.py --sweep-id E1.7 --param train.learning_rate <files>` | Gộp các lần chạy của một sweep (chỉ split val) thành `results/qa/E1.7.json`, chọn tốt nhất theo F1 val. Mỗi lần chạy E1.7 dùng XLM-R-base, 1 epoch, `save_checkpoint=false`, không chạy `eval_qa`. Sweep lưới truyền nhiều khóa: E1.5 `--param preprocess.max_length preprocess.doc_stride` (XLM-R-base, 1 epoch); E1.6 `--param preprocess.segmenter` (PhoBERT-base, cấu hình E1.2). Cả hai đã cài sẵn trong `RUNS`/`SWEEPS` của `run_qa.ipynb` |
 

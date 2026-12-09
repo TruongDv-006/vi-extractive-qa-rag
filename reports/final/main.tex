@@ -31,6 +31,9 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{xcolor}
+% Hình 1 (sơ đồ hai hệ thống) vẽ bằng TikZ, không cần file hình ngoài.
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
 
 % Hình và bảng sinh từ results/ bằng scripts/report/ (TV2) nằm ở ../shared.
 \graphicspath{{../shared/figures/}{figures/}}
@@ -42,8 +45,7 @@
 \title{Hỏi đáp tiếng Việt: trích xuất câu trả lời và truy hồi kết hợp sinh}
 % TODO(TV1): chốt tiêu đề cuối cùng.
 
-% MSSV lấy từ milestone đã nộp. TODO(TV1): xác nhận lại MSSV của TV1 và TV2
-% (CLAUDE.md §2 vẫn để trống), thêm số nhóm nếu đề yêu cầu.
+% MSSV đã xác nhận ngày 04/12/2026. Thêm số nhóm nếu đề yêu cầu.
 \author{Đinh Văn Trường \\ 24022478 \And
   Đỗ Duy Hưng \\ 24022346 \And
   Nguyễn Tiến Hoan \\ 24022334 \AND

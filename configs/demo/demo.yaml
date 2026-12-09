@@ -12,10 +12,14 @@ corpora:
   quyche:
     name: "Quy chế đào tạo ĐHQGHN (3626/QĐ-ĐHQGHN)"
     corpus: data/processed/corpus/quyche_corpus.jsonl
+    # Phải trỏ tới config có index_dir của kho quy chế. Trước đây dùng chung config ViQuAD
+    # (index_dir outputs/retrieval/bm25_syllable...), nên khi index ViQuAD đã dựng thì chọn
+    # kho quy chế lại truy hồi PID ViQuAD và không tra được đoạn trong corpus quy chế.
+    # Chưa dựng index thì backend tự dựng BM25 âm tiết từ corpus quy chế (chế độ CPU).
     retrievers:
-      bm25: configs/retrieval/bm25_syllable.yaml
-      dense: configs/retrieval/dense_me5_base.yaml
-      hybrid: configs/retrieval/hybrid_rrf.yaml
+      bm25: configs/retrieval/bm25_quyche.yaml      # cùng cấu hình E6.2 (âm tiết, k1 1,5)
+      dense: configs/retrieval/quyche_dense.yaml    # me5-base, index outputs/retrieval/quyche_dense
+      hybrid: configs/retrieval/quyche_hybrid_60.yaml  # E6.1: weighted α=0,5 (BM25 từ + BGE-M3)
 
 readers:
   xlmr_base:

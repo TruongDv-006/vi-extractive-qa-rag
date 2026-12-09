@@ -18,7 +18,8 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-# TODO(TV1): bỏ dòng này khi đã có pyproject.toml và `pip install -e .` (T1-TV2-01).
+# Đã có pyproject.toml nhưng vẫn giữ, theo quy ước chung của scripts/: chạy được trên
+# Kaggle/Colab hoặc máy local mà không cần `pip install -e .`.
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 # Import sau khi thêm src/ vào sys.path (chạy được cả khi chưa `pip install -e .`), nên tắt E402.

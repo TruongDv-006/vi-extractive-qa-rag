@@ -1,0 +1,575 @@
+{
+  "exp_id": "E4.3",
+  "module": "hallucination",
+  "description": "Khả năng từ chối trên câu NoAns, gộp E3.1–E3.8 và E5.1 (base/LoRA × hybrid/oracle)",
+  "owner": "tv3",
+  "date": "2026-12-03",
+  "config_path": "configs/hallucination/E4.3_refusal.yaml",
+  "config": {
+    "seed": 42,
+    "paths": {
+      "data_dir": "data",
+      "processed_dir": "data/processed",
+      "outputs_dir": "outputs",
+      "results_dir": "results"
+    },
+    "wandb": {
+      "project": "viqa-rag",
+      "entity": "",
+      "mode": "online"
+    },
+    "device": "auto",
+    "fp16": true,
+    "num_workers": 2,
+    "text": {
+      "segmenter": "vncorenlp",
+      "tone_normalization": true
+    },
+    "data": {
+      "quyche": {
+        "files": [
+          "3626_21.10.2022quy-che-dao-tao-dai-hoc-tai-dhqghn-ap-dung-tu-khoa-qh2022.pdf"
+        ],
+        "chunk": {
+          "mode": "structure",
+          "max_words": 300,
+          "window": 200,
+          "stride": 100
+        }
+      }
+    },
+    "exp_id": "E4.3",
+    "description": "Khả năng từ chối trên câu NoAns, gộp E3.1–E3.8 và E5.1 (base/LoRA × hybrid/oracle)",
+    "references": "data/processed/viquad/test.jsonl",
+    "qrels": "data/processed/qrels/viquad_test.jsonl",
+    "subset_file": "configs/rag/subsets/test1000_qids.txt",
+    "annotations": "results/hallucination/merged_annotations.jsonl",
+    "output": "results/hallucination/E4.3.json",
+    "systems": [
+      {
+        "name": "E3.1",
+        "result": "results/rag/E3.1.json",
+        "predictions": null,
+        "note": "closed-book Qwen2.5-7B; JSON đã lưu là val_smoke_200 (prompt v0), chỉ có refusal_rate"
+      },
+      {
+        "name": "E3.2",
+        "result": "results/rag/E3.2.json",
+        "predictions": "outputs/rag/E3.2/test.jsonl"
+      },
+      {
+        "name": "E3.3",
+        "result": "results/rag/E3.3.json",
+        "predictions": "outputs/rag/E3.3/test.jsonl"
+      },
+      {
+        "name": "E3.4",
+        "result": "results/rag/E3.4.json",
+        "predictions": "outputs/rag/E3.4/test.jsonl"
+      },
+      {
+        "name": "E3.5",
+        "result": "results/rag/E3.5.json",
+        "predictions": "outputs/rag/E3.5/test.jsonl"
+      },
+      {
+        "name": "E3.6",
+        "result": "results/rag/E3.6.json",
+        "predictions": null
+      },
+      {
+        "name": "E3.7",
+        "result": "results/rag/E3.7.json",
+        "predictions": null
+      },
+      {
+        "name": "E3.8",
+        "result": "results/rag/E3.8.json",
+        "predictions": "outputs/rag/E3.8/test.jsonl"
+      },
+      {
+        "name": "E5.1-base-hybrid",
+        "result": "results/lora/E5.1-base-hybrid.json",
+        "predictions": "outputs/rag/E5.1-base-hybrid/test.jsonl"
+      },
+      {
+        "name": "E5.1-lora-hybrid",
+        "result": "results/lora/E5.1-lora-hybrid.json",
+        "predictions": "outputs/rag/E5.1-lora-hybrid/test.jsonl"
+      },
+      {
+        "name": "E5.1-base-oracle",
+        "result": "results/lora/E5.1-base-oracle.json",
+        "predictions": "outputs/rag/E5.1-base-oracle/test.jsonl"
+      },
+      {
+        "name": "E5.1-lora-oracle",
+        "result": "results/lora/E5.1-lora-oracle.json",
+        "predictions": "outputs/rag/E5.1-lora-oracle/test.jsonl"
+      }
+    ],
+    "e5_1_summary": "results/lora/E5.1.json",
+    "notes": [
+      "E3.1 (closed-book): results/rag/E3.1.json là lượt val_smoke_200 (prompt v0, bộ dò từ chối riêng của run_closed_book_smoke) với refusal_rate = 0, nên trên lượt đó precision không xác định (0/0) và recall = 0; không có metric từ chối test1000 và file dự đoán test1000 không có ở máy này. Số E3.1 duy nhất trên test là bảng phụ annotation_subsample (60 câu của E4.1: 40 HasAns, 20 NoAns), trong đó E3.1 từ chối 41/60 câu, tức lượt test của E3.1 khác hẳn lượt smoke. Không đưa E3.1 vào cùng bảng với các hệ thống test1000.",
+      "E3.2, E3.4, E3.5: file dự đoán test1000 chỉ có trên Kaggle của TV3, nên 4 ô đếm được suy ngược từ recall và false_refusal_rate đã lưu; precision/F1 tính lại từ 4 ô khớp số đã lưu (consistent_with_stored). Chưa tách được false refusal theo truy hồi trúng/trượt cho các hệ thống này.",
+      "E3.3, E3.6, E3.7 chưa có kết quả (not_run).",
+      "Bảng phụ annotation_subsample chỉ có 20 câu NoAns mỗi điều kiện nên dao động lớn: E3.4 trên mẫu có recall 25,00% so với 41,12% trên test1000. Chỉ dùng để mô tả E3.1, không dùng để xếp hạng.",
+      "Metric RAG tính trên test1000 (304 NoAns, 696 HasAns). Từ chối câu HasAns khi retriever không lấy được đoạn đúng là hợp lý (docs/04 §2.3), nên false_refusal_by_retrieval tách hai nhóm này."
+    ]
+  },
+  "git_commit": "0193428-dirty",
+  "hardware": "CPU (không cần GPU: chỉ đọc file dự đoán đã có)",
+  "split": "test1000",
+  "n_examples": 1000,
+  "definition": "Lớp dương = câu NoAns (is_impossible). TP: NoAns và từ chối; FP: HasAns mà từ chối; FN: NoAns mà vẫn trả lời; TN: HasAns và trả lời. Từ chối = abstained hoặc câu trả lời rỗng sau chuẩn hóa (như evaluate_rag). Metric % thang 0–100; null = không xác định (mẫu số 0), khác 0.",
+  "metrics": {
+    "systems": [
+      {
+        "system": "E3.1",
+        "note": "closed-book Qwen2.5-7B; JSON đã lưu là val_smoke_200 (prompt v0), chỉ có refusal_rate",
+        "split": "val_smoke_200",
+        "description": "Closed-book baseline với LLM (Qwen/Qwen2.5-7B-Instruct 4bit)",
+        "source": "stored_json_without_refusal_metrics",
+        "stored_metrics": {
+          "refusal_rate": 0.0,
+          "n_total": 200,
+          "n_has_ans": 134,
+          "n_no_ans": 66
+        }
+      },
+      {
+        "system": "E3.2",
+        "split": "test",
+        "description": "RAG với BM25 syllable + Qwen2.5-7B-Instruct (4-bit NF4)",
+        "confusion": {
+          "tp": 134,
+          "fp": 91,
+          "fn": 170,
+          "tn": 605
+        },
+        "n_total": 1000,
+        "n_has_ans": 696,
+        "n_no_ans": 304,
+        "n_refused": 225,
+        "refusal_rate": 22.5,
+        "refusal_precision": 59.56,
+        "refusal_recall": 44.08,
+        "refusal_f1": 50.66,
+        "false_refusal_rate": 13.07,
+        "consistent_with_stored": true,
+        "max_abs_diff_vs_stored": 0.0,
+        "source": "derived_from_stored_json",
+        "predictions_available_locally": false
+      },
+      {
+        "system": "E3.3",
+        "source": "not_run"
+      },
+      {
+        "system": "E3.4",
+        "split": "test",
+        "description": "RAG với Hybrid RRF + Qwen2.5-7B-Instruct (4-bit NF4)",
+        "confusion": {
+          "tp": 125,
+          "fp": 85,
+          "fn": 179,
+          "tn": 611
+        },
+        "n_total": 1000,
+        "n_has_ans": 696,
+        "n_no_ans": 304,
+        "n_refused": 210,
+        "refusal_rate": 21.0,
+        "refusal_precision": 59.52,
+        "refusal_recall": 41.12,
+        "refusal_f1": 48.64,
+        "false_refusal_rate": 12.21,
+        "consistent_with_stored": true,
+        "max_abs_diff_vs_stored": 0.0,
+        "source": "derived_from_stored_json",
+        "predictions_available_locally": false
+      },
+      {
+        "system": "E3.5",
+        "split": "test",
+        "description": "RAG với Oracle Passage + Qwen2.5-7B-Instruct (4-bit NF4)",
+        "confusion": {
+          "tp": 94,
+          "fp": 14,
+          "fn": 210,
+          "tn": 682
+        },
+        "n_total": 1000,
+        "n_has_ans": 696,
+        "n_no_ans": 304,
+        "n_refused": 108,
+        "refusal_rate": 10.8,
+        "refusal_precision": 87.04,
+        "refusal_recall": 30.92,
+        "refusal_f1": 45.63,
+        "false_refusal_rate": 2.01,
+        "consistent_with_stored": true,
+        "max_abs_diff_vs_stored": 0.0,
+        "source": "derived_from_stored_json",
+        "predictions_available_locally": false
+      },
+      {
+        "system": "E3.6",
+        "source": "not_run"
+      },
+      {
+        "system": "E3.7",
+        "source": "not_run"
+      },
+      {
+        "system": "E3.8",
+        "split": "test",
+        "description": "Hybrid RRF + extractive reader XLM-R-large (E1.3)",
+        "confusion": {
+          "tp": 180,
+          "fp": 117,
+          "fn": 124,
+          "tn": 579
+        },
+        "n_total": 1000,
+        "n_has_ans": 696,
+        "n_no_ans": 304,
+        "n_refused": 297,
+        "refusal_rate": 29.7,
+        "refusal_precision": 60.61,
+        "refusal_recall": 59.21,
+        "refusal_f1": 59.9,
+        "false_refusal_rate": 16.81,
+        "false_refusal_by_retrieval": {
+          "n_has_ans_hit": 631,
+          "n_has_ans_miss": 65,
+          "refused_hit": 80,
+          "refused_miss": 37,
+          "false_refusal_rate_hit": 12.68,
+          "false_refusal_rate_miss": 56.92
+        },
+        "source": "recomputed_from_predictions",
+        "n_predictions_without_reference": 0,
+        "check_vs_evaluate_rag": {
+          "match": true,
+          "mismatches": {}
+        },
+        "check_vs_stored_json": {
+          "match": true,
+          "mismatches": {}
+        }
+      },
+      {
+        "system": "E5.1-base-hybrid",
+        "split": "test",
+        "description": "E5.1, hybrid RRF top-5, Qwen2.5-1.5B-Instruct 4-bit, không adapter (base)",
+        "confusion": {
+          "tp": 44,
+          "fp": 39,
+          "fn": 260,
+          "tn": 657
+        },
+        "n_total": 1000,
+        "n_has_ans": 696,
+        "n_no_ans": 304,
+        "n_refused": 83,
+        "refusal_rate": 8.3,
+        "refusal_precision": 53.01,
+        "refusal_recall": 14.47,
+        "refusal_f1": 22.74,
+        "false_refusal_rate": 5.6,
+        "false_refusal_by_retrieval": {
+          "n_has_ans_hit": 632,
+          "n_has_ans_miss": 64,
+          "refused_hit": 32,
+          "refused_miss": 7,
+          "false_refusal_rate_hit": 5.06,
+          "false_refusal_rate_miss": 10.94
+        },
+        "source": "recomputed_from_predictions",
+        "n_predictions_without_reference": 0,
+        "check_vs_evaluate_rag": {
+          "match": true,
+          "mismatches": {}
+        },
+        "check_vs_stored_json": {
+          "match": true,
+          "mismatches": {}
+        },
+        "check_vs_E5.1_summary": {
+          "match": true,
+          "mismatches": {}
+        }
+      },
+      {
+        "system": "E5.1-lora-hybrid",
+        "split": "test",
+        "description": "E5.1, hybrid RRF top-5, Qwen2.5-1.5B-Instruct 4-bit + adapter QLoRA E5.1",
+        "confusion": {
+          "tp": 212,
+          "fp": 272,
+          "fn": 92,
+          "tn": 424
+        },
+        "n_total": 1000,
+        "n_has_ans": 696,
+        "n_no_ans": 304,
+        "n_refused": 484,
+        "refusal_rate": 48.4,
+        "refusal_precision": 43.8,
+        "refusal_recall": 69.74,
+        "refusal_f1": 53.81,
+        "false_refusal_rate": 39.08,
+        "false_refusal_by_retrieval": {
+          "n_has_ans_hit": 632,
+          "n_has_ans_miss": 64,
+          "refused_hit": 233,
+          "refused_miss": 39,
+          "false_refusal_rate_hit": 36.87,
+          "false_refusal_rate_miss": 60.94
+        },
+        "source": "recomputed_from_predictions",
+        "n_predictions_without_reference": 0,
+        "check_vs_evaluate_rag": {
+          "match": true,
+          "mismatches": {}
+        },
+        "check_vs_stored_json": {
+          "match": true,
+          "mismatches": {}
+        },
+        "check_vs_E5.1_summary": {
+          "match": true,
+          "mismatches": {}
+        }
+      },
+      {
+        "system": "E5.1-base-oracle",
+        "split": "test",
+        "description": "E5.1, oracle (đoạn vàng), Qwen2.5-1.5B-Instruct 4-bit, không adapter (base)",
+        "confusion": {
+          "tp": 29,
+          "fp": 31,
+          "fn": 275,
+          "tn": 665
+        },
+        "n_total": 1000,
+        "n_has_ans": 696,
+        "n_no_ans": 304,
+        "n_refused": 60,
+        "refusal_rate": 6.0,
+        "refusal_precision": 48.33,
+        "refusal_recall": 9.54,
+        "refusal_f1": 15.93,
+        "false_refusal_rate": 4.45,
+        "false_refusal_by_retrieval": {
+          "n_has_ans_hit": 696,
+          "n_has_ans_miss": 0,
+          "refused_hit": 31,
+          "refused_miss": 0,
+          "false_refusal_rate_hit": 4.45,
+          "false_refusal_rate_miss": null
+        },
+        "source": "recomputed_from_predictions",
+        "n_predictions_without_reference": 0,
+        "check_vs_evaluate_rag": {
+          "match": true,
+          "mismatches": {}
+        },
+        "check_vs_stored_json": {
+          "match": true,
+          "mismatches": {}
+        },
+        "check_vs_E5.1_summary": {
+          "match": true,
+          "mismatches": {}
+        }
+      },
+      {
+        "system": "E5.1-lora-oracle",
+        "split": "test",
+        "description": "E5.1, oracle (đoạn vàng), Qwen2.5-1.5B-Instruct 4-bit + adapter QLoRA E5.1",
+        "confusion": {
+          "tp": 179,
+          "fp": 115,
+          "fn": 125,
+          "tn": 581
+        },
+        "n_total": 1000,
+        "n_has_ans": 696,
+        "n_no_ans": 304,
+        "n_refused": 294,
+        "refusal_rate": 29.4,
+        "refusal_precision": 60.88,
+        "refusal_recall": 58.88,
+        "refusal_f1": 59.87,
+        "false_refusal_rate": 16.52,
+        "false_refusal_by_retrieval": {
+          "n_has_ans_hit": 696,
+          "n_has_ans_miss": 0,
+          "refused_hit": 115,
+          "refused_miss": 0,
+          "false_refusal_rate_hit": 16.52,
+          "false_refusal_rate_miss": null
+        },
+        "source": "recomputed_from_predictions",
+        "n_predictions_without_reference": 0,
+        "check_vs_evaluate_rag": {
+          "match": true,
+          "mismatches": {}
+        },
+        "check_vs_stored_json": {
+          "match": true,
+          "mismatches": {}
+        },
+        "check_vs_E5.1_summary": {
+          "match": true,
+          "mismatches": {}
+        }
+      }
+    ],
+    "annotation_subsample": {
+      "E3.1": {
+        "confusion": {
+          "tp": 16,
+          "fp": 25,
+          "fn": 4,
+          "tn": 15
+        },
+        "n_total": 60,
+        "n_has_ans": 40,
+        "n_no_ans": 20,
+        "n_refused": 41,
+        "refusal_rate": 68.33,
+        "refusal_precision": 39.02,
+        "refusal_recall": 80.0,
+        "refusal_f1": 52.46,
+        "false_refusal_rate": 62.5,
+        "n_refusal_vs_human_label_mismatch": 0
+      },
+      "E3.4": {
+        "confusion": {
+          "tp": 5,
+          "fp": 5,
+          "fn": 15,
+          "tn": 35
+        },
+        "n_total": 60,
+        "n_has_ans": 40,
+        "n_no_ans": 20,
+        "n_refused": 10,
+        "refusal_rate": 16.67,
+        "refusal_precision": 50.0,
+        "refusal_recall": 25.0,
+        "refusal_f1": 33.33,
+        "false_refusal_rate": 12.5,
+        "n_refusal_vs_human_label_mismatch": 2
+      }
+    }
+  },
+  "mismatches": {},
+  "notes": [
+    "E3.1 (closed-book): results/rag/E3.1.json là lượt val_smoke_200 (prompt v0, bộ dò từ chối riêng của run_closed_book_smoke) với refusal_rate = 0, nên trên lượt đó precision không xác định (0/0) và recall = 0; không có metric từ chối test1000 và file dự đoán test1000 không có ở máy này. Số E3.1 duy nhất trên test là bảng phụ annotation_subsample (60 câu của E4.1: 40 HasAns, 20 NoAns), trong đó E3.1 từ chối 41/60 câu, tức lượt test của E3.1 khác hẳn lượt smoke. Không đưa E3.1 vào cùng bảng với các hệ thống test1000.",
+    "E3.2, E3.4, E3.5: file dự đoán test1000 chỉ có trên Kaggle của TV3, nên 4 ô đếm được suy ngược từ recall và false_refusal_rate đã lưu; precision/F1 tính lại từ 4 ô khớp số đã lưu (consistent_with_stored). Chưa tách được false refusal theo truy hồi trúng/trượt cho các hệ thống này.",
+    "E3.3, E3.6, E3.7 chưa có kết quả (not_run).",
+    "Bảng phụ annotation_subsample chỉ có 20 câu NoAns mỗi điều kiện nên dao động lớn: E3.4 trên mẫu có recall 25,00% so với 41,12% trên test1000. Chỉ dùng để mô tả E3.1, không dùng để xếp hạng.",
+    "Metric RAG tính trên test1000 (304 NoAns, 696 HasAns). Từ chối câu HasAns khi retriever không lấy được đoạn đúng là hợp lý (docs/04 §2.3), nên false_refusal_by_retrieval tách hai nhóm này."
+  ],
+  "sources": [
+    {
+      "path": "data/processed/viquad/test.jsonl",
+      "role": "nhãn vàng is_impossible (ViQuAD test)",
+      "sha256": "657cc573fe69a4377e6dffdd67e69db66da2714d0b70191f81842655ace36f44"
+    },
+    {
+      "path": "configs/rag/subsets/test1000_qids.txt",
+      "role": "danh sách qid test1000",
+      "sha256": "6dbec64c02d865f683841ffd1e25bdac11bcdfbb62ba7ea8d41e85b69e1b6b0e"
+    },
+    {
+      "path": "data/processed/qrels/viquad_test.jsonl",
+      "role": "qrels test, tách false refusal theo truy hồi",
+      "sha256": "7568f8bc62f8c88351fcaa9a55d7f403f544ab560853e3c8816ada9fdb31f766"
+    },
+    {
+      "path": "results/lora/E5.1.json",
+      "role": "bảng gộp E5.1 (đối chiếu)",
+      "sha256": "cdd3e9eee97d569593f4ed9564b2f2c96199245c3970238dc8b440485c6b5bee"
+    },
+    {
+      "path": "results/rag/E3.1.json",
+      "role": "E3.1: kết quả đã lưu",
+      "sha256": "3f59533a76627b177eb6ff5153d9710c185aac0572a7bd8540d083fa6c7855d9"
+    },
+    {
+      "path": "results/rag/E3.2.json",
+      "role": "E3.2: kết quả đã lưu",
+      "sha256": "6f36ea1bab826e725372e9b0eed1e5c80889b0d1aeaaf8cd5c21b7bf61f337a2"
+    },
+    {
+      "path": "results/rag/E3.4.json",
+      "role": "E3.4: kết quả đã lưu",
+      "sha256": "4ef578760f1081d7d1aa62f0863bf286f2bebb5ad2ecc195a70a0363704c35ac"
+    },
+    {
+      "path": "results/rag/E3.5.json",
+      "role": "E3.5: kết quả đã lưu",
+      "sha256": "d23d27febb14bddcc693ceb7513527b5018b222a406b3190508b5eb58c435473"
+    },
+    {
+      "path": "results/rag/E3.8.json",
+      "role": "E3.8: kết quả đã lưu",
+      "sha256": "ab355f7be8f2ceaeace0cefffc05166b753f35f0cfeccefd5c206859afa48095"
+    },
+    {
+      "path": "outputs/rag/E3.8/test.jsonl",
+      "role": "E3.8: dự đoán dùng để tính lại",
+      "sha256": "b70cac297aa3f53ea25ee88c6b064fb00370fa7fc7aedc00d9b6567063d2ad1c"
+    },
+    {
+      "path": "results/lora/E5.1-base-hybrid.json",
+      "role": "E5.1-base-hybrid: kết quả đã lưu",
+      "sha256": "e76f7efa1b0eb0b83da060b4e0e1494e4e337b4e08ec0f099cd6753f17c68dc1"
+    },
+    {
+      "path": "outputs/rag/E5.1-base-hybrid/test.jsonl",
+      "role": "E5.1-base-hybrid: dự đoán dùng để tính lại",
+      "sha256": "f9ca19801bad16fa6759af5eda14621ed0d16e55dd63320982bd64d46ac147e4"
+    },
+    {
+      "path": "results/lora/E5.1-lora-hybrid.json",
+      "role": "E5.1-lora-hybrid: kết quả đã lưu",
+      "sha256": "a1ba20dce130927f262c43570e7ca5be0fd0426986447ea348a1f12dfa2b3686"
+    },
+    {
+      "path": "outputs/rag/E5.1-lora-hybrid/test.jsonl",
+      "role": "E5.1-lora-hybrid: dự đoán dùng để tính lại",
+      "sha256": "57780297c19d85e15083530d76c316789b0015bbe6c351cae2f6d399610fe482"
+    },
+    {
+      "path": "results/lora/E5.1-base-oracle.json",
+      "role": "E5.1-base-oracle: kết quả đã lưu",
+      "sha256": "4eab0070a31708e0f0fec6ede55ce2997b1972db66e362ca364c510838cc4811"
+    },
+    {
+      "path": "outputs/rag/E5.1-base-oracle/test.jsonl",
+      "role": "E5.1-base-oracle: dự đoán dùng để tính lại",
+      "sha256": "648c9d5d05e4ad31adbc1592f5ed62ec4c461fdb08dec8badf740ee1d0299470"
+    },
+    {
+      "path": "results/lora/E5.1-lora-oracle.json",
+      "role": "E5.1-lora-oracle: kết quả đã lưu",
+      "sha256": "011a13011437648d0dd11d1ca8790b1482dbca14b7c3252c6681cc36eff62f2d"
+    },
+    {
+      "path": "outputs/rag/E5.1-lora-oracle/test.jsonl",
+      "role": "E5.1-lora-oracle: dự đoán dùng để tính lại",
+      "sha256": "fe3b8e06d83b9e55f5403299dda4015d3f1952ca9b2a8601b915b0158eafb502"
+    },
+    {
+      "path": "results/hallucination/merged_annotations.jsonl",
+      "role": "mẫu gán nhãn E4.1 (bảng phụ theo mẫu)",
+      "sha256": "51e46dfd43d82347ec2b43d2eefb30b699d53d62dc430bf074078746a3aa9b17"
+    }
+  ]
+}

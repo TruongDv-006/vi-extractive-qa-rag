@@ -24,6 +24,8 @@ EM/F1 phụ thuộc chuẩn hóa và cách token hóa, không so trực tiếp v
 chấm khác. Citation đúng PID hay answer-contain không chứng minh entailment; đoạn nhiễu
 và đáp án ngắn gây dương tính giả. Phân tích 50 lỗi retrieval có AI hỗ trợ, còn batch
 ảo giác có annotator LLM nên phải khai rõ nguồn nhãn; sự đồng thuận đó không tương đương
-ba người độc lập. Bộ chấm NLI/LLM có thiên lệch và không thay thế thẩm định chuyên gia.
+ba người độc lập. Nhãn E5.1 và phần chấm tay E6.2 trên quy chế chỉ có một annotator LLM, chưa
+có $\kappa$. Bộ chấm NLI/LLM có thiên lệch và không thay thế thẩm định chuyên gia; LLM-judge
+gán mọi mẫu phải tự chấm là có căn cứ (E4.2).
 Độ trễ phụ thuộc phần cứng, cache, warm-up và chiều dài đầu vào; số Kaggle không dự báo
 trực tiếp hiệu năng triển khai. Không dùng chatbot để đưa quyết định học vụ có tính ràng buộc.

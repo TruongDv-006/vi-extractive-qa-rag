@@ -179,7 +179,7 @@ def main() -> None:
         "exp_id": exp_id,
         "module": "rag",
         "description": cfg.get("description", ""),
-        "owner": "tv3",
+        "owner": cfg.get("owner", "tv3"),  # mặc định tv3 như trước; config có thể ghi đè
         "date": datetime.date.today().isoformat(),
         "config_path": str(
             config_path.relative_to(_ROOT_DIR)

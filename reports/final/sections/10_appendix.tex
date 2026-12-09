@@ -3,8 +3,211 @@
 \section{Phụ lục}
 \label{sec:appendix}
 
-% TODO(TV3): prompt đầy đủ (ghi prompt_version).
-% TODO(TV1): siêu tham số đầy đủ QA và QLoRA; bảng ablation chi tiết E1.5--E1.7; phân tích lỗi
-%   E1.3 chi tiết (có thể chuyển từ reports/milestone/appendix_tv1_draft.tex).
-% TODO(TV2): lưới BM25 E2.9, fusion E2.10, đường cong Recall@k.
-\todo{Phụ lục (cả nhóm).}
+% Phần TV2. Số liệu: results/retrieval/E2.9.json, E2.10.json (trials), recall_curves.json;
+% hình ../shared/figures/recall_at_k.pdf sinh bằng scripts/report/make_figures.py.
+\subsection{Chi tiết truy hồi}
+\label{app:retrieval}
+Bảng~\ref{tab:bm25-grid} và~\ref{tab:fusion} là toàn bộ lưới E2.9 và E2.10 trên val
+(3.522 câu); cấu hình mới chọn từ hai lưới chưa được chạy trên test. Hình~\ref{fig:retrieval-final}
+là Recall@$k$ trên test của ba cấu hình tuần 2 trong Bảng~\ref{tab:retrieval-final}.
+
+\begin{table*}[t]
+\centering\footnotesize
+\begin{tabular}{@{}lccc|ccc@{}}
+\toprule
+ & \multicolumn{3}{c|}{Không lọc stopword} & \multicolumn{3}{c}{Lọc 20 từ chức năng} \\
+$k_1$ \textbackslash{} $b$ & 0,5 & 0,75 & 0,9 & 0,5 & 0,75 & 0,9 \\
+\midrule
+0,9 & 92,56 / 80,95 & 92,87 / 81,49 & 92,79 / 81,38 & 92,73 / 80,87 & \textbf{92,96 / 81,25} & 92,76 / 81,19 \\
+1,2 & 92,48 / 80,66 & 92,76 / 80,88 & 92,65 / 80,73 & 92,65 / 80,23 & 92,73 / 80,48 & 92,25 / 80,29 \\
+1,5 & 92,42 / 79,98 & 92,53 / 80,20 & 92,33 / 79,89 & 92,25 / 79,76 & 92,53 / 79,74 & 92,16 / 79,51 \\
+2,0 & 91,88 / 78,89 & 91,91 / 78,97 & 91,57 / 78,49 & 91,82 / 78,67 & 91,71 / 78,76 & 91,40 / 78,26 \\
+\bottomrule
+\end{tabular}
+\caption{E2.9: lưới BM25 (token từ) trên val, mỗi ô là R@10 / MRR@10 (\%). In đậm: cấu hình
+chọn theo R@10 rồi MRR. Ô $k_1=1{,}5$, $b=0{,}75$, không lọc là mặc định (E2.2).}
+\label{tab:bm25-grid}
+\end{table*}
+
+\begin{table}[h]
+\centering\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Fusion & $N=20$ & $N=50$ & $N=100$ \\
+\midrule
+RRF $k_{\mathrm{rrf}}=10$ & 95,94 / 81,70 & 96,25 / 82,05 & \textbf{96,37 / 82,07} \\
+RRF $k_{\mathrm{rrf}}=30$ & 95,68 / 81,22 & 95,29 / 81,12 & 95,40 / 81,13 \\
+RRF $k_{\mathrm{rrf}}=60$ & 95,68 / 81,19 & 94,97 / 80,93 & 94,63 / 80,84 \\
+RRF $k_{\mathrm{rrf}}=100$ & 95,68 / 81,17 & 94,80 / 80,87 & 94,24 / 80,75 \\
+\midrule
+Weighted $\alpha=0{,}3$ & 95,74 / 83,67 & 95,06 / 84,07 & 95,77 / 84,27 \\
+Weighted $\alpha=0{,}5$ & 96,08 / 83,95 & 96,17 / 84,37 & 96,22 / 84,89 \\
+Weighted $\alpha=0{,}7$ & 95,12 / 79,66 & 94,01 / 80,65 & 94,24 / 81,16 \\
+\bottomrule
+\end{tabular}
+\caption{E2.10: fusion BM25 từ + BGE-M3 trên val (replay từ run đã lưu), mỗi ô là R@10 /
+MRR@10 (\%); $N$ là số ứng viên lấy từ mỗi retriever. In đậm: cấu hình chọn theo R@10. Bảng
+chính (Bảng~\ref{tab:retrieval-final}) dùng RRF $k_{\mathrm{rrf}}=60$ và weighted
+$\alpha=0{,}5$, cùng $N=100$.}
+\label{tab:fusion}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{recall_at_k.pdf}
+\caption{Recall@$k$ trên test ViQuAD (3.814 câu) của BM25 từ (E2.2), BGE-M3 (E2.5) và hybrid
+weighted (E2.8), cấu hình tuần 2 cố định; không chọn tham số từ đường cong này.}
+\label{fig:retrieval-final}
+\end{figure}
+
+% Phần TV1. Số liệu: results/qa/E1.{1,2,3,4,8}.json (config, runtime_minutes, history),
+% results/qa/E1.{5,6,7}.json (runs), results/qa/E1.3_breakdown.json, results/lora/E5.1_train.json,
+% configs/lora/qwen2.5-1.5b_qlora.yaml.
+\subsection{Chi tiết Extractive QA}
+\label{app:qa}
+
+\paragraph{Siêu tham số.}
+Bảng~\ref{tab:qa-hparams} bổ sung cho Mục~\ref{sec:experiments}. Mọi lần chạy dùng warmup
+10\% rồi giảm tuyến tính, weight decay 0,01, cắt gradient 1,0, câu hỏi tối đa 64 token,
+n-best 20 và span tối đa 30 token. F1 val tăng đều qua các epoch ở mọi lần chạy, nên cả bốn
+mô hình E1.1--E1.4 đều chọn epoch cuối.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Base & Large \\
+\midrule
+Learning rate & 3e-5 & 1,5e-5 \\
+Số epoch & 3 & 2 \\
+Batch hiệu dụng & 16 & 4 $\times$ 8 = 32 \\
+Gradient checkpointing & không & có \\
+Thời gian (phút) & 33,2 ; 21,5 & 89,5 ; 64,2 \\
+\bottomrule
+\end{tabular}
+\caption{Siêu tham số Extractive QA. Base: E1.1, E1.2 (E1.8 giống E1.2, 21,8 phút); large:
+E1.3, E1.4. Thời gian huấn luyện ghi theo thứ tự XLM-R ; PhoBERT, trên một GPU T4.}
+\label{tab:qa-hparams}
+\end{table}
+
+\begin{table}[h]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Cấu hình (val) & F1 & \begin{tabular}[b]{@{}c@{}}HasAns\\F1\end{tabular} & NoAns \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{E1.7: XLM-R-base, 1 epoch, learning rate}} \\
+2e-5 & 53,35 & 61,40 & 36,93 \\
+3e-5 & \textbf{55,10} & 62,96 & \textbf{39,09} \\
+5e-5 & 54,87 & \textbf{68,80} & 26,49 \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{E1.5: XLM-R-base, 1 epoch, max\_length $\times$ stride}} \\
+$256 \times 64$  & 54,85 & 60,59 & 43,14 \\
+$256 \times 128$ & 54,44 & 59,69 & 43,74 \\
+$384 \times 64$  & 54,47 & 59,55 & \textbf{44,09} \\
+$384 \times 128$ & \textbf{55,22} & 64,33 & 36,67 \\
+$512 \times 64$  & 54,88 & 62,66 & 39,00 \\
+$512 \times 128$ & 54,30 & \textbf{66,33} & 29,77 \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{E1.6: PhoBERT-base-v2, cấu hình E1.2}} \\
+Có tách từ (RDRSegmenter) & \textbf{70,90} & \textbf{68,57} & \textbf{75,67} \\
+Không tách từ (âm tiết)   & 66,44 & 67,89 & 63,50 \\
+\bottomrule
+\end{tabular}
+\caption{Ablation Extractive QA trên val (3.522 câu); $\tau$ tune riêng cho từng cấu hình.
+Một seed (42).}
+\label{tab:qa-ablation}
+\end{table}
+
+\paragraph{PhoBERT-large thấp hơn PhoBERT-base-v2.}
+Theo model card, \texttt{phobert-large} chỉ được pretrain trên 20GB văn bản như bản
+\texttt{phobert-base} gốc \citep{nguyen-tuan-nguyen-2020-phobert}, còn \texttt{phobert-base-v2}
+được pretrain thêm 120GB văn bản OSCAR \citep{vinai-phobert-repo}. E1.8 (\texttt{phobert-base}
+v1, cấu hình E1.2) đạt F1 test 69,65 (val 70,34), thấp hơn v2 1,23 F1, tức dữ liệu pretrain
+giải thích phần lớn chênh lệch 1,52 F1 giữa E1.2 và E1.4. Ngoài ra, bản large chỉ chạy 2 epoch
+với batch 32 nên có ít bước cập nhật hơn khoảng 3 lần, và F1 val của E1.4 vẫn tăng ở epoch cuối
+(66,36 lên 70,42). Vì vậy việc PhoBERT-large chỉ ngang \texttt{phobert-base} v1 (69,36 so với
+69,65) chưa đủ để kết luận về ảnh hưởng của kích thước.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{qa_f1_by_question_type.pdf}
+\caption{F1 của XLM-R-large (E1.3) trên test theo loại câu hỏi
+(\texttt{results/qa/E1.3\_breakdown.json}).}
+\label{fig:qa-qtype}
+\end{figure}
+
+\subsection{Ví dụ đầu ra bổ sung}
+\label{app:examples}
+% Chuyển từ Mục 5 (Ví dụ đầu ra) để giữ thân bài trong 8 trang.
+% Nguồn: results/hallucination/merged_annotations.jsonl (mã sample_id).
+\emph{Tốt} (s0027, E3.4): câu hỏi hai thực thể; mô hình trả đủ cả hai kèm hướng địa lý lấy
+từ đoạn. Đáp án đúng nhưng dài hơn span gold, nên EM bằng 0; đây là lý do nhóm báo thêm Contain.
+\emph{Xấu} (s0038, s0104, s0105, E3.1): khi không có tài liệu, mô hình 7B đôi khi chèn chữ
+Hán vào giữa câu trả lời tiếng Việt, và hai trong ba câu này là sai bịa.
+
+\subsection{Chi tiết QLoRA (E5.1)}
+\label{app:lora}
+Lượng tử hóa NF4 có double quantization, tính toán fp16, \texttt{attn\_implementation} là
+SDPA (T4 không có FlashAttention-2), optimizer \texttt{paged\_adamw\_8bit}, gom chuỗi theo độ
+dài. Adapter gắn vào \texttt{q,k,v,o\_proj} và \texttt{gate,up,down\_proj}. Độ dài mẫu SFT
+train có trung vị 1.232 token; phần trả lời trung bình 16,42 token, nên mask loss
+khiến chỉ khoảng 1\% token của mỗi chuỗi đóng góp vào gradient. Loss train 0,200, loss val tốt
+nhất 0,164 ở bước cuối (494). Eval khi huấn luyện dùng batch 1, vì logits fp32 với từ vựng
+151.936 token gây hết bộ nhớ ở batch 4.
+
+% Phần TV3. Nguồn: src/viqa/generation/prompts.py (SYSTEM_RAG_V1, FEW_SHOT_RAG_V1,
+% SYSTEM_CLOSED_BOOK_V0), chép nguyên văn; chỉ đổi dấu ngoặc kép sang kiểu LaTeX.
+\subsection{Prompt sinh câu trả lời}
+\label{sec:appendix_prompt}
+Prompt được ghép thành danh sách message (system, few-shot, user) rồi đưa qua chat template
+của Qwen2.5. Mọi lượt RAG 7B (E3.2--E3.5, E6.2) dùng \texttt{prompt\_version = v1} có
+few-shot; E5.1 dùng v1 không few-shot; closed-book E3.1 dùng v0.
+
+\paragraph{System, v1 (RAG và oracle).}
+\begin{quote}\small
+Bạn là trợ lý hỏi đáp tiếng Việt chính xác và trung thực. Nhiệm vụ của bạn là chỉ sử dụng
+thông tin có trong các đoạn tài liệu được cung cấp để trả lời câu hỏi. Quy tắc bắt buộc:\newline
+1. Trả lời ngắn gọn nhất có thể (chỉ một cụm từ hoặc một câu ngắn).\newline
+2. Kèm theo số thứ tự của đoạn tài liệu chứa thông tin chứng minh câu trả lời trong ngoặc
+vuông, ví dụ: [1] hoặc [2].\newline
+3. Tuyệt đối không suy diễn hay sử dụng kiến thức bên ngoài tài liệu.\newline
+4. Nếu tài liệu không chứa thông tin để trả lời, chỉ trả lời duy nhất: ``Không tìm thấy thông
+tin trong tài liệu.''
+\end{quote}
+
+\paragraph{Few-shot, v1 (nhóm tự soạn, không lấy từ test).}
+\begin{quote}\small
+\textbf{User:} Tài liệu:\newline
+[1] (Nguyễn Du) Nguyễn Du (1765 -- 1820), tên chữ là Tố Như, hiệu Thanh Hiên, là một nhà
+thơ, nhà văn hóa lớn thời Lê mạt Nguyễn sơ, tác giả của kiệt tác Truyện Kiều.\newline
+Câu hỏi: Nguyễn Du sinh năm nào?\newline
+Trả lời:\newline
+\textbf{Assistant:} 1765 [1]\newline
+\textbf{User:} Tài liệu:\newline
+[1] (Sao Hỏa) Sao Hỏa là hành tinh thứ tư tính từ Mặt Trời trong Hệ Mặt Trời, thường được
+gọi là Hành tinh Đỏ do có nhiều sắt oxit trên bề mặt.\newline
+Câu hỏi: Sao Hỏa có bao nhiêu vệ tinh tự nhiên?\newline
+Trả lời:\newline
+\textbf{Assistant:} Không tìm thấy thông tin trong tài liệu.
+\end{quote}
+
+\paragraph{User, v1 (câu hỏi thật).}
+\begin{quote}\small
+Tài liệu:\newline
+[1] (\emph{tiêu đề}) \emph{nội dung đoạn 1}\newline
+\ldots\newline
+[$k$] (\emph{tiêu đề}) \emph{nội dung đoạn $k$}\newline
+Câu hỏi: \emph{câu hỏi}\newline
+Trả lời:
+\end{quote}
+
+\paragraph{Closed-book, v0.}
+\begin{quote}\small
+\textbf{System:} Bạn là trợ lý hỏi đáp tiếng Việt. Trả lời ngắn gọn câu hỏi sau (một cụm từ
+hoặc một câu). Nếu không biết chắc, chỉ trả lời: ``Tôi không biết.''\newline
+\textbf{User:} Câu hỏi: \emph{câu hỏi}\newline
+Trả lời:
+\end{quote}

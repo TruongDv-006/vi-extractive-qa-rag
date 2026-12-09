@@ -1,88 +1,17 @@
 % =====================================================================
-% BẢN NHÁP PHẦN EXTRACTIVE QA (METHOD & EXPERIMENTS) CHO BÁO CÁO MILESTONE
-% Task: T2-ALL-05 (phần của TV1). Người viết và biên tập: Trường (TV1).
-% Dùng: \input{section_qa_draft} trong reports/milestone/main.tex (XeLaTeX, cần booktabs;
-% không cần amsmath).
-% Mọi số liệu lấy từ results/qa/E1.{1,2,3,4,5,6,7}.json, results/qa/E1.3_breakdown.json và
-% data/README.md (data card).
-% Quy ước số: dấu phẩy thập phân, dấu chấm phân cách hàng nghìn (giống proposal).
+% PHẦN KẾT QUẢ EXTRACTIVE QA CHO BÁO CÁO MILESTONE (bản rút gọn cho giới hạn 4 trang)
+% Người viết và biên tập: Trường (TV1). Phương pháp (loss, cửa sổ trượt, hậu xử lý, căn chỉnh
+% PhoBERT) đã chuyển sang appendix_tv1_draft.tex (Phụ lục A).
+% Số liệu: results/qa/E1.{1,2,3,4,5,6,7,8}.json, results/qa/E1.3_breakdown.json.
+% Quy ước số: dấu phẩy thập phân, dấu chấm phân cách hàng nghìn.
 % =====================================================================
 
-\subsection{Hệ thống 1: Extractive QA}
-\label{sec:method_qa}
-
-\paragraph{Kiến trúc và hàm mất mát.}
-Cặp (câu hỏi $q$, đoạn văn $c$) được ghép thành
-\texttt{<s>}~$q$~\texttt{</s></s>}~$c$~\texttt{</s>} và đưa qua encoder pretrained
-(XLM-R \citep{conneau-etal-2020-unsupervised} hoặc PhoBERT
-\citep{nguyen-tuan-nguyen-2020-phobert}). Span head do nhóm tự cài là một lớp tuyến tính
-$d \to 2$ (sau dropout 0,1) cho mỗi token $i$ hai logit $s_i$ (bắt đầu) và $e_i$ (kết thúc),
-như ở BERT \citep{devlin-etal-2019-bert}; token padding bị gán logit $-10^4$. Với nhãn
-$(y_s, y_e)$, loss (tính bằng float32 để ổn định khi huấn luyện fp16) là
-\begin{equation}
-  \mathcal{L} = -\frac{1}{2}\big(\log \mathrm{softmax}(s)_{y_s} + \log \mathrm{softmax}(e)_{y_e}\big).
-  \label{eq:qa_loss}
-\end{equation}
-Theo SQuAD~2.0 \citep{rajpurkar-etal-2018-know}, câu không có đáp án có nhãn
-$y_s = y_e = 0$ (token CLS), nên $s_0 + e_0$ đóng vai trò \emph{null score}.
-
-\paragraph{Cửa sổ trượt.}
-Đoạn dài được chia thành các cửa sổ \texttt{max\_length}~384 (XLM-R) hoặc 256 (PhoBERT),
-chồng lấn 128 token; câu hỏi lặp lại ở mọi cửa sổ. Theo data card, 5,75\% cặp vượt 384 token
-XLM-R và 11,13\% cặp vượt 256 token PhoBERT. Cửa sổ không chứa \emph{trọn} đáp án cũng có
-nhãn $(0, 0)$.
-% Ghi chú cho bản cuối: nhóm tự chia cửa sổ vì return_overflowing_tokens (tokenizers 0.23) chỉ
-% trả một phần overflow cho cặp câu, làm mất cuối đoạn mà không báo lỗi (preprocess.py).
-
-\paragraph{Hậu xử lý và ngưỡng null.}
-Trong mỗi cửa sổ, nhóm xét 20 vị trí bắt đầu và 20 vị trí kết thúc có logit cao nhất, giữ
-cặp $(i, j)$ thuộc ngữ cảnh với $i \le j$, $j - i + 1 \le 30$, điểm $s_i + e_j$; ứng viên của
-mọi cửa sổ được gộp và khử trùng theo vị trí ký tự (n-best). Null score lấy \emph{min} qua các
-cửa sổ, $s_\mathrm{null} = \min_w (s^{(w)}_0 + e^{(w)}_0)$, vì chỉ cần một cửa sổ ``tin''
-có đáp án. Mô hình trả rỗng khi $s_\mathrm{null} - s_\mathrm{best} > \tau$; $\tau$ được chọn
-để cực đại F1 trên \textbf{val} (quét một lượt theo thứ tự null odds, thích nghi từ script
-đánh giá SQuAD~2.0) rồi \emph{áp nguyên} cho test. Khi quét, nhóm dùng span tốt nhất
-\emph{chưa áp ngưỡng} (nếu không, câu HasAns đang bị trả rỗng bị tính 0 điểm và $\tau$ bị
-lệch), và gán cho trạng thái ``trả rỗng hết'' một $\tau$ nhỏ hơn mọi null odds thay vì 0 như
-script gốc.
-
-\paragraph{Căn chỉnh span cho PhoBERT.}
-PhoBERT cần input đã tách từ bằng RDRSegmenter của VnCoreNLP \citep{vu-etal-2018-vncorenlp}
-(\emph{Hà\_Nội là thủ\_đô}), nhưng tokenizer của nó không có \texttt{offset\_mapping}.
-Nhóm tự cài chuỗi căn chỉnh ký tự $\leftrightarrow$ từ $\leftrightarrow$ subword: đi một lượt
-trên chuỗi gốc để tìm vị trí ký tự của từng từ, tokenize BPE từng từ và cho mọi subword mang
-offset của từ chứa nó; phần còn lại (cửa sổ, gán nhãn, hậu xử lý) dùng chung với XLM-R, và
-EM/F1 luôn tính trên văn bản gốc chưa tách từ. Hai xử lý là cần thiết: \emph{thống nhất vị trí
-dấu thanh} khi khớp, vì RDRSegmenter đổi ``Cộng hòa'' thành ``Cộng\_hoà'' (phép biến đổi giữ
-nguyên độ dài nên offset vẫn đúng); và \emph{tách dấu câu dính chữ} (``Ý.'', ``dặm.Mỗi''),
-trừ dấu giữa hai chữ số (``8.435.700''). Trên 1.000 câu train lấy ngẫu nhiên (669 câu có đáp
-án), 98,95\% đáp án được khôi phục đúng nguyên văn, không đáp án nào bị mất; bỏ xử lý dấu thanh
-thì còn 96,86\% và mất 9 đáp án.
-
-\paragraph{Tự cài và thư viện.}
-Nhóm tự cài span head và loss~(\ref{eq:qa_loss}) (không dùng
-\texttt{AutoModelForQuestionAnswering}), cửa sổ trượt, căn chỉnh PhoBERT, hậu xử lý và chọn
-$\tau$, vòng lặp huấn luyện (không dùng \texttt{Trainer}) và metric EM/F1. Thư viện:
-encoder và tokenizer (\texttt{transformers}), AdamW và fp16 (PyTorch), RDRSegmenter
-(\texttt{py\_vncorenlp}), W\&B.
-
-% =====================================================================
-\subsection{Thí nghiệm Extractive QA}
+\subsection{Extractive QA}
 \label{sec:exp_qa}
-
-\paragraph{Dữ liệu, metric và thiết lập.}
-Trên UIT-ViQuAD~2.0 \citep{nguyen-etal-2020-vietnamese,nguyen2022vimrc}, val (3.522 câu,
-14 bài) được tách từ train theo \emph{bài viết} để tránh rò rỉ đoạn văn; train còn 24.932 câu;
-test là dev chính thức (3.814 câu, 30,44\% không có đáp án). EM/F1 tính trên âm tiết sau
-chuẩn hóa NFC, thống nhất dấu thanh, chữ thường, bỏ dấu câu; báo cáo riêng HasAns (F1) và NoAns
-(EM). Mốc dưới là baseline \emph{luôn trả rỗng} (EM~=~F1~=~30,44 trên test). Mọi lần chạy dùng
-AdamW, fp16 (T4 không hỗ trợ bf16), seed 42 và một GPU T4 trên Kaggle; mỗi epoch đánh giá trên
-val và giữ checkpoint có F1 val cao nhất. Siêu tham số và cách chọn epoch ở
-Phụ lục~\ref{app:tv1_qa} (Bảng~\ref{tab:qa_hparams}).
 
 \begin{table}[t]
 \centering\footnotesize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
 Mô hình & EM & F1 & \begin{tabular}[b]{@{}c@{}}HasAns\\F1\end{tabular} & NoAns & $\tau$ \\
@@ -93,56 +22,30 @@ XLM-R-base & 53,46 & 62,59 & 65,22 & 56,59 & $0{,}27$ \\
 PhoBERT-base-v2 & 60,88 & 70,88 & \textbf{73,59} & 64,69 & $-0{,}31$ \\
 XLM-R-large & \textbf{62,51} & \textbf{72,07} & 72,32 & \textbf{71,49} & $-1{,}28$ \\
 PhoBERT-large & 59,02 & 69,36 & 69,85 & 68,22 & $-1{,}47$ \\
+PhoBERT-base (v1) & 59,57 & 69,65 & 71,75 & 64,86 & $-1{,}88$ \\
 \bottomrule
 \end{tabular}
-\caption{Extractive QA trên test (dev chính thức UIT-ViQuAD~2.0, 3.814 câu); bốn mô hình lần
-lượt là E1.1--E1.4. NoAns là EM trên câu không có đáp án; $\tau$ được chọn trên val. Một seed
-(42).}
+\caption{Extractive QA trên test (3.814 câu); năm mô hình lần lượt là E1.1--E1.4, E1.8.
+NoAns: EM trên câu không có đáp án; $\tau$ chọn trên val. Một seed (42).}
 \label{tab:qa_results}
 \end{table}
-% TODO(TV1): thêm khoảng tin cậy bootstrap 95% (và paired bootstrap E1.2 vs E1.4) khi TV2
-% merge evaluation/stats.py; chưa có CI thì chưa khẳng định khác biệt nhỏ là có ý nghĩa.
 
-\paragraph{Kết quả.}
-Bảng~\ref{tab:qa_results} cho kết quả test. Mọi mô hình vượt xa baseline luôn trả rỗng;
-XLM-R-large tốt nhất (F1~72,07, EM~62,51) và có NoAns cao nhất (71,49). F1 val của
-E1.1--E1.4 lần lượt là 64,37; 70,58; 74,59; 70,42, cùng thứ hạng với test. Sweep lr trên
-XLM-R-base (E1.7, 1 epoch, val) xác nhận lr~3e-5 (F1 55,10, so với 53,35 và 54,87 ở 2e-5 và
-5e-5).
+Bảng~\ref{tab:qa_results}: mọi mô hình vượt xa baseline luôn trả rỗng; XLM-R-large
+\citep{conneau-etal-2020-unsupervised} tốt nhất (F1~72,07) và có NoAns cao nhất. F1 val của
+E1.1--E1.4 (64,37; 70,58; 74,59; 70,42) cùng thứ hạng với test. \emph{Ở cấp base, PhoBERT-base-v2
+\citep{nguyen-tuan-nguyen-2020-phobert} hơn XLM-R-base 8,3 F1}, hơn ở cả HasAns lẫn NoAns, dù
+cửa sổ chỉ 256 token. \emph{Tăng kích thước giúp XLM-R} (+9,5 F1), chủ yếu nhờ NoAns.
+\emph{PhoBERT-large thấp hơn PhoBERT-base-v2 1,52 F1}, nhưng hai mô hình khác cả dữ liệu
+pretrain (v2 được pretrain thêm 120GB \citep{vinai-phobert-repo}); E1.8 (base v1, cấu hình E1.2)
+thấp hơn v2 1,23 F1, nên phần lớn chênh lệch đến từ dữ liệu pretrain chứ không phải kích thước.
+$\tau$ tối ưu khác nhau rõ giữa các mô hình, nên phải tune riêng cho từng checkpoint.
 
-\paragraph{Thảo luận.}
-\emph{PhoBERT-base-v2 hơn XLM-R-base 8,3 F1}, hơn ở cả HasAns (+8,4) lẫn NoAns (+8,1): ở
-cấp base, mô hình đơn ngữ với input tách từ thắng mô hình đa ngữ dù cửa sổ chỉ 256 token.
-\emph{Tăng kích thước có lợi cho XLM-R} (+9,5 F1), nhưng HasAns F1 của XLM-R-large vẫn thấp
-hơn PhoBERT-base-v2; lợi thế của nó chủ yếu đến từ NoAns. \emph{PhoBERT-large thấp hơn
-PhoBERT-base-v2 1,5 F1}, nhưng hai mô hình khác nhau cả kích thước lẫn dữ liệu pretrain
-(\texttt{phobert-base-v2} được pretrain thêm 120GB văn bản \citep{vinai-phobert-repo}), nên
-kết quả này \textbf{không} cho thấy mô hình lớn hơn kém hơn. Để tách hai yếu tố, nhóm chạy
-\texttt{phobert-base} v1 với đúng cấu hình E1.2 (E1.8): F1 test 69,65, thấp hơn v2 1,23, nên
-phần lớn khoảng cách đến từ dữ liệu pretrain (phân tích ở Phụ lục~\ref{app:tv1_qa}).
-% Số liệu: results/qa/E1.8.json.
-\emph{NoAns là điểm yếu chung} (56,59--71,49 trên test), và $\tau$ tối ưu khác nhau rõ giữa các
-mô hình ($0{,}27$ đến $-1{,}47$), nên phải tune riêng cho từng checkpoint.
-
-\paragraph{Ablation (E1.5, E1.6; val).}
-Độ dài cửa sổ và stride gần như không đổi F1 tổng (sáu cấu hình trong 54,30--55,22; tốt nhất
-là $384 \times 128$ đang dùng), nhưng cửa sổ dài hơn đổi NoAns lấy HasAns. Bỏ tách từ cho
-PhoBERT làm F1 giảm 4,46 (70,90 xuống 66,44), gần như toàn bộ ở NoAns (75,67 xuống 63,50).
-Chi tiết ở Phụ lục~\ref{app:tv1_qa}, Bảng~\ref{tab:qa_ablation}.
-% Số liệu: results/qa/E1.5.json, results/qa/E1.6.json (runs). Chỉ split val.
-
-\paragraph{Phân tích lỗi (E1.3, test).}
-Trên 3.814 câu, 40,74\% đúng hoàn toàn; lỗi lớn nhất là \emph{lệch biên span} (15,00\%), rồi
-\emph{trả rỗng nhầm} câu có đáp án (12,06\%) và \emph{trả lời} câu không có đáp án (8,68\%);
-chọn hẳn sai chỗ chỉ 1,76\%. Trong các loại câu hỏi có tên, câu \emph{ở đâu}, \emph{tại sao},
-\emph{như thế nào} có F1 thấp nhất (66,18; 66,65; 67,38), câu hỏi thời gian và số lượng cao nhất (79,89; 76,02)
-(Hình~\ref{fig:qa_f1_qtype}, Phụ lục~\ref{app:tv1_qa}); đáp án từ 21 âm tiết trở lên chỉ đạt
-F1 58,55.
-% Số liệu: results/qa/E1.3_breakdown.json (confusion, by_question_type, by_answer_length).
-
-\paragraph{Hạn chế.}
-(i) PhoBERT dự đoán ở mức từ nên không biểu diễn được đáp án có biên nằm giữa một từ ghép
-(5 ca trong mẫu căn chỉnh, vd. \emph{lý\_do}); 2 ca lệch khác do nhãn gốc bị cắt cụt
-(``giải giáp quân Nhậ''). (ii) Một seed, chưa có khoảng tin cậy bootstrap. (iii) Bản large
-chỉ chạy 2 epoch nên có thể chưa hội tụ.
-% TODO(TV1): bổ sung CI khi có evaluation/stats.py (TV2).
+\paragraph{Ablation và phân tích lỗi.}
+Sweep lr (E1.7, val) chọn 3e-5. Sáu cấu hình cửa sổ $\times$ stride của XLM-R-base (E1.5, val)
+chỉ trong 54,30--55,22 F1, mặc định $384 \times 128$ tốt nhất. Bỏ tách từ cho PhoBERT (E1.6,
+val) làm F1 giảm từ 70,90 xuống 66,44, gần như toàn bộ ở NoAns. Với E1.3 trên test, 40,74\%
+câu đúng hoàn toàn; lỗi lớn nhất là lệch biên span (15,00\%), rồi trả rỗng nhầm câu có đáp án
+(12,06\%) và trả lời câu không có đáp án (8,68\%). Chi tiết ở Phụ lục~\ref{app:tv1_qa}.
+% Số liệu: results/qa/E1.5.json, E1.6.json (runs, val), E1.7.json, E1.8.json,
+% E1.3_breakdown.json (confusion).
+% TODO(TV1): thêm khoảng tin cậy bootstrap 95% khi có evaluation/stats.py (TV2).

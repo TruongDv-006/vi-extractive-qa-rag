@@ -13,7 +13,7 @@ import pytest
 from transformers import AutoTokenizer, RobertaConfig, XLMRobertaConfig
 
 from viqa.qa.model import SpanQAModel
-from viqa.qa.train import run, run_eval, subsample
+from viqa.qa.train import bootstrap_ci95, run, run_eval, subsample
 
 SAMPLES = Path(__file__).resolve().parents[1] / "data" / "samples" / "viquad_sample.jsonl"
 TOKENIZER = "FacebookAI/xlm-roberta-base"
@@ -24,6 +24,24 @@ def test_subsample_is_deterministic() -> None:
     a, b = subsample(recs, 0.2, 42), subsample(recs, 0.2, 42)
     assert a == b and len(a) == 20
     assert subsample(recs, 1.0, 42) is recs
+
+
+def test_bootstrap_ci95_brackets_point_estimate() -> None:
+    # 4 câu: 2 đúng hẳn, 1 sai hẳn, 1 NoAns trả rỗng (đúng) → EM = 75, F1 = 75.
+    recs = [
+        {"qid": "a", "answers": {"text": ["Hà Nội"]}},
+        {"qid": "b", "answers": {"text": ["1945"]}},
+        {"qid": "c", "answers": {"text": ["sông Hồng"]}},
+        {"qid": "d", "answers": {"text": []}, "is_impossible": True},
+    ]
+    preds = {"a": "Hà Nội", "b": "1945", "c": "Huế", "d": ""}
+    ci = bootstrap_ci95(preds, recs, n=200, seed=42)
+    assert set(ci) == {"exact", "f1"}
+    for low, high in ci.values():
+        assert 0.0 <= low <= 75.0 <= high <= 100.0  # thang 0–100, bao điểm ước lượng
+    assert ci == bootstrap_ci95(preds, recs, n=200, seed=42)  # cùng seed → cùng kết quả
+    perfect = bootstrap_ci95({"a": "Hà Nội"}, recs[:1], n=50)
+    assert perfect == {"exact": [100.0, 100.0], "f1": [100.0, 100.0]}
 
 
 @pytest.fixture(scope="module")
@@ -91,6 +109,8 @@ def test_run_eval_uses_val_threshold_on_test(tokenizer, tmp_path: Path) -> None:
     assert "train_val_metrics" in result and "history" in result  # giữ thông tin huấn luyện
     assert "null_threshold_used" not in result and "train_null_threshold" in result
     assert result["eval_config"]["postprocess"]["null_threshold"] == "auto"
+    low, high = result["ci95"]["f1"]
+    assert low <= result["metrics"]["f1"] <= high  # CI bootstrap bao F1 test
     for name in ("predictions_test.json", "null_odds_test.json", "nbest_test.jsonl"):
         assert (tmp_path / "out" / name).exists()
 
