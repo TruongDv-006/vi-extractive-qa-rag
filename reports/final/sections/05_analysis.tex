@@ -117,7 +117,7 @@ thấp của E3.4 và E3.5 (Bảng~\ref{tab:rag}). Closed-book từ chối 41/60
 khác lượt 200 câu val ở Bảng~\ref{tab:rag}. Với 60 mẫu mỗi điều kiện, sai số còn lớn. Trên cùng 60 câu, RAG + LoRA (E5.1) có tỉ lệ ảo giác 25,93\% (7/27 câu trả lời, đều
 là mâu thuẫn ngữ cảnh) nhưng từ chối sai 17/40 câu HasAns; nhãn này do một LLM gán, không mù
 điều kiện, nên chỉ là xu hướng tham khảo, không so trực tiếp với Bảng~\ref{tab:hallucination}.
-\todo{TV3: xác nhận prompt (v0 hay v1) của lượt closed-book 60 câu dùng cho E4.1.}
+Lượt closed-book trên \texttt{test1000} dùng cho E4.1 giữ nguyên cấu hình \texttt{configs/rag/closed\_book.yaml} (prompt \texttt{v0}, zero-shot, không few-shot), đồng nhất phiên bản prompt với lượt 200 câu val ở Bảng~\ref{tab:rag}.
 % Số liệu: results/hallucination/E4.1b_E5.1.json, E4.2.json (metrics, judges), E4.3.json.
 
 \paragraph{Bộ chấm tự động (E4.2).}

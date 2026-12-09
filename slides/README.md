@@ -4,7 +4,7 @@ Người phụ trách: **TV3** (mỗi thành viên tự làm slide cho phần m�
 
 - Bản nguồn: **Beamer** [`slides/main.tex`](main.tex) (theme metropolis, font TeX Gyre Heros). Ghi chú cho người nói nằm trong comment `% NÓI:` của từng frame. Hình lấy trực tiếp từ `../reports/shared/figures/` (không copy). Mọi số liệu lấy từ `results/` (đối chiếu lại ngày 04/12/2026). Thí nghiệm chưa chạy (E3.3, E3.6, E3.7, E5.2, E2.11) được ghi là "chưa chạy", không có số. Số do LLM (Claude) gán nhãn (E4.1 phần TV1, E4.1b, chấm tay E6.2-v3) luôn có chú thích nhỏ trên slide.
 - Biên dịch: trong thư mục `slides/` chạy `latexmk -xelatex main.tex` (có sẵn [`latexmkrc`](latexmkrc)). Lệnh này ra `main.pdf` **14 trang**, tỉ lệ 16:9.
-- Bản xuất PDF để nộp: đổi tên `main.pdf` thành `NhomXX_DeTai10_slides.pdf` (T4).
+- Bản xuất PDF để nộp: đổi tên `main.pdf` thành `Nhom17_DeTai10_slides.pdf` (T4).
 - Kịch bản demo (5 câu hỏi, chế độ CPU dự phòng, kịch bản video): [`demo_script.md`](demo_script.md).
 - Video demo dự phòng (2–3 phút), link: _(điền)_
 
