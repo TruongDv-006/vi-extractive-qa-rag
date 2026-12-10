@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ViQA &amp; RAG Studio — Nhóm 17</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .tab-active {
+      border-bottom: 2px solid currentColor;
+      font-weight: 600;
+    }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(113, 113, 122, 0.45); border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#FAFAFA] text-[#09090B] dark:bg-[#000000] dark:text-[#FAFAFA] transition-colors duration-150">
+
+  <!-- TOP NAVIGATION BAR (Vercel Style) -->
+  <header class="sticky top-0 z-30 border-b border-zinc-200 dark:border-zinc-800 bg-white/90 dark:bg-[#0A0A0A]/90 backdrop-blur">
+    <div class="max-w-[1280px] mx-auto px-5">
+      <div class="h-14 flex items-center justify-between gap-4">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 text-sm">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 76 65" aria-hidden="true"><path d="M37.5274 0L75.0548 65H0L37.5274 0Z"/></svg>
+          <span class="text-zinc-400 dark:text-zinc-600">/</span>
+          <span class="font-semibold tracking-tight">viqa-rag-studio</span>
+          <span class="hidden sm:inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-full border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400">
+            Nhóm 17 · Đề tài 10
+          </span>
+        </div>
+
+        <!-- Status + Controls -->
+        <div class="flex items-center gap-2">
+          <div id="device-pill" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-300">
+            <span id="device-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="device-text">Đang kiểm tra...</span>
+          </div>
+          <button id="theme-toggle" onclick="toggleTheme()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+            <span id="theme-icon">☀</span>
+            <span id="theme-label">Sáng</span>
+          </button>
+          <button onclick="resetAll()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+            ↺ Đặt lại
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabs Bar -->
+      <nav class="flex items-center gap-6 -mb-px text-sm">
+        <button id="tab-btn-rag" onclick="switchTab('rag')" class="py-2.5 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition">
+          Chatbot RAG
+        </button>
+        <button id="tab-btn-qa" onclick="switchTab('qa')" class="py-2.5 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition">
+          Extractive QA
+        </button>
+        <button id="tab-btn-about" onclick="switchTab('about')" class="py-2.5 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition">
+          Giới thiệu &amp; Kết quả
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-[1280px] mx-auto px-5 py-6">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: CHATBOT RAG                                        -->
+    <!-- ========================================================= -->
+    <section id="tab-rag" class="space-y-5">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight">Chatbot RAG</h1>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+          Hỏi đáp tiếng Việt trên kho ViQuAD Wikipedia và Quy chế đào tạo ĐHQGHN 3626 kèm trích dẫn nguồn <span class="font-mono">[1..k]</span> và nhận diện từ chối.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left Sidebar Controls -->
+        <aside class="lg:col-span-4 xl:col-span-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0A0A0A] p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Cấu hình hệ thống</span>
+            <span class="text-[11px] font-mono text-zinc-400">prompt v1</span>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-300">Kho tài liệu</label>
+            <select id="rag-corpus" onchange="renderQuickPrompts()" class="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-black px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-zinc-400">
+              <option value="viquad">ViQuAD (Wikipedia tiếng Việt)</option>
+              <option value="quyche">Quy chế đào tạo ĐHQGHN (3626)</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-300">Bộ truy hồi (Retriever)</label>
+            <select id="rag-retriever" class="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-black px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-zinc-400">
+              <option value="hybrid">Hybrid (BM25 + Dense)</option>
+              <option value="bm25">BM25 Inverted Index</option>
+              <option value="dense">Dense Embedding (me5-base)</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <label class="font-medium text-zinc-600 dark:text-zinc-300">Top-k đoạn truy hồi</label>
+              <span id="rag-topk-val" class="font-mono font-semibold text-emerald-600 dark:text-emerald-400">5</span>
+            </div>
+            <input id="rag-topk" type="range" min="1" max="10" value="5" oninput="document.getElementById('rag-topk-val').textContent=this.value" class="w-full accent-zinc-900 dark:accent-white cursor-pointer" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-300">Bộ sinh / Trích xuất</label>
+            <select id="rag-generator" class="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-black px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-zinc-400">
+              <option value="qwen_7b">Qwen2.5-7B-Instruct (4-bit NF4)</option>
+              <option value="qwen_3b">Qwen2.5-3B-Instruct (fp16)</option>
+              <option value="qwen_lora">Qwen2.5-1.5B + LoRA (E5.1)</option>
+              <option value="reader:xlmr_large">Extractive Reader: XLM-R-large (E1.3)</option>
+              <option value="reader:xlmr_base">Extractive Reader: XLM-R-base (E1.1)</option>
+            </select>
+          </div>
+
+          <button onclick="clearChat()" class="w-full py-2 px-3 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+            Xóa lịch sử hội thoại
+          </button>
+
+          <p class="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-500 border-t border-zinc-200 dark:border-zinc-800 pt-3">
+            Kho <b>Quy chế</b> + <b>Hybrid</b> chạy hybrid weighted (BM25 từ + BGE-M3, α = 0,5) đúng cấu hình E6.2.
+          </p>
+        </aside>
+
+        <!-- Right Main Chat Workspace -->
+        <div class="lg:col-span-8 xl:col-span-9 space-y-4">
+          <!-- Chat Window -->
+          <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0A0A0A] flex flex-col">
+            <div id="chat-messages" class="p-5 space-y-4 min-h-[320px] max-h-[440px] overflow-y-auto scrollbar-thin">
+              <div class="text-center py-12 text-sm text-zinc-400 dark:text-zinc-500">
+                Nhập câu hỏi tiếng Việt bên dưới hoặc chọn nhanh câu hỏi mẫu để bắt đầu.
+              </div>
+            </div>
+
+            <!-- Latency Bar -->
+            <div class="px-5 py-2.5 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/70 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-zinc-500 dark:text-zinc-400">
+              <div id="rag-latency">Độ trễ: —</div>
+              <div id="rag-meta" class="text-[11px]">Sẵn sàng</div>
+            </div>
+
+            <!-- Quick Example Chips -->
+            <div id="quick-prompts" class="px-5 pt-3 flex flex-wrap gap-1.5"></div>
+
+            <!-- Input Bar -->
+            <form onsubmit="submitRAG(event)" class="p-4 flex items-center gap-2">
+              <input id="rag-input" type="text" placeholder="Nhập câu hỏi tiếng Việt rồi nhấn Enter..." class="flex-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-black px-3.5 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-zinc-400" />
+              <button id="rag-submit-btn" type="submit" class="px-5 py-2.5 rounded-lg text-sm font-medium bg-zinc-900 text-white dark:bg-white dark:text-black hover:opacity-90 disabled:opacity-50 transition">
+                Gửi
+              </button>
+            </form>
+          </div>
+
+          <!-- Sources Panel -->
+          <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0A0A0A] p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-semibold">Nguồn tham khảo truy hồi <span class="font-mono text-zinc-400">[1..k]</span></h2>
+              <span id="sources-count" class="text-xs font-mono text-zinc-500">0 đoạn</span>
+            </div>
+            <div id="rag-sources-list" class="space-y-2.5 text-sm text-zinc-500 dark:text-zinc-400">
+              Chưa có nguồn tài liệu nào được truy hồi.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: EXTRACTIVE QA (100% Vercel Style từ ảnh Stitch)    -->
+    <!-- ========================================================= -->
+    <section id="tab-qa" class="hidden space-y-5">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight">Extractive QA</h1>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+          Trích xuất trực tiếp đáp án từ đoạn văn bản tiếng Việt kèm Score, Null Score và bảng Top-5 n-best.
+        </p>
+      </div>
+
+      <!-- 3 Example Cards -->
+      <div id="qa-examples-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+
+      <!-- Main 2-column Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left: Context & Question + Highlighted Span -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0A0A0A] p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-semibold">Ngữ cảnh &amp; Câu hỏi</h2>
+              <!-- Model Segmented Control -->
+              <div class="inline-flex rounded-lg border border-zinc-200 dark:border-zinc-800 p-0.5 bg-zinc-100 dark:bg-black text-xs">
+                <button type="button" data-qa-model="xlmr_base" onclick="selectQAModel('xlmr_base')" class="qa-model-btn px-2.5 py-1 rounded-md transition">XLM-R-base</button>
+                <button type="button" data-qa-model="phobert_base" onclick="selectQAModel('phobert_base')" class="qa-model-btn px-2.5 py-1 rounded-md transition">PhoBERT-base-v2</button>
+                <button type="button" data-qa-model="xlmr_large" onclick="selectQAModel('xlmr_large')" class="qa-model-btn px-2.5 py-1 rounded-md transition">XLM-R-large</button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="block text-xs text-zinc-500 dark:text-zinc-400">Đoạn văn bản (Context)</label>
+              <textarea id="qa-context" rows="6" placeholder="Dán đoạn văn bản tiếng Việt vào đây..." class="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-black p-3 text-sm leading-relaxed focus:outline-none focus:ring-1 focus:ring-zinc-400"></textarea>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="block text-xs text-zinc-500 dark:text-zinc-400">Câu hỏi (Question)</label>
+              <input id="qa-question" type="text" placeholder="Nhập câu hỏi liên quan đến đoạn văn..." class="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-black px-3 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-zinc-400" />
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-1">
+              <button type="button" onclick="clearQA()" class="px-4 py-2 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+                Xóa
+              </button>
+              <button id="qa-submit-btn" type="button" onclick="submitQA()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-zinc-900 text-white dark:bg-white dark:text-black hover:opacity-90 disabled:opacity-50 transition">
+                Trích xuất đáp án
+              </button>
+            </div>
+          </div>
+
+          <!-- Highlighted Span Card -->
+          <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0A0A0A] p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold">Vị trí đáp án trong đoạn văn</h2>
+              <span id="qa-span-badge" class="px-2 py-0.5 rounded text-[11px] font-mono border border-zinc-200 dark:border-zinc-800 text-zinc-500">Span #1</span>
+            </div>
+            <div id="qa-highlighted" class="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-black p-4 text-sm leading-7 text-zinc-700 dark:text-zinc-300">
+              Chưa có kết quả trích xuất.
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Answer + Score/Null Score + Top-5 n-best -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0A0A0A] p-5 space-y-4">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-zinc-500 dark:text-zinc-400 font-medium">Đáp án trích xuất</span>
+              <span id="qa-active-model-label" class="font-mono text-zinc-500">XLM-R-large</span>
+            </div>
+
+            <div id="qa-answer-box" class="rounded-lg px-4 py-3.5 text-base font-semibold border border-emerald-500/40 bg-emerald-50 text-emerald-900 dark:bg-[#064E3B] dark:text-[#A7F3D0]">
+              —
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-black p-3.5">
+                <div class="text-xs text-zinc-500 dark:text-zinc-400">Score</div>
+                <div id="qa-score" class="mt-1 text-2xl font-mono font-semibold">—</div>
+              </div>
+              <div class="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-black p-3.5">
+                <div class="text-xs text-zinc-500 dark:text-zinc-400">Null Score</div>
+                <div id="qa-null-score" class="mt-1 text-2xl font-mono font-semibold">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top-5 n-best Table -->
+          <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0A0A0A] p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold">Top-5 n-best</h2>
+              <span class="text-xs font-mono text-zinc-500">n = 5</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-800">
+                  <tr>
+                    <th class="py-2 pr-3 font-medium">Hạng</th>
+                    <th class="py-2 pr-3 font-medium">Ứng viên</th>
+                    <th class="py-2 text-right font-medium">Score</th>
+                  </tr>
+                </thead>
+                <tbody id="qa-nbest-body" class="divide-y divide-zinc-100 dark:divide-zinc-900 font-mono">
+                  <tr><td colspan="3" class="py-4 text-center text-zinc-500 font-sans">Chưa có dữ liệu</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: GIỚI THIỆU & KẾT QUẢ                               -->
+    <!-- ========================================================= -->
+    <section id="tab-about" class="hidden space-y-5">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight">Giới thiệu &amp; Kết quả Benchmark</h1>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+          Đề tài 10 · Học sâu · Nhóm 17: Trường (TV1 — QA &amp; QLoRA), Hưng (TV2 — Retrieval &amp; Quy chế), Hoan (TV3 — LLM, RAG, Ảo giác &amp; Demo).
+        </p>
+      </div>
+
+      <!-- Summary Metric Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0A0A0A] p-4">
+          <div class="text-xs text-zinc-500">Extractive QA tốt nhất (E1.3)</div>
+          <div class="mt-1 text-2xl font-mono font-semibold text-emerald-600 dark:text-emerald-400">72.07%</div>
+          <div class="text-[11px] text-zinc-500 mt-0.5">F1 · XLM-R-large (test)</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0A0A0A] p-4">
+          <div class="text-xs text-zinc-500">Hybrid Retrieval (E2.8)</div>
+          <div class="mt-1 text-2xl font-mono font-semibold">94.55%</div>
+          <div class="text-[11px] text-zinc-500 mt-0.5">Recall@10 · MRR@10 81.61%</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0A0A0A] p-4">
+          <div class="text-xs text-zinc-500">Giảm ảo giác nhờ RAG (E4.1)</div>
+          <div class="mt-1 text-2xl font-mono font-semibold text-emerald-600 dark:text-emerald-400">68.4 → 31.3%</div>
+          <div class="text-[11px] text-zinc-500 mt-0.5">Fleiss' κ = 0.948 (50 mẫu chung)</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0A0A0A] p-4">
+          <div class="text-xs text-zinc-500">Từ chối đúng Quy chế (E6.2)</div>
+          <div class="mt-1 text-2xl font-mono font-semibold">100.0%</div>
+          <div class="text-[11px] text-zinc-500 mt-0.5">Refusal Recall · F1 từ chối 80%</div>
+        </div>
+      </div>
+
+      <!-- Benchmark Table -->
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0A0A0A] p-5 overflow-x-auto">
+        <h2 class="text-sm font-semibold mb-3">Bảng tổng hợp kết quả RAG &amp; QLoRA (test1000 &amp; Quy chế 3626)</h2>
+        <table class="w-full text-xs text-left">
+          <thead class="text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-800">
+            <tr>
+              <th class="py-2.5 pr-4">Mã</th>
+              <th class="py-2.5 pr-4">Cấu hình</th>
+              <th class="py-2.5 pr-4 text-right">EM (%)</th>
+              <th class="py-2.5 pr-4 text-right">F1 (%)</th>
+              <th class="py-2.5 pr-4 text-right">Citation (%)</th>
+              <th class="py-2.5">Ghi chú</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-100 dark:divide-zinc-900">
+            <tr><td class="py-2.5 pr-4 font-mono font-semibold">E3.1</td><td class="py-2.5 pr-4">Closed-book (Qwen2.5-7B 4-bit, val smoke)</td><td class="py-2.5 pr-4 text-right font-mono">0.50</td><td class="py-2.5 pr-4 text-right font-mono">5.23</td><td class="py-2.5 pr-4 text-right font-mono">—</td><td class="py-2.5 text-zinc-500">Mốc cận dưới</td></tr>
+            <tr><td class="py-2.5 pr-4 font-mono font-semibold">E3.2</td><td class="py-2.5 pr-4">RAG + BM25 âm tiết (Qwen2.5-7B 4-bit)</td><td class="py-2.5 pr-4 text-right font-mono">35.00</td><td class="py-2.5 pr-4 text-right font-mono">52.92</td><td class="py-2.5 pr-4 text-right font-mono">—</td><td class="py-2.5 text-zinc-500">Tăng &gt;10× so với closed-book</td></tr>
+            <tr><td class="py-2.5 pr-4 font-mono font-semibold">E3.4</td><td class="py-2.5 pr-4">RAG + Hybrid RRF (Qwen2.5-7B 4-bit)</td><td class="py-2.5 pr-4 text-right font-mono">34.50</td><td class="py-2.5 pr-4 text-right font-mono">53.66</td><td class="py-2.5 pr-4 text-right font-mono">69.40</td><td class="py-2.5 text-zinc-500">HasAns F1 59.14%, ảo giác giảm còn 31.25%</td></tr>
+            <tr><td class="py-2.5 pr-4 font-mono font-semibold">E3.5</td><td class="py-2.5 pr-4">RAG + Oracle (Qwen2.5-7B 4-bit)</td><td class="py-2.5 pr-4 text-right font-mono">42.80</td><td class="py-2.5 pr-4 text-right font-mono">63.75</td><td class="py-2.5 pr-4 text-right font-mono">95.98</td><td class="py-2.5 text-zinc-500">Cận trên (HasAns F1 78.10%)</td></tr>
+            <tr><td class="py-2.5 pr-4 font-mono font-semibold">E3.8</td><td class="py-2.5 pr-4">Hybrid RRF + Reader XLM-R-large (E1.3)</td><td class="py-2.5 pr-4 text-right font-mono font-semibold text-emerald-600 dark:text-emerald-400">54.50</td><td class="py-2.5 pr-4 text-right font-mono font-semibold text-emerald-600 dark:text-emerald-400">63.72</td><td class="py-2.5 pr-4 text-right font-mono">71.84</td><td class="py-2.5 text-zinc-500">133 ms/câu, không sinh ảo giác ngoại sinh</td></tr>
+            <tr><td class="py-2.5 pr-4 font-mono font-semibold">E5.1</td><td class="py-2.5 pr-4">Hybrid RRF + Qwen2.5-1.5B QLoRA</td><td class="py-2.5 pr-4 text-right font-mono">41.30</td><td class="py-2.5 pr-4 text-right font-mono">49.67</td><td class="py-2.5 pr-4 text-right font-mono">49.71</td><td class="py-2.5 text-zinc-500">+18.24 F1 so với 1.5B gốc</td></tr>
+            <tr><td class="py-2.5 pr-4 font-mono font-semibold">E6.2</td><td class="py-2.5 pr-4">RAG trên kho Quy chế ĐHQGHN 3626</td><td class="py-2.5 pr-4 text-right font-mono">28.00</td><td class="py-2.5 pr-4 text-right font-mono">49.58</td><td class="py-2.5 pr-4 text-right font-mono">—</td><td class="py-2.5 text-zinc-500">NoAns EM 100%, Refusal F1 80.0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="rounded-xl border border-amber-500/30 bg-amber-50/70 dark:bg-amber-950/25 p-4 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+        <strong>Cảnh báo an toàn:</strong> Câu trả lời do mô hình ngôn ngữ lớn (LLM) sinh ra có thể chứa sai sót hoặc ảo giác. Vui lòng luôn đối chiếu với các đoạn <strong>Nguồn tham khảo [1..k]</strong> hiển thị kèm theo.
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    let selectedQAModel = 'xlmr_large';
+    let examplesCache = { extractive: [], viquad: [], quyche: [] };
+    let chatHistory = [];
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      document.getElementById('theme-icon').textContent = isDark ? '☀' : '☾';
+      document.getElementById('theme-label').textContent = isDark ? 'Sáng' : 'Tối';
+    }
+
+    function switchTab(tab) {
+      ['rag', 'qa', 'about'].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tab) {
+          btn.classList.add('tab-active', 'text-zinc-900', 'dark:text-white');
+          btn.classList.remove('text-zinc-500', 'dark:text-zinc-400');
+        } else {
+          btn.classList.remove('tab-active', 'text-zinc-900', 'dark:text-white');
+          btn.classList.add('text-zinc-500', 'dark:text-zinc-400');
+        }
+      });
+    }
+
+    function selectQAModel(modelKey) {
+      selectedQAModel = modelKey;
+      const labels = { xlmr_base: 'XLM-R-base', phobert_base: 'PhoBERT-base-v2', xlmr_large: 'XLM-R-large' };
+      document.getElementById('qa-active-model-label').textContent = labels[modelKey] || modelKey;
+      document.querySelectorAll('.qa-model-btn').forEach((btn) => {
+        const active = btn.dataset.qaModel === modelKey;
+        btn.className = active
+          ? 'qa-model-btn px-2.5 py-1 rounded-md font-medium bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm transition'
+          : 'qa-model-btn px-2.5 py-1 rounded-md text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition';
+      });
+    }
+
+    function renderQAExamples() {
+      const grid = document.getElementById('qa-examples-grid');
+      const items = (examplesCache.extractive || []).slice(0, 3);
+      const tags = ['Ví dụ 1 · Lịch sử', 'Ví dụ 2 · Địa lý', 'Ví dụ 3 · No-Ans'];
+      grid.innerHTML = items.map((item, idx) => `
+        <button type="button" onclick="fillQAExample(${idx})" class="text-left rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0A0A0A] hover:border-zinc-400 dark:hover:border-zinc-600 p-4 transition group">
+          <div class="flex items-center justify-between text-[11px] font-mono text-zinc-500 mb-1.5">
+            <span>${tags[idx] || ('Ví dụ ' + (idx + 1))}</span>
+            <span class="group-hover:translate-x-0.5 transition">↗</span>
+          </div>
+          <div class="text-xs font-medium leading-relaxed line-clamp-2">${escapeHtml(item.question)}</div>
+        </button>
+      `).join('');
+    }
+
+    function fillQAExample(idx) {
+      const item = (examplesCache.extractive || [])[idx];
+      if (!item) return;
+      document.getElementById('qa-context').value = item.context;
+      document.getElementById('qa-question').value = item.question;
+    }
+
+    function clearQA() {
+      document.getElementById('qa-context').value = '';
+      document.getElementById('qa-question').value = '';
+      document.getElementById('qa-answer-box').textContent = '—';
+      document.getElementById('qa-score').textContent = '—';
+      document.getElementById('qa-null-score').textContent = '—';
+      document.getElementById('qa-highlighted').textContent = 'Chưa có kết quả trích xuất.';
+      document.getElementById('qa-nbest-body').innerHTML = '<tr><td colspan="3" class="py-4 text-center text-zinc-500 font-sans">Chưa có dữ liệu</td></tr>';
+    }
+
+    async function submitQA() {
+      const context = document.getElementById('qa-context').value;
+      const question = document.getElementById('qa-question').value;
+      const btn = document.getElementById('qa-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Đang trích xuất...';
+
+      try {
+        const res = await fetch('/api/qa', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ context, question, model_name: selectedQAModel }),
+        });
+        const data = await res.json();
+
+        const ansBox = document.getElementById('qa-answer-box');
+        ansBox.textContent = data.answer || '—';
+        if (data.is_null) {
+          ansBox.className = 'rounded-lg px-4 py-3.5 text-base font-semibold border border-amber-500/40 bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200';
+        } else {
+          ansBox.className = 'rounded-lg px-4 py-3.5 text-base font-semibold border border-emerald-500/40 bg-emerald-50 text-emerald-900 dark:bg-[#064E3B] dark:text-[#A7F3D0]';
+        }
+
+        document.getElementById('qa-score').textContent = Number(data.score || 0).toFixed(3);
+        document.getElementById('qa-null-score').textContent = Number(data.null_score || 0).toFixed(2);
+
+        // Render highlighted spans
+        const hl = document.getElementById('qa-highlighted');
+        const spans = data.highlighted || [];
+        hl.innerHTML = spans.map(([txt, lbl]) => {
+          if (lbl) {
+            return `<mark class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-900 dark:bg-[#064E3B] dark:text-[#A7F3D0] font-semibold">${escapeHtml(txt)}</mark>`;
+          }
+          return escapeHtml(txt);
+        }).join('');
+
+        // Render Top-5 n-best
+        const tbody = document.getElementById('qa-nbest-body');
+        const nbest = data.nbest || [];
+        if (!nbest.length) {
+          tbody.innerHTML = '<tr><td colspan="3" class="py-4 text-center text-zinc-500 font-sans">Không có ứng viên</td></tr>';
+        } else {
+          tbody.innerHTML = nbest.map((c, idx) => `
+            <tr>
+              <td class="py-2 pr-3 text-zinc-500">#${idx + 1}</td>
+              <td class="py-2 pr-3 font-sans">${escapeHtml(c.text)}</td>
+              <td class="py-2 text-right ${idx === 0 ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-zinc-500'}">${Number(c.score || 0).toFixed(3)}</td>
+            </tr>
+          `).join('');
+        }
+      } catch (err) {
+        alert('Lỗi gọi API QA: ' + err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Trích xuất đáp án';
+      }
+    }
+
+    function renderQuickPrompts() {
+      const corpus = document.getElementById('rag-corpus').value;
+      const list = examplesCache[corpus] || [];
+      const container = document.getElementById('quick-prompts');
+      container.innerHTML = list.map((q) => `
+        <button type="button" onclick="useQuickPrompt(this.dataset.q)" data-q="${escapeHtml(q)}" class="text-[11px] px-2.5 py-1 rounded-full border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-zinc-400 dark:hover:border-zinc-600 hover:text-zinc-900 dark:hover:text-white transition truncate max-w-[320px]">
+          ${escapeHtml(q)}
+        </button>
+      `).join('');
+    }
+
+    function useQuickPrompt(q) {
+      const input = document.getElementById('rag-input');
+      input.value = q;
+      input.focus();
+    }
+
+    function renderChat() {
+      const box = document.getElementById('chat-messages');
+      if (!chatHistory.length) {
+        box.innerHTML = '<div class="text-center py-12 text-sm text-zinc-400 dark:text-zinc-500">Nhập câu hỏi tiếng Việt bên dưới hoặc chọn nhanh câu hỏi mẫu để bắt đầu.</div>';
+        return;
+      }
+      box.innerHTML = chatHistory.map((m) => {
+        if (m.role === 'user') {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[82%] rounded-2xl rounded-tr-sm px-4 py-2.5 text-sm bg-zinc-900 text-white dark:bg-zinc-800 dark:text-zinc-100">
+                ${escapeHtml(m.content)}
+              </div>
+            </div>`;
+        }
+        const badge = m.abstained
+          ? '<span class="inline-block mb-1.5 px-2 py-0.5 rounded text-[11px] font-mono bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30">Từ chối (Không đủ căn cứ)</span><br/>'
+          : '';
+        return `
+          <div class="flex justify-start">
+            <div class="max-w-[88%] rounded-2xl rounded-tl-sm px-4 py-3 text-sm border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-black leading-relaxed">
+              ${badge}${escapeHtml(m.content)}
+            </div>
+          </div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderSources(sources) {
+      const list = document.getElementById('rag-sources-list');
+      document.getElementById('sources-count').textContent = `${sources.length} đoạn`;
+      if (!sources.length) {
+        list.innerHTML = '<div class="text-xs text-zinc-500">Không có đoạn nguồn nào được truy hồi.</div>';
+        return;
+      }
+      list.innerHTML = sources.map((s) => `
+        <div class="rounded-lg border p-3.5 ${s.cited ? 'border-emerald-500/50 bg-emerald-50/40 dark:bg-[#064E3B]/25' : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-black'}">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-2">
+              <span class="px-1.5 py-0.5 rounded text-[11px] font-mono font-semibold bg-zinc-200 dark:bg-zinc-800">[${s.rank}]</span>
+              <span class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">${escapeHtml(s.title)}</span>
+              ${s.cited ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40">✓ Được trích dẫn</span>' : ''}
+            </div>
+            <div class="flex items-center gap-2 text-[11px] font-mono text-zinc-500">
+              <span>${escapeHtml(s.pid)}</span>
+              <span>·</span>
+              <span>score ${Number(s.score || 0).toFixed(3)}</span>
+            </div>
+          </div>
+          <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">${escapeHtml(s.text)}</p>
+        </div>
+      `).join('');
+    }
+
+    function clearChat() {
+      chatHistory = [];
+      renderChat();
+      renderSources([]);
+      document.getElementById('rag-latency').textContent = 'Độ trễ: —';
+      document.getElementById('rag-meta').textContent = 'Đã xóa hội thoại';
+    }
+
+    async function submitRAG(event) {
+      event.preventDefault();
+      const input = document.getElementById('rag-input');
+      const question = input.value.trim();
+      if (!question) return;
+
+      const btn = document.getElementById('rag-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Đang chạy...';
+      document.getElementById('rag-meta').textContent = 'Đang truy hồi & sinh câu trả lời...';
+
+      chatHistory.push({ role: 'user', content: question });
+      renderChat();
+      input.value = '';
+
+      try {
+        const payload = {
+          question,
+          corpus_key: document.getElementById('rag-corpus').value,
+          retriever_key: document.getElementById('rag-retriever').value,
+          top_k: Number(document.getElementById('rag-topk').value),
+          generator_key: document.getElementById('rag-generator').value,
+        };
+        const res = await fetch('/api/rag', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+
+        chatHistory.push({ role: 'assistant', content: data.answer, abstained: data.abstained });
+        renderChat();
+        renderSources(data.sources || []);
+
+        const lat = data.latency || {};
+        const rMs = Number(lat.retrieve || 0);
+        const gMs = Number(lat.generate || 0);
+        document.getElementById('rag-latency').textContent =
+          `Truy hồi: ${rMs.toFixed(1)} ms · Sinh/Đọc: ${gMs.toFixed(1)} ms · Tổng: ${(rMs + gMs).toFixed(1)} ms`;
+        document.getElementById('rag-meta').textContent =
+          `${payload.corpus_key} · ${payload.retriever_key} · top-${payload.top_k}`;
+      } catch (err) {
+        chatHistory.push({ role: 'assistant', content: 'Lỗi kết nối API: ' + err, abstained: true });
+        renderChat();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Gửi';
+      }
+    }
+
+    function resetAll() {
+      clearChat();
+      clearQA();
+    }
+
+    async function initApp() {
+      switchTab('rag');
+      selectQAModel('xlmr_large');
+      try {
+        const [stRes, exRes] = await Promise.all([fetch('/api/status'), fetch('/api/examples')]);
+        const st = await stRes.json();
+        examplesCache = await exRes.json();
+
+        document.getElementById('device-text').textContent = st.device_label;
+        document.getElementById('device-dot').className = st.gpu_available
+          ? 'w-2 h-2 rounded-full bg-emerald-400'
+          : 'w-2 h-2 rounded-full bg-amber-400';
+        document.getElementById('rag-retriever').value = st.default_retriever;
+        document.getElementById('rag-generator').value = st.default_generator;
+
+        renderQAExamples();
+        renderQuickPrompts();
+      } catch (e) {
+        document.getElementById('device-text').textContent = 'Offline';
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

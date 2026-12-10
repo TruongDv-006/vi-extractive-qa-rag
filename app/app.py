@@ -237,7 +237,8 @@ def build_demo_ui():
                         generator_key=generator,
                     )
 
-                    chat_history.append((user_question, res["answer"]))
+                    chat_history.append({"role": "user", "content": user_question})
+                    chat_history.append({"role": "assistant", "content": res["answer"]})
                     lat = res.get("latency", {})
                     ret_ms = lat.get("retrieve", 0.0)
                     gen_ms = lat.get("generate", 0.0)
