@@ -11,6 +11,7 @@ Cách chạy:
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 from typing import Any
@@ -79,7 +80,30 @@ def get_status() -> dict[str, Any]:
 
 @api.get("/api/examples")
 def get_examples() -> dict[str, Any]:
-    return load_examples()
+    examples = dict(load_examples())
+    # Bổ sung 2 câu hỏi ViQuAD chuẩn kịch bản demo lúc runtime (không commit nội dung ViQuAD vào repo)
+    viquad_test = _ROOT_DIR / "data/processed/viquad/test.jsonl"
+    if viquad_test.exists():
+        demo_qids = ("dev_uit_000586", "dev_uit_001137")
+        found: dict[str, str] = {}
+        with viquad_test.open(encoding="utf-8") as handle:
+            for line in handle:
+                row = json.loads(line)
+                qid = row.get("qid")
+                if qid in demo_qids and row.get("question"):
+                    found[qid] = str(row["question"])
+                    if len(found) == len(demo_qids):
+                        break
+        runtime_viquad = [found[qid] for qid in demo_qids if qid in found]
+        if runtime_viquad:
+            runtime_viquad.extend(
+                [
+                    "Việt Nam có bao nhiêu tỉnh thành trực thuộc trung ương?",
+                    "Ai là người đầu tiên đặt chân lên Sao Hỏa?",
+                ]
+            )
+            examples["viquad"] = runtime_viquad
+    return examples
 
 
 @api.post("/api/qa")
