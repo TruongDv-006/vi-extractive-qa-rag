@@ -70,9 +70,14 @@ def serve_index() -> FileResponse:
 @api.get("/api/status")
 def get_status() -> dict[str, Any]:
     has_gpu = is_gpu_available()
+    device_label = (
+        "GPU T4 sẵn sàng · Qwen2.5-7B & Hybrid"
+        if has_gpu
+        else "Chế độ CPU · BM25 + Reader"
+    )
     return {
         "gpu_available": has_gpu,
-        "device_label": "GPU T4 sẵn sàng · Qwen2.5-7B & Hybrid" if has_gpu else "Chế độ CPU · BM25 + Reader",
+        "device_label": device_label,
         "default_retriever": "hybrid" if has_gpu else "bm25",
         "default_generator": "qwen_7b" if has_gpu else "reader:xlmr_base",
     }
@@ -81,7 +86,8 @@ def get_status() -> dict[str, Any]:
 @api.get("/api/examples")
 def get_examples() -> dict[str, Any]:
     examples = dict(load_examples())
-    # Bổ sung 2 câu hỏi ViQuAD chuẩn kịch bản demo lúc runtime (không commit nội dung ViQuAD vào repo)
+    # Bổ sung 2 câu hỏi ViQuAD theo kịch bản demo lúc runtime
+    # (không commit nội dung ViQuAD vào repo)
     viquad_test = _ROOT_DIR / "data/processed/viquad/test.jsonl"
     if viquad_test.exists():
         demo_qids = ("dev_uit_000586", "dev_uit_001137")
