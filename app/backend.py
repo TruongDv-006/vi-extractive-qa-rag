@@ -407,6 +407,22 @@ def answer_rag(
         result = rag_pipeline.answer(clean_q)
 
     sources_md = _format_sources_markdown(result, corpus_map)
+    cited_set = set(result.get("cited_pids") or [])
+    sources_list: list[dict[str, Any]] = []
+    for idx, hit in enumerate(result.get("retrieved", []), start=1):
+        pid = hit.get("pid", "")
+        p_obj = corpus_map.get(pid, {})
+        sources_list.append(
+            {
+                "rank": idx,
+                "pid": pid,
+                "title": p_obj.get("title", "") or "Tài liệu",
+                "score": round(float(hit.get("score", 0.0)), 4),
+                "cited": pid in cited_set,
+                "text": (p_obj.get("text") or "").strip(),
+            }
+        )
+
     ans_text = result["answer"]
     if result["abstained"]:
         ans_text = "⚠️ **Mô hình từ chối:** Không tìm thấy thông tin phù hợp trong các đoạn tài liệu được cung cấp."  # noqa: E501 (giu nguyen chuoi prompt/log)
@@ -415,6 +431,7 @@ def answer_rag(
         "answer": ans_text,
         "abstained": result["abstained"],
         "sources_markdown": sources_md,
+        "sources": sources_list,
         "latency": result["latency_ms"],
         "cited_pids": result.get("cited_pids", []),
     }

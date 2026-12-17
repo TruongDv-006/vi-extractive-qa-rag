@@ -13,6 +13,7 @@ import argparse
 import sys
 from pathlib import Path
 
+<<<<<<< HEAD
 _APP_DIR = Path(__file__).resolve().parent
 _ROOT_DIR = _APP_DIR.parent
 # Khi chạy `python app/app.py`, Python đặt thư mục app/ vào sys.path[0], nên tên `app`
@@ -22,14 +23,30 @@ sys.path[:] = [p for p in sys.path if Path(p or ".").resolve() != _APP_DIR]
 for _p in (str(_ROOT_DIR / "src"), str(_ROOT_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
+=======
+_ROOT_DIR = Path(__file__).resolve().parents[1]
+if str(_ROOT_DIR / "src") not in sys.path:
+    sys.path.insert(0, str(_ROOT_DIR / "src"))
+if str(_ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(_ROOT_DIR))
+>>>>>>> f855e92500c85395a253ea5b060fe9482b3f371a
 
-from app.backend import (  # noqa: E402
-    answer_extractive,
-    answer_rag,
-    is_gpu_available,
-    load_backend,
-    load_examples,
-)
+try:
+    from app.backend import (  # noqa: E402
+        answer_extractive,
+        answer_rag,
+        is_gpu_available,
+        load_backend,
+        load_examples,
+    )
+except ModuleNotFoundError:
+    from backend import (  # type: ignore[no-redef]  # noqa: E402
+        answer_extractive,
+        answer_rag,
+        is_gpu_available,
+        load_backend,
+        load_examples,
+    )
 
 
 def build_demo_ui():
@@ -232,7 +249,8 @@ def build_demo_ui():
                         generator_key=generator,
                     )
 
-                    chat_history.append((user_question, res["answer"]))
+                    chat_history.append({"role": "user", "content": user_question})
+                    chat_history.append({"role": "assistant", "content": res["answer"]})
                     lat = res.get("latency", {})
                     ret_ms = lat.get("retrieve", 0.0)
                     gen_ms = lat.get("generate", 0.0)
