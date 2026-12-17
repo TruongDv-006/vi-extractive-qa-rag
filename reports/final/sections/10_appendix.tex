@@ -122,20 +122,19 @@ Một seed (42).}
 \end{table}
 
 \paragraph{PhoBERT-large thấp hơn PhoBERT-base-v2.}
-Theo model card, \texttt{phobert-large} chỉ được pretrain trên 20GB văn bản như bản
-\texttt{phobert-base} gốc \citep{nguyen-tuan-nguyen-2020-phobert}, còn \texttt{phobert-base-v2}
-được pretrain thêm 120GB văn bản OSCAR \citep{vinai-phobert-repo}. E1.8 (\texttt{phobert-base}
+Theo model card, PhoBERT-large chỉ được pretrain trên 20GB văn bản như bản
+PhoBERT-base gốc \citep{nguyen-tuan-nguyen-2020-phobert}, còn PhoBERT-base-v2
+được pretrain thêm 120GB văn bản OSCAR \citep{vinai-phobert-repo}. E1.8 (PhoBERT-base
 v1, cấu hình E1.2) đạt F1 test 69,65 (val 70,34), thấp hơn v2 1,23 F1, tức dữ liệu pretrain
 giải thích phần lớn chênh lệch 1,52 F1 giữa E1.2 và E1.4. Ngoài ra, bản large chỉ chạy 2 epoch
 với batch 32 nên có ít bước cập nhật hơn khoảng 3 lần, và F1 val của E1.4 vẫn tăng ở epoch cuối
-(66,36 lên 70,42). Vì vậy việc PhoBERT-large chỉ ngang \texttt{phobert-base} v1 (69,36 so với
+(66,36 lên 70,42). Vì vậy việc PhoBERT-large chỉ ngang PhoBERT-base v1 (69,36 so với
 69,65) chưa đủ để kết luận về ảnh hưởng của kích thước.
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=\columnwidth]{qa_f1_by_question_type.pdf}
-\caption{F1 của XLM-R-large (E1.3) trên test theo loại câu hỏi
-(\texttt{results/qa/E1.3\_breakdown.json}).}
+\caption{F1 của XLM-R-large (E1.3) trên test theo loại câu hỏi.}
 \label{fig:qa-qtype}
 \end{figure}
 
@@ -143,16 +142,16 @@ với batch 32 nên có ít bước cập nhật hơn khoảng 3 lần, và F1 v
 \label{app:examples}
 % Chuyển từ Mục 5 (Ví dụ đầu ra) để giữ thân bài trong 8 trang.
 % Nguồn: results/hallucination/merged_annotations.jsonl (mã sample_id).
-\emph{Tốt} (s0027, E3.4): câu hỏi hai thực thể; mô hình trả đủ cả hai kèm hướng địa lý lấy
+\emph{Tốt} (E3.4): câu hỏi hai thực thể; mô hình trả đủ cả hai kèm hướng địa lý lấy
 từ đoạn. Đáp án đúng nhưng dài hơn span gold, nên EM bằng 0; đây là lý do nhóm báo thêm Contain.
-\emph{Xấu} (s0038, s0104, s0105, E3.1): khi không có tài liệu, mô hình 7B đôi khi chèn chữ
+\emph{Xấu} (E3.1): khi không có tài liệu, mô hình 7B đôi khi chèn chữ
 Hán vào giữa câu trả lời tiếng Việt, và hai trong ba câu này là sai bịa.
 
 \subsection{Chi tiết QLoRA (E5.1)}
 \label{app:lora}
-Lượng tử hóa NF4 có double quantization, tính toán fp16, \texttt{attn\_implementation} là
-SDPA (T4 không có FlashAttention-2), optimizer \texttt{paged\_adamw\_8bit}, gom chuỗi theo độ
-dài. Adapter gắn vào \texttt{q,k,v,o\_proj} và \texttt{gate,up,down\_proj}. Độ dài mẫu SFT
+Lượng tử hóa NF4 có double quantization, tính toán fp16, attention
+SDPA (T4 không có FlashAttention-2), optimizer AdamW 8-bit dạng paged, gom chuỗi theo độ
+dài. Adapter gắn vào các phép chiếu q, k, v, o của attention và gate, up, down của MLP. Độ dài mẫu SFT
 train có trung vị 1.232 token; phần trả lời trung bình 16,42 token, nên mask loss
 khiến chỉ khoảng 1\% token của mỗi chuỗi đóng góp vào gradient. Loss train 0,200, loss val tốt
 nhất 0,164 ở bước cuối (494). Eval khi huấn luyện dùng batch 1, vì logits fp32 với từ vựng
@@ -163,8 +162,9 @@ nhất 0,164 ở bước cuối (494). Eval khi huấn luyện dùng batch 1, v�
 \subsection{Prompt sinh câu trả lời}
 \label{sec:appendix_prompt}
 Prompt được ghép thành danh sách message (system, few-shot, user) rồi đưa qua chat template
-của Qwen2.5. Mọi lượt RAG 7B (E3.2--E3.5, E6.2) dùng \texttt{prompt\_version = v1} có
-few-shot; E5.1 dùng v1 không few-shot; closed-book E3.1 dùng v0.
+của Qwen2.5. Mọi lượt RAG 7B (E3.2--E3.5, E6.2) dùng prompt v1 có
+few-shot; E5.1 cũng vậy, vì pipeline RAG luôn thêm few-shot cho v1 và bỏ qua khóa few-shot
+trong config, dù dữ liệu SFT của adapter không có few-shot; closed-book E3.1 dùng v0.
 
 \paragraph{System, v1 (RAG và oracle).}
 \begin{quote}\small

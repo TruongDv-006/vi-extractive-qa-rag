@@ -282,6 +282,7 @@ kaggle.json
 .DS_Store
 Thumbs.db
 .idea/
+.vscode/
 
 # Tài liệu cá nhân (đề bài, bài luận mẫu), không đưa lên repo
 /Bài luận nghiên cứu về AI trong y tế.docx
@@ -292,3 +293,6 @@ Thumbs.db
 
 # Tài liệu giải thích cá nhân của TV1, không đưa lên repo
 reports/giai-thich/
+
+# Hướng dẫn cho agent khác (Codex...), chỉ dùng cục bộ
+/AGENTS.md

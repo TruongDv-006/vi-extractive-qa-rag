@@ -40,7 +40,6 @@ tests/       pytest (chạy được trên CPU với dữ liệu mẫu)
 app/         chatbot demo Gradio
 results/     kết quả nhỏ (metric, bảng, hình, nhãn tay) và sổ đăng ký thí nghiệm
 reports/     báo cáo LaTeX theo template ACL: proposal, milestone, final
-slides/      slide thuyết trình và video demo
 docs/        kế hoạch, cấu trúc, schema, đặc tả module, hướng dẫn báo cáo và vấn đáp
 ```
 

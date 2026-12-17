@@ -15,4 +15,3 @@ Toàn bộ logic của dự án nằm trong package này. Package được cài 
 | `evaluation/` | Metric cho QA, retrieval, RAG; đánh giá ảo giác; phân tích lỗi; bootstrap CI | TV1, TV2, TV3 | T1–T3 | [modules/07](../../docs/modules/07-danh-gia-va-ket-qua.md) |
 
 Quy ước: identifier viết tiếng Anh, docstring và comment viết tiếng Việt. Hàm public phải có type hints và có unit test trong `tests/`.
-Hiện mỗi thư mục mới chỉ có `.gitkeep`. Các file `.py` (kể cả `__init__.py`) sẽ được tạo theo task trong [docs/01-ke-hoach-4-tuan.md](../../docs/01-ke-hoach-4-tuan.md).

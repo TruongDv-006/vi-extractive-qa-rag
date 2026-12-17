@@ -13,7 +13,7 @@ test chính thức không có nhãn, nên nhóm dùng dev chính thức làm \te
 30,44\% không có đáp án). Val được tách từ train theo \emph{bài viết} để không rò rỉ đoạn văn:
 val có 3.522 câu (14 bài, 32,91\% không có đáp án), train còn 24.932 câu (124 bài, 32,32\%).
 Mọi siêu tham số và ngưỡng $\tau$ chỉ chọn trên val. Các thí nghiệm RAG dùng
-\texttt{test1000}: 1.000 câu lấy ngẫu nhiên có phân tầng (seed 42) từ test, gồm 696 câu có
+test1000: 1.000 câu lấy ngẫu nhiên có phân tầng (seed 42) từ test, gồm 696 câu có
 đáp án và 304 câu không có.
 % Nguồn truy hồi: data/README.md (4.658 đoạn), results/retrieval/E6.1.json, E6.1_quyche60_v2.json.
 Kho truy hồi ViQuAD gộp 4.658 đoạn duy nhất của mọi split; qrels của mỗi câu (kể cả NoAns)
@@ -37,7 +37,7 @@ PhoBERT-base-v2 21,5 phút, XLM-R-large 89,5 phút, PhoBERT-large 64,2 phút.
 1 epoch (494 bước), lr 2e-4 với warmup 3\% và lịch cosine, batch hiệu dụng
 $2 \times 8 = 16$, gradient checkpointing, một GPU T4 trong 253,4 phút; 101/8.000 mẫu train
 bị bỏ vì dài quá 2.048 token. Mô hình 1.5B có và không có adapter được so trên
-\texttt{test1000} với cùng prompt v1 (không few-shot), greedy decoding và cùng retriever
+test1000 với cùng prompt v1 có few-shot (dữ liệu SFT thì không), greedy decoding và cùng retriever
 hybrid RRF top-5, ở hai chế độ: \emph{hybrid} và \emph{oracle} (chỉ đưa đoạn gốc).
 
 % Nguồn: src/viqa/evaluation/retrieval_metrics.py, retrieval_analysis.py (evaluate_articles).
@@ -48,7 +48,7 @@ chế, chỉ chấm câu có đáp án; các chunk cùng Điều được gộp 
 cắt top-$k$.
 % Nguồn: src/viqa/evaluation/rag_metrics.py, src/viqa/generation/llm.py, configs/rag/*.yaml.
 \paragraph{Sinh câu trả lời.} Các lượt RAG dùng Qwen2.5-7B-Instruct 4-bit, prompt v1 có
-few-shot, top-5, trên \texttt{test1000}. Oracle đưa đúng một đoạn gốc của câu hỏi (cận trên của
+few-shot, top-5, trên test1000. Oracle đưa đúng một đoạn gốc của câu hỏi (cận trên của
 truy hồi); RAG-hybrid dùng RRF ($k=60$) của BM25 từ và multilingual-e5-base, là cấu hình tuần 2
 trước khi chọn BGE-M3. EM/F1 tính như QA. Vì LLM thường diễn đạt dài hơn span, nhóm báo thêm
 \emph{Contain}: bằng 1 nếu một đáp án gold (đã chuẩn hóa) nằm trong câu sinh, với câu NoAns
@@ -92,8 +92,8 @@ lượt là 64,37; 70,58; 74,59; 70,42, cùng thứ hạng với test. Ở cấp
 với input tách từ thắng mô hình đa ngữ dù cửa sổ chỉ 256 token. Tăng kích thước giúp XLM-R
 thêm 9,48 F1, nhưng HasAns F1 của XLM-R-large vẫn thấp hơn PhoBERT-base-v2; lợi thế của nó
 chủ yếu ở NoAns. PhoBERT-large thấp hơn PhoBERT-base-v2 1,52 F1, nhưng hai mô hình khác cả
-kích thước lẫn dữ liệu pretrain (\texttt{phobert-base-v2} được pretrain thêm 120GB văn bản
-\citep{vinai-phobert-repo}). E1.8 chạy \texttt{phobert-base} v1 với đúng cấu hình E1.2 và
+kích thước lẫn dữ liệu pretrain (PhoBERT-base-v2 được pretrain thêm 120GB văn bản
+\citep{vinai-phobert-repo}). E1.8 chạy PhoBERT-base v1 với đúng cấu hình E1.2 và
 thấp hơn v2 1,23 F1, nên phần lớn khoảng cách đến từ dữ liệu pretrain, không cho thấy mô hình
 lớn hơn kém hơn. Ngưỡng $\tau$ tối ưu khác nhau rõ giữa các mô hình ($0{,}27$ đến
 $-1{,}875$), nên phải tune riêng cho từng checkpoint.
@@ -127,7 +127,7 @@ hợp BM25 từ với BGE-M3.}
 \paragraph{Truy hồi.}
 Bảng~\ref{tab:retrieval-final}: trên val, BM25 từ hơn BM25 âm tiết và hơn cả ba encoder dense;
 BGE-M3 được chọn vì R@10 val cao nhất, dù trên test mE5-base cao hơn. Hybrid weighted đạt R@10
-94,55\% và MRR@10 81,61\%, hơn BM25 từ 5,82 và 7,56 điểm và hơn RRF ở mọi độ đo (p50 35,45
+94,55\% và MRR@10 81,61\%, hơn BM25 từ 5,82 và 7,56 điểm và hơn RRF ở mọi độ đo trừ R@100 (p50 35,45
 ms/câu trên Kaggle). Trên quy chế v3 (E6.1, 72 HasAns, xếp theo Điều, cấu hình giữ nguyên từ
 ViQuAD), BM25 từ/BGE-M3/hybrid weighted có R@1 87,50/91,67/95,83\% và MRR@10
 92,65/94,38/97,45\%; R@10 đều 100\% vì kho chỉ có 51 Điều. Trong bộ v3, 51 câu cũ (bộ v2) vẫn
@@ -159,11 +159,11 @@ Reader & \textbf{71,58} & \textbf{62,20} & 71,52 & \textbf{71,71} & -- & -- \\
 7B$^\dagger$ & 63,75 & 42,80 & \textbf{78,10} & 30,92 & \textbf{2,01} & \textbf{95,98} \\
 \bottomrule
 \end{tabular}
-\caption{Reader extractive và LLM Qwen2.5-Instruct 4-bit trên \texttt{test1000} (696 HasAns,
+\caption{Reader extractive và LLM Qwen2.5-Instruct 4-bit trên test1000 (696 HasAns,
 304 NoAns). Reader là XLM-R-large (E1.3); dòng oracle là E1.3 chấm lại trên đúng 1.000 câu.
 1.5B LoRA là E5.1. Từ chối nhầm: tỉ lệ câu HasAns bị từ chối (thấp là tốt).
-$^\dagger$E3.4 (hybrid) và E3.5 (oracle), không fine-tune, prompt v1 có few-shot (1.5B không
-few-shot). Một seed (42), greedy.}
+$^\dagger$E3.4 (hybrid) và E3.5 (oracle), không fine-tune, prompt v1 có few-shot như
+1.5B. Một seed (42), greedy.}
 \label{tab:reader-lora}
 \end{table}
 
@@ -202,16 +202,17 @@ E3.5 oracle & \textbf{42,80} & \textbf{63,75} & \textbf{52,70} & \textbf{78,10} 
   \textbf{95,98} \\
 \bottomrule
 \end{tabular}
-\caption{RAG với Qwen2.5-7B-Instruct 4-bit trên \texttt{test1000}, top-5 (oracle: 1 đoạn).
+\caption{RAG với Qwen2.5-7B-Instruct 4-bit trên test1000, top-5 (oracle: 1 đoạn).
 Độ trễ trung bình (ms/câu): BM25 4450,42; hybrid 5035,74; oracle 1791,41.
-$^*$E3.1 closed-book chỉ có lượt chạy 200 câu val (134 HasAns, 66 NoAns), prompt v0, tỉ lệ từ chối
-0,00\%. $^\ddagger$Lượt E3.2 không ghép được qrels nên không tính được độ đo này.}
+$^*$E3.1 closed-book chỉ có lượt chạy 200 câu val (134 HasAns, 66 NoAns), prompt v0. Bộ chấm
+của lượt này không nhận ra câu từ chối ``Tôi không biết.'' nên không quy về rỗng: NoAns bị tính
+bằng 0 và kéo F1 tổng xuống; chỉ HasAns F1 dùng được. $^\ddagger$Lượt E3.2 không ghép được qrels nên không tính được độ đo này.}
 \label{tab:rag}
 \end{table}
 
 \paragraph{RAG với LLM 7B.}
 Bảng~\ref{tab:rag}: không có tài liệu, LLM 7B gần như không trả lời được câu hỏi ViQuAD (F1
-5,23 trên 200 câu val) và không lần nào từ chối. Có truy hồi, F1 lên 52,92 (BM25) và 53,66
+5,23 trên 200 câu val). Có truy hồi, F1 lên 52,92 (BM25) và 53,66
 (hybrid). Hybrid tăng HasAns F1 từ 56,78 lên 59,14 nhưng giảm EM trên NoAns từ 44,08 xuống
 41,12: đoạn liên quan hơn khiến mô hình trả lời nhiều hơn. Truy hồi là giới hạn chính: với câu
 HasAns, F1 của E3.4 là 63,95 khi top-5 chứa đoạn gold và 12,41 khi không. Oracle nâng HasAns

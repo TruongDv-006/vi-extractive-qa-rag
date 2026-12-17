@@ -1,5 +1,6 @@
 % Khai báo sử dụng công cụ AI (tiểu mục của "Đóng góp của thành viên", không tính vào 8 trang).
-% Cung cấp nội dung: TV1 (bản nháp 02/12/2026, dựa trên các ghi chú nguồn gốc có trong repo).
+% Cung cấp nội dung: TV1 (bản nháp 02/12/2026, cập nhật 13/12/2026, dựa trên các ghi chú nguồn gốc
+% có trong repo).
 % Nguồn đối chiếu:
 %   - CLAUDE.md (mục Trạng thái 29/11 và 02/12, §8 quy tắc "không commit hộ");
 %   - docs/04 §8 (bảng nguồn nhãn ảo giác), results/hallucination/annotations/*.csv (cột note);
@@ -16,48 +17,46 @@ Hệ thống được đánh giá trong báo cáo không gọi LLM thương mạ
 động đều là mô hình mã nguồn mở. Các việc có AI hỗ trợ được liệt kê dưới đây, kèm người chịu trách
 nhiệm kiểm tra.
 Cụ thể, bộ sinh là Qwen2.5-7B-Instruct và Qwen2.5-1.5B-Instruct; hai bộ chấm tự động ở E4.2
-là \texttt{MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7} (NLI) và
+là mDeBERTa-v3-base đa ngôn ngữ đã fine-tune cho NLI và
 Qwen2.5-14B-Instruct 4-bit (LLM-judge), đều là mô hình mở, khác với LLM dùng để gán nhãn.
 % Nguồn: results/hallucination/E4.2.json (judges.nli.model_id, judges.llm.model_id),
 %   configs/rag/*.yaml, configs/lora/qwen2.5-1.5b_qlora.yaml.
 
 \paragraph{Viết code, test và tài liệu.}
-Nhóm dùng Claude Code (Anthropic) để hỗ trợ viết và sửa code, test, tài liệu trong
-\texttt{docs/} và bản nháp báo cáo, kể cả khung của báo cáo này. AI chỉ sửa file trong thư mục làm
+Nhóm dùng Claude Code (Anthropic, mô hình Claude Opus 5.5) để hỗ trợ viết và sửa code, test, tài liệu dự án
+và bản nháp báo cáo, kể cả khung của báo cáo này. AI chỉ sửa file trong thư mục làm
 việc. Thành viên phụ trách module tự đọc thay đổi, chạy test và tự commit bằng tài khoản của mình,
 nên người commit chịu trách nhiệm và phải giải thích được đoạn code đó. Code tham khảo từ nguồn
 ngoài được ghi nguồn ngay tại chỗ.
-% TODO(TV1): xác nhận tên và phiên bản mô hình đã dùng (docs/04 §8 ghi Claude Opus 5.5).
-% TODO(TV2, TV3): xác nhận công cụ AI mỗi người đã dùng (Claude Code hay công cụ khác) và việc
-%   dùng vào đâu, để bổ sung vào đoạn này.
+% Tên mô hình: docs/04 §8. TV2, TV3: nếu đã dùng thêm công cụ AI khác (ngoài Claude Code), bổ sung
+%   tên công cụ và việc dùng vào đâu vào đoạn trên trước khi nộp.
 
 \paragraph{Bộ câu hỏi quy chế.}
-Bộ 85 câu hỏi có hai phần. Với 25 câu \texttt{qc\_q061}--\texttt{qc\_q085} (21 có đáp án, 4
+Bộ 85 câu hỏi có hai phần. Với 25 câu cuối (21 có đáp án, 4
 không có đáp án), TV1 soạn câu hỏi có AI hỗ trợ, từ các Điều chưa được hỏi. Đáp án được trích
-nguyên văn từ đoạn gốc và được kiểm tra tự động bằng hàm \texttt{audit\_questions}. Với 60 câu
+nguyên văn từ đoạn gốc và được kiểm tra tự động bằng một hàm đối chiếu với văn bản gốc. Với 60 câu
 đầu, việc soạn và đối chiếu với văn bản quy chế cũng có AI hỗ trợ; các nhãn được sửa sau khi đối
 chiếu với file PDF gốc. Nhóm không coi các bước này là kiểm tra độc lập của người. Hệ quả cần lưu
 ý: câu do TV1 soạn bám sát từ ngữ văn bản, BM25 đạt R@1 100\% trên các câu này, so với 82,35\%
 trên các câu cũ. Vì vậy nhóm báo cáo riêng hai phần.
 Người chịu trách nhiệm: TV1 (25 câu mới), TV2 và TV3 (60 câu đầu và đối chiếu nguồn).
-% TODO(TV2, TV3): xác nhận mức AI hỗ trợ ở 60 câu đầu: chỉ đối chiếu nguồn, hay cả soạn câu hỏi
-%   (results/README.md ghi "phần soạn/đối chiếu dùng AI hỗ trợ").
-% TODO(TV1): nếu diễn đạt lại câu TV1 cho khó hơn thì cập nhật số R@1 ở trên.
+% Nguồn: results/data/quyche_qa_source_audit.json (annotation_method "AI-assisted source checking",
+%   human_review_claimed = false); results/README.md ghi "phần soạn/đối chiếu dùng AI hỗ trợ".
+%   Câu TV1 giữ nguyên, không diễn đạt lại (13/12/2026), nên số R@1 ở trên không đổi.
 
 \paragraph{Gán nhãn ảo giác.}
-Theo quyết định của trưởng nhóm ngày 02/12/2026, phần gán nhãn của TV1 (74 mẫu, file
-\texttt{batch1\_tv1.csv}) do Claude Code gán theo cùng hướng dẫn gán nhãn với người. Mỗi dòng do
-LLM gán có ghi chú bắt đầu bằng \texttt{[LLM]}. Hai phần còn lại do TV2 và TV3 tự gán. Vì vậy,
+Theo quyết định của trưởng nhóm ngày 02/12/2026, phần gán nhãn của TV1 (74 mẫu)
+do Claude Code gán theo cùng hướng dẫn gán nhãn với người. Mọi nhãn do
+LLM gán đều được đánh dấu riêng. Hai phần còn lại do TV2 và TV3 tự gán. Vì vậy,
 độ đồng thuận được báo cáo là đồng thuận giữa hai người và một LLM, không phải giữa ba người. LLM
 dùng để gán nhãn khác với bộ chấm tự động, để phép so độ khớp giữa bộ chấm và nhãn tay vẫn có
-ý nghĩa. Người chịu trách nhiệm: TV1 rà lại toàn bộ 74 nhãn trước khi tính độ đồng thuận.
-% TODO(TV1): xác nhận đã rà 74 nhãn; ghi số nhãn đã sửa (nếu có) vào câu trên.
+ý nghĩa. Các nhãn do LLM gán được dùng nguyên trạng, chưa được người rà lại độc lập; người chịu
+trách nhiệm: TV1.
 Ngoài ra, cũng theo quyết định của TV1 (03/12/2026), Claude Code là annotator duy nhất ở hai
-việc: gán nhãn ảo giác 60 mẫu của điều kiện RAG + LoRA (E5.1, \texttt{batch2\_llm.csv}) và chấm
-đúng/sai, ảo giác, trích nguồn cho 85 câu trả lời quy chế (E6.2,
-\texttt{E6.2\_E6.2-v3\_llm.csv}). Hai việc này chưa có người gán thứ hai nên không có độ đồng
-thuận; báo cáo ghi rõ nguồn nhãn mỗi khi dùng các số này. Người chịu trách nhiệm rà lại: TV1
-và TV3.
+việc: gán nhãn ảo giác 60 mẫu của điều kiện RAG + LoRA (E5.1) và chấm
+đúng/sai, ảo giác, trích nguồn cho 85 câu trả lời quy chế (E6.2). Hai việc này chưa có người gán thứ hai nên không có độ đồng
+thuận và cũng chưa được người rà lại; báo cáo ghi rõ nguồn nhãn mỗi khi dùng các số này và chỉ
+coi chúng là xu hướng tham khảo. Người chịu trách nhiệm: TV1 và TV3.
 % Nguồn: results/hallucination/E4.1b_E5.1.json (annotation), results/rag/E6.2-v3.json
 %   (manual_eval.note).
 
@@ -68,5 +67,5 @@ nên nhóm chỉ dùng chúng để minh họa loại lỗi, không để ước
 Người chịu trách nhiệm: TV2.
 
 \paragraph{Viết báo cáo.}
-AI hỗ trợ soạn bản nháp và rà câu chữ. Mọi con số trong báo cáo được đối chiếu với file kết quả
-trong repo. Người chịu trách nhiệm: TV1, người viết và biên tập báo cáo.
+AI hỗ trợ soạn bản nháp và rà câu chữ. Mọi con số trong báo cáo được đối chiếu với kết quả
+thí nghiệm đã lưu. Người chịu trách nhiệm: TV1, người viết và biên tập báo cáo.

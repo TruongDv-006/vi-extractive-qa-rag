@@ -82,7 +82,7 @@ cho test. Khi quét, nhóm dùng span tốt nhất \emph{chưa áp ngưỡng}; n
 
 \paragraph{Căn chỉnh span cho PhoBERT.}
 PhoBERT cần input đã tách từ bằng RDRSegmenter \citep{vu-etal-2018-vncorenlp}
-(\emph{Hà\_Nội là thủ\_đô}), nhưng tokenizer của nó không có \texttt{offset\_mapping}.
+(\emph{Hà\_Nội là thủ\_đô}), nhưng tokenizer của nó không trả về vị trí ký tự của từng token.
 Nhóm tự cài chuỗi căn chỉnh ký tự $\leftrightarrow$ từ $\leftrightarrow$ subword: tìm vị trí
 ký tự của từng từ trên chuỗi gốc, tokenize BPE từng từ và gán cho mọi subword offset của từ
 chứa nó. Phần còn lại dùng chung với XLM-R, và EM/F1 luôn tính trên văn bản gốc chưa tách
@@ -109,7 +109,7 @@ của bản tự cài trùng hoàn toàn với thư viện \texttt{bm25s} trên 
 
 \paragraph{Dense và hybrid.}
 Bi-encoder pretrained (tối đa 512 token) mã hóa câu hỏi và đoạn thành vector chuẩn hóa L2;
-FAISS \texttt{IndexFlatIP} \citep{johnson2019faiss} tìm chính xác theo tích vô hướng, tức
+FAISS \citep{johnson2019faiss} với chỉ mục phẳng (flat) tìm chính xác theo tích vô hướng, tức
 cosine. Ba encoder được so trên val: multilingual-e5-base \citep{wang2024me5} (tiền tố
 ``query: ''/``passage: ''), BGE-M3 \citep{chen-etal-2024-m3} và vietnamese-bi-encoder (input
 tách từ). Hybrid kết hợp top-100 của BM25 từ và dense: RRF \citep{cormack2009rrf} cho điểm
@@ -127,17 +127,17 @@ dài hơn tách theo Khoản (lặp lại tiêu đề Điều), cho 145 chunk t�
 Smoke test trên T4 với 20 prompt so bốn mô hình mở: Qwen2.5-7B/3B/1.5B-Instruct
 \citep{qwen2025qwen25} và SeaLLMs-v3-7B-Chat. Qwen2.5-7B-Instruct (4-bit NF4, tính toán fp16)
 đặt đúng ký hiệu nguồn 10/10 và từ chối đúng 5/5 câu, trong khi SeaLLMs chỉ đặt đúng 6/10,
-nên được chọn làm bộ sinh chính. Giải mã greedy (\texttt{do\_sample=False}), tối đa 128 token
+nên được chọn làm bộ sinh chính. Giải mã greedy, tối đa 128 token
 mới, batch 8.
 
 \paragraph{Prompt.}
-Prompt \texttt{v1} (\texttt{prompt\_version} trong \texttt{generation/prompts.py}) gồm system
+Prompt v1 gồm system
 prompt bốn quy tắc: trả lời ngắn, ghi số đoạn chứng minh dạng \texttt{[i]}, không dùng kiến thức
 ngoài tài liệu, và nếu tài liệu không có thông tin thì chỉ trả lời ``Không tìm thấy thông tin
 trong tài liệu.'' Tiếp theo là hai ví dụ few-shot nhóm tự soạn (một câu có đáp án kèm
 \texttt{[1]}, một câu phải từ chối). Top-$k$ đoạn được đánh số theo thứ tự truy hồi, mỗi dòng
 dạng ``[$i$] (\emph{tiêu đề}) \emph{nội dung}'', sau đó là câu hỏi và ``Trả lời:''. Closed-book (E3.1) dùng
-\texttt{v0}: zero-shot, không có tài liệu, câu từ chối là ``Tôi không biết.'' Toàn văn prompt
+v0: zero-shot, không có tài liệu, câu từ chối là ``Tôi không biết.'' Toàn văn prompt
 ở Phụ lục~\ref{sec:appendix_prompt}.
 
 \paragraph{Hậu xử lý.}
@@ -198,7 +198,7 @@ giá chính thức của SQuAD~2.0, có ghi nguồn trong code.
 Phần & Nhóm tự cài & Thư viện \\
 \midrule
 Dữ liệu, văn bản & Chuẩn hóa NFC và dấu thanh; chia val theo bài; tách Điều/Khoản quy chế,
-  ánh xạ qrels & PyMuPDF (đọc PDF), PyVi, RDRSegmenter (\texttt{py\_vncorenlp}) \\
+  ánh xạ qrels & PyMuPDF (đọc PDF), PyVi, RDRSegmenter (VnCoreNLP) \\
 QA & Span head và loss~(\ref{eq:qa_loss}), cửa sổ trượt, căn chỉnh PhoBERT, n-best, chọn
   $\tau$, vòng lặp huấn luyện & \texttt{transformers} (encoder, tokenizer), PyTorch (AdamW,
   fp16) \\

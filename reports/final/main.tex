@@ -3,14 +3,15 @@
 % (Overleaf: Menu -> Compiler -> XeLaTeX, upload kèm acl.sty, acl_natbib.bst, references.bib,
 %  thư mục sections/ và các hình, bảng dùng tới trong ../shared)
 %
-% TRẠNG THÁI (02/12/2026): mới là KHUNG. Mỗi mục là một file trong sections/, đầu file ghi người
-% cung cấp nội dung (theo docs/06 §5 và task T4-ALL-01 ở docs/01 §10). TV1 viết và biên tập toàn
-% bộ. Đã có bản nháp: Đóng góp thành viên và Khai báo sử dụng công cụ AI (TV1).
+% TRẠNG THÁI (13/12/2026): đủ nội dung các mục, đã xử lý các TODO (TODO ở 05_analysis đã được
+% TV3 sửa trên origin/main, commit 5b5297b). Mỗi mục là một file trong sections/, đầu file ghi
+% người cung cấp nội dung (theo docs/06 §5 và task T4-ALL-01 ở docs/01 §10). TV1 viết và biên tập
+% toàn bộ.
 %
-% Thứ tự mục theo đề (docs/06 §5, đủ 11 mục): Abstract, 1 Introduction, 2 Related Work, 3 Method,
-% 4 Experiments, 5 Analysis, 6 Conclusion, Limitations, Đóng góp thành viên (kèm Khai báo AI),
+% Thứ tự mục theo đề (docs/06 §5, đã bỏ Đóng góp thành viên và Khai báo AI): Abstract, 1 Introduction, 2 Related Work, 3 Method,
+% 4 Experiments, 5 Analysis, 6 Conclusion, Limitations,
 % References, Appendix.
-% Giới hạn: 8 trang nội dung (Abstract đến hết Conclusion). Limitations, Đóng góp thành viên,
+% Giới hạn: 8 trang nội dung (Abstract đến hết Conclusion). Limitations,
 % References và Appendix không tính vào 8 trang.
 %
 % Trước khi nộp: xóa \todo{...} còn sót (tìm "TODO" trong sections/), chạy checklist docs/06 §7,
@@ -42,8 +43,8 @@
 % Trước khi nộp, đổi thân lệnh thành rỗng để chắc không còn dấu nào lọt vào PDF.
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
-\title{Hỏi đáp tiếng Việt: trích xuất câu trả lời và truy hồi kết hợp sinh}
-% TODO(TV1): chốt tiêu đề cuối cùng.
+% Tiêu đề chốt 13/12/2026 (TV1 có thể đổi khi xem lại).
+\title{Hỏi đáp tiếng Việt bằng Extractive QA và RAG: từ UIT-ViQuAD 2.0 đến chatbot quy chế đào tạo}
 
 % MSSV đã xác nhận ngày 04/12/2026. Thêm số nhóm nếu đề yêu cầu.
 \author{Đinh Văn Trường \\ 24022478 \And
@@ -67,8 +68,9 @@
 
 % ---- Các mục dưới đây không tính vào giới hạn 8 trang ----
 \input{sections/07_limitations}
-\input{sections/08_contributions}
-\input{sections/09_ai_declaration}
+% Mục Đóng góp thành viên và Khai báo AI: TV1 quyết định bỏ khỏi báo cáo (13/12/2026).
+% File nguồn vẫn giữ ở sections/08_contributions.tex và 09_ai_declaration.tex; muốn khôi phục
+% thì thêm lại hai dòng \input tương ứng ở đây.
 
 \bibliography{references}
 

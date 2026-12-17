@@ -597,7 +597,7 @@ Ký hiệu: ██ = trọng tâm của tuần · ░ = việc nhẹ hoặc hoà
 1. Mọi con số trong báo cáo phải có trong `results/*.json` và sổ đăng ký, khớp đến chữ số thập phân. Thí nghiệm bị bỏ thì đánh dấu `bỏ`.
 
 **T4-TV3-01 · TV3 · N2–N4 · 1h · BB: Slide**
-1. Làm khung slide theo dàn ý ở [slides/README.md](../slides/README.md). Mỗi người làm slide phần mình. TV3 ghép và thống nhất phong cách.
+1. Làm khung slide theo dàn ý (khoảng 12 slide, docs/06 §8). Mỗi người làm slide phần mình. TV3 ghép và thống nhất phong cách.
 
 **T4-TV1-01 · TV1 · N3–N5 · 1h · BB: Viết và biên tập báo cáo cuối**
 1. Ghép bài, kiểm tra giới hạn 8 trang, format ACL (final, A4, tên và MSSV), \citet/\citep, tên file `NhomXX_DeTai10.pdf`, rồi commit vào `reports/final/`.

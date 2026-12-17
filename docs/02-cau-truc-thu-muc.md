@@ -124,19 +124,12 @@ viqa-rag/
 │           ├── 09_ai_declaration.tex        Khai báo sử dụng công cụ AI (TV1)                (nháp)
 │           └── 10_appendix.tex              Phụ lục (cả nhóm)                                 (khung, TODO)
 │
-├── slides/                            [có]   slide thuyết trình và demo (T4·TV3)
-│   ├── README.md                            Dàn ý 12 slide, người trình bày, link video
-│   ├── main.tex                             Nguồn Beamer (hình lấy từ ../reports/shared/figures) (có)
-│   ├── latexmkrc                            latexmk dùng XeLaTeX                              (có)
-│   ├── main.pdf                             Bản biên dịch; nộp với tên NhomXX_DeTai10_slides.pdf (có)
-│   └── demo_script.md                       Kịch bản demo: 5 câu hỏi, chế độ CPU, video     (có)
-│
 └── docs/                              [có]   tài liệu dự án
     ├── README.md, 00…08 (*.md)
     └── modules/                       README.md, 01…08 (*.md)
 ```
 
-Hiện các thư mục lá chỉ chứa `.gitkeep` (git không lưu thư mục rỗng). Xóa `.gitkeep` khi thư mục đã có file thật, **trừ** `data/raw`, `data/interim`, `data/processed`: ba thư mục này luôn giữ `.gitkeep` vì nội dung thật bị ignore.
+Git không lưu thư mục rỗng nên thư mục mới tạo cần `.gitkeep`; xóa nó khi thư mục đã có file thật. Hiện chỉ còn `.gitkeep` ở `data/raw`, `data/interim`, `data/processed`: ba thư mục này luôn giữ `.gitkeep` vì nội dung thật bị ignore.
 
 ## 3. Vai trò từng thư mục
 
@@ -186,14 +179,13 @@ YAML cho từng thí nghiệm. Mỗi file có `exp_id` và kế thừa `base.yam
 - `notebooks/`: tên theo dạng `NN_tvX_mo-ta.ipynb`. Xóa output nặng trước khi commit. Xem [notebooks/README.md](../notebooks/README.md).
 - `app/`: demo Gradio. Xem [modules/08](modules/08-demo-chatbot.md).
 
-### 3.6 `results/`, `outputs/`, `reports/`, `slides/`
+### 3.6 `results/`, `outputs/`, `reports/`
 
 | Thư mục | Nội dung | Commit? | Giới hạn |
 |---|---|---|---|
 | `results/` | Metric JSON, bảng, hình, nhãn tay, sổ đăng ký thí nghiệm | **Có** | Dưới 5 MB mỗi file |
 | `outputs/` | Checkpoint, adapter, index FAISS/BM25, prediction đầy đủ, output RAG, cache | Không | — |
 | `reports/` | Source LaTeX và PDF đã nộp của proposal, milestone, final | **Có** (không commit file phụ khi biên dịch) | — |
-| `slides/` | Nguồn Beamer `main.tex`, PDF slide, kịch bản demo `demo_script.md`, link video demo | **Có** (không commit file phụ khi biên dịch) | Dưới 20 MB |
 
 ### 3.7 `tests/`
 

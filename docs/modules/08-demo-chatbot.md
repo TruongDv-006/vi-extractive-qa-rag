@@ -101,7 +101,7 @@ python app/app.py --config configs/demo/demo.yaml --share         # Colab GPU, c
 
 - [ ] v0: 2 tab chạy được trên Colab với BM25 + LLM và với reader (T2).
 - [ ] v1: chọn được kho, retriever, top-k và bộ sinh; hiển thị nguồn; có ví dụ; có chế độ CPU (T3).
-- [ ] Bản cuối: kịch bản demo đã tập; có video dự phòng; link được ghi trong `slides/README.md` (T4).
+- [ ] Bản cuối: kịch bản demo đã tập; có video dự phòng (T4).
 
 ## 12. Câu hỏi vấn đáp liên quan
 

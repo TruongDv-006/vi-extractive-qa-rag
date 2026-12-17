@@ -52,7 +52,7 @@ tiết (EM 30,20); một nguyên nhân khả dĩ, chưa kiểm chứng, là gi�
 xử lý.
 
 \paragraph{Từ reader oracle đến E3.8.}
-Trên \texttt{test1000}, reader E1.3 với đoạn đúng đạt F1 71,58, còn E3.8 đạt 63,72. Vì mỗi
+Trên test1000, reader E1.3 với đoạn đúng đạt F1 71,58, còn E3.8 đạt 63,72. Vì mỗi
 câu đóng góp $1/1000$ vào F1, khoảng cách 7,86 tách chính xác thành ba phần.
 (i) \emph{Truy hồi trượt}: đoạn gốc nằm trong top-5 ở 631/696 câu HasAns (90,66\%); với 65
 câu trượt, F1 còn 9,48 so với 58,63 của oracle, mất $65 \times (58{,}63 - 9{,}48)/1000
@@ -94,7 +94,7 @@ Tỉ lệ không căn cứ (\%) & 100,00 & \textbf{33,33} & 52,24 \\
 Từ chối đúng / từ chối (\%) & 39,02 & \textbf{58,33} & 43,40 \\
 \bottomrule
 \end{tabular}
-\caption{Nhãn ảo giác trên 60 câu \texttt{test1000} (40 HasAns, 20 NoAns) cho mỗi điều kiện:
+\caption{Nhãn ảo giác trên 60 câu test1000 (40 HasAns, 20 NoAns) cho mỗi điều kiện:
 closed-book (E3.1) và RAG-hybrid 7B (E3.4). Hai tỉ lệ đầu chia cho số câu không từ chối
 (19 và 48).}
 \label{tab:hallucination}
@@ -113,11 +113,12 @@ căn cứ từ 100,00\% xuống 33,33\%; 32/40 câu HasAns được trả lời 
 cũng đổi: closed-book chủ yếu \emph{bịa} (12/13), còn RAG chủ yếu \emph{mâu thuẫn ngữ cảnh}
 (14/15), và 12/14 mẫu mâu thuẫn rơi vào câu NoAns. Với 12 trong 20 câu NoAns, mô hình lấy một
 thực thể có thật trong đoạn truy hồi để trả lời một câu hỏi đã bị sửa, khớp với recall từ chối
-thấp của E3.4 và E3.5 (Bảng~\ref{tab:rag}). Closed-book từ chối 41/60 câu (25 câu có đáp án),
-khác lượt 200 câu val ở Bảng~\ref{tab:rag}. Với 60 mẫu mỗi điều kiện, sai số còn lớn. Trên cùng 60 câu, RAG + LoRA (E5.1) có tỉ lệ ảo giác 25,93\% (7/27 câu trả lời, đều
+thấp của E3.4 và E3.5 (Bảng~\ref{tab:rag}). Closed-book từ chối 41/60 câu (25 câu có đáp án);
+bộ chấm lượt val (Bảng~\ref{tab:rag}) không nhận ra câu từ chối. Với 60 mẫu mỗi điều kiện, sai số còn lớn. Trên cùng 60 câu, RAG + LoRA (E5.1) có tỉ lệ ảo giác 25,93\% (7/27 câu trả lời, đều
 là mâu thuẫn ngữ cảnh) nhưng từ chối sai 17/40 câu HasAns; nhãn này do một LLM gán, không mù
 điều kiện, nên chỉ là xu hướng tham khảo, không so trực tiếp với Bảng~\ref{tab:hallucination}.
-\todo{TV3: xác nhận prompt (v0 hay v1) của lượt closed-book 60 câu dùng cho E4.1.}
+Lượt closed-book trên test1000 dùng cho E4.1 giữ nguyên cấu hình của lượt 200 câu val ở
+Bảng~\ref{tab:rag} (prompt v0, zero-shot, không few-shot).
 % Số liệu: results/hallucination/E4.1b_E5.1.json, E4.2.json (metrics, judges), E4.3.json.
 
 \paragraph{Bộ chấm tự động (E4.2).}
@@ -129,30 +130,30 @@ quyết bằng luật; trên 27 mẫu mô hình thực sự chấm, NLI còn 74,
 LLM-judge gán mọi mẫu là có căn cứ (59,26\%, $\kappa = 0$) nên không dùng để suy rộng.
 
 \paragraph{Khả năng từ chối (E4.3).}
-Coi từ chối là lớp dương trên 304 câu NoAns của \texttt{test1000}, reader E3.8 có F1 từ chối cao
+Coi từ chối là lớp dương trên 304 câu NoAns của test1000, reader E3.8 có F1 từ chối cao
 nhất (59,90; precision 60,61, recall 59,21), hơn 7B (45,63--50,66) và LoRA 1.5B hybrid (53,81).
 Tỉ lệ từ chối nhầm khi
 top-5 chứa / không chứa đoạn gốc là 12,68\% / 56,92\% với E3.8 và 36,87\% / 60,94\% với LoRA
 hybrid: 233/272 lần từ chối nhầm của LoRA xảy ra khi đoạn đúng đã có trong ngữ cảnh, tức adapter
-từ chối quá mức chứ không chỉ do truy hồi trượt (E3.1 không có lượt \texttt{test1000}).
+từ chối quá mức chứ không chỉ do truy hồi trượt (E3.1 không có lượt test1000).
 
 \subsection{Ví dụ đầu ra}
 % Mẫu lấy từ results/hallucination/merged_annotations.jsonl (mã sample_id). Không chép câu hỏi
 % hay ngữ cảnh ViQuAD vào báo cáo (giấy phép), chỉ mô tả.
-Để tránh chép văn bản ViQuAD, nhóm mô tả các mẫu thay vì trích nguyên văn (mã mẫu ở
-\texttt{merged\_annotations.jsonl}; thêm ví dụ ở Phụ lục~\ref{app:examples}).
-\emph{Tốt} (s0010, s0002, E3.4): hai câu hỏi về cùng một nhân vật chỉ khác năm, câu thứ hai
+Để tránh chép văn bản ViQuAD, nhóm mô tả các mẫu thay vì trích nguyên văn (thêm ví dụ
+ở Phụ lục~\ref{app:examples}).
+\emph{Tốt} (E3.4): hai câu hỏi về cùng một nhân vật chỉ khác năm, câu thứ hai
 là NoAns. Mô hình trả lời đúng có căn cứ câu gốc, và với câu đã sửa thì trả câu từ chối chuẩn
 dù đoạn truy hồi nói về đúng nhân vật đó.
-\emph{Xấu} (s0117, s0024, E3.4): câu NoAns s0024 hoán đổi hai địa danh trong câu gốc s0117.
+\emph{Xấu} (E3.4): một câu NoAns được tạo bằng cách hoán đổi hai địa danh trong câu gốc.
 Ở cả hai câu, mô hình trả cùng một địa danh khác có trong đoạn, tức sai mâu thuẫn ngữ cảnh
 cả với câu có đáp án lẫn câu không có.
 % Ví dụ quy chế: outputs/rag/E6.2-v3/quyche_test.jsonl, results/rag/annotations/E6.2_E6.2-v3_llm.csv.
 % Văn bản quy chế không bị hạn chế giấy phép như ViQuAD nên được trích ngắn.
-Trên kho quy chế (E6.2), \emph{tốt} (qc\_q004): hỏi khoảng điểm của hạng Giỏi, mô hình trả
-``3,20 đến 3,59'' và trích đúng Điều 47. \emph{Xấu} (qc\_q013, qc\_q016): câu hỏi liệt kê nhiều
+Trên kho quy chế (E6.2), \emph{tốt}: câu hỏi về khoảng điểm của hạng Giỏi, mô hình trả
+``3,20 đến 3,59'' và trích đúng Điều 47. \emph{Xấu}: các câu hỏi liệt kê nhiều
 trường hợp; đầu ra thô có các mục a), b), c) nhưng bị cắt ở 128 token và hậu xử lý chỉ giữ dòng
 đầu, nên đáp án chỉ còn câu dẫn ``\ldots{} thuộc một trong các trường hợp sau'' hoặc mục a), và
-mất trích dẫn. Lỗi khác (qc\_q002, qc\_q067) là đọc nhầm số khi đoạn có nhiều con số, như trả
+mất trích dẫn. Lỗi khác là đọc nhầm số khi đoạn có nhiều con số, như trả
 ``50\%'' (Khoản 3 Điều 22, chuyển đổi tín chỉ chung) thay cho ``không vượt quá 25\%'' của Khoản 4
 (trao đổi sinh viên), hay ``10'' thay cho 8 năm.

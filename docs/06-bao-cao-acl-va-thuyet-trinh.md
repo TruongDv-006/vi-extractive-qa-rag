@@ -85,9 +85,9 @@ Bảng và hình dự kiến được liệt kê ở [04 §4](04-thi-nghiem-va-d
 |---|---|
 | Báo cáo cuối | `NhomXX_DeTai10.pdf` (theo quy định), lưu ở `reports/final/` |
 | Proposal / Milestone (gợi ý) | `NhomXX_DeTai10_Proposal.pdf`, `NhomXX_DeTai10_Milestone.pdf` |
-| Slide | `slides/NhomXX_DeTai10_slides.pdf` |
+| Slide | `NhomXX_DeTai10_slides.pdf` (không lưu trong repo) |
 | Mã nguồn | Link repo GitHub (giảng viên đã được mời từ T1), tag `v1.0-ban-cuoi` |
-| Demo | Link Colab hoặc video dự phòng (ghi trong `slides/README.md`) |
+| Demo | Link Colab hoặc video dự phòng |
 
 ## 7. Checklist trước khi nộp
 
@@ -110,7 +110,7 @@ Bảng và hình dự kiến được liệt kê ở [04 §4](04-thi-nghiem-va-d
 
 ## 8. Slide và thuyết trình (10–12 phút)
 
-- **Dàn ý** (khoảng 12 slide) ở [slides/README.md](../slides/README.md). Mỗi người trình bày phần của mình khoảng 4 phút.
+- **Dàn ý** khoảng 12 slide (thư mục `slides/` đã bỏ khỏi repo ngày 17/12/2026). Mỗi người trình bày phần của mình khoảng 4 phút.
 - **Nguyên tắc:** mỗi slide một ý chính; dùng hình và bảng từ `results/`, chữ lớn, tối đa khoảng 30 chữ mỗi slide; chỉ để con số quan trọng nhất; slide cuối nêu kết luận và hạn chế.
 - **Tập** 2 lượt có bấm giờ (T4-ALL-03), quay lại để tự xem. Chuẩn bị câu trả lời cho các câu hỏi dễ gặp (xem [07](07-on-tap-van-dap.md)).
 

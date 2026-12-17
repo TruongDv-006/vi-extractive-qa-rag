@@ -73,7 +73,7 @@ notebooks/       EDA, phân tích, runner Kaggle/Colab. Không chứa logic chí
 tests/           pytest chạy trên CPU với data/samples và tests/fixtures
 results/         kết quả NHỎ có commit (metric json, bảng, hình, nhãn tay) và sổ đăng ký thí nghiệm
 outputs/         (gitignore) checkpoint, index FAISS, prediction lớn
-app/             demo Gradio · reports/: LaTeX ACL · slides/
+app/             demo Gradio · reports/: LaTeX ACL
 docs/            kế hoạch, cấu trúc, schema, đặc tả module, báo cáo, vấn đáp
 ```
 

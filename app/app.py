@@ -13,9 +13,15 @@ import argparse
 import sys
 from pathlib import Path
 
-_ROOT_DIR = Path(__file__).resolve().parents[1]
-if str(_ROOT_DIR / "src") not in sys.path:
-    sys.path.insert(0, str(_ROOT_DIR / "src"))
+_APP_DIR = Path(__file__).resolve().parent
+_ROOT_DIR = _APP_DIR.parent
+# Khi chạy `python app/app.py`, Python đặt thư mục app/ vào sys.path[0], nên tên `app`
+# trỏ tới chính file app.py (module) thay vì package app/ → `app.backend` lỗi
+# "'app' is not a package". Bỏ app/ khỏi sys.path và thêm gốc repo để import đúng package.
+sys.path[:] = [p for p in sys.path if Path(p or ".").resolve() != _APP_DIR]
+for _p in (str(_ROOT_DIR / "src"), str(_ROOT_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from app.backend import (  # noqa: E402
     answer_extractive,
