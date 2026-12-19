@@ -1,7 +1,7 @@
 % 3. Method (khoảng 2 trang).
 % Cung cấp nội dung: TV1 (QA, QLoRA), TV2 (retrieval), TV3 (RAG, prompt). TV1 biên tập.
 % Bắt buộc: Hình 1 kiến trúc; hàm loss; cửa sổ trượt và ngưỡng null; BM25, dense, fusion;
-% prompt; QLoRA; Bảng "nhóm tự cài vs dùng thư viện" (docs/06 §5, CLAUDE.md §7).
+% prompt; QLoRA.
 % Số liệu (nếu có) lấy từ results/, không lấy từ trí nhớ.
 \section{Phương pháp}
 \label{sec:method}
@@ -25,7 +25,7 @@ Hệ thống~1 sau retriever thay cho LLM, để so sánh trích xuất và sinh
   node distance=0.4cm and 0.75cm]
 \node[io] (in1) {(câu hỏi, đoạn văn)};
 \node[io, right=of in1] (in2) {câu hỏi + kho đoạn\\(ViQuAD / quy chế)};
-\node[box, below=of in2] (ret) {Retriever: BM25 tự cài, dense (FAISS), hybrid};
+\node[box, below=of in2] (ret) {Retriever: BM25, dense (FAISS), hybrid};
 \node[box, below=of ret] (topk) {top-$k$ đoạn, đánh số};
 \node[box, below=of topk] (llm) {LLM Qwen2.5\\(+ adapter QLoRA)};
 \node[io, below=of llm] (out2) {câu trả lời + [nguồn]\\hoặc câu từ chối};
@@ -42,7 +42,7 @@ Hệ thống~1 sau retriever thay cho LLM, để so sánh trích xuất và sinh
 \draw[arr, dashed] (topk.west) -- node[above, font=\scriptsize] {E3.8} (enc.east);
 \end{tikzpicture}
 \caption{Hai hệ thống. Trái: extractive QA (Hệ thống~1). Phải: RAG (Hệ thống~2). Mũi tên
-nét đứt: E3.8 cho reader của Hệ thống~1 đọc từng đoạn top-$k$ thay cho LLM.}
+nét đứt: Thực nghiệm E3.8 cho reader của Hệ thống~1 đọc từng đoạn top-$k$ thay cho LLM.}
 \label{fig:arch}
 \end{figure}
 
@@ -55,8 +55,8 @@ Cặp (câu hỏi $q$, đoạn văn $c$) được ghép thành
 \texttt{<s>}~$q$~\texttt{</s></s>}~$c$~\texttt{</s>} và đưa qua XLM-R
 \citep{conneau-etal-2020-unsupervised} hoặc PhoBERT \citep{nguyen-tuan-nguyen-2020-phobert}.
 Span head do nhóm tự cài là một lớp tuyến tính $d \to 2$ (sau dropout 0,1), cho mỗi token
-$i$ logit bắt đầu $s_i$ và kết thúc $e_i$ \citep{devlin-etal-2019-bert}; token padding bị gán
-$-10^4$. Với nhãn $(y_s, y_e)$, loss (tính bằng float32 khi huấn luyện fp16) là
+$i$ logit bắt đầu $s_i$ và kết thúc $e_i$ \citep{devlin-etal-2019-bert}, token padding được gán
+$-10^4$. Với nhãn $(y_s, y_e)$, hàm loss là
 \begin{equation}
   \mathcal{L} = -\frac{1}{2}\big(\log \mathrm{softmax}(s)_{y_s}
   + \log \mathrm{softmax}(e)_{y_e}\big).
@@ -67,154 +67,122 @@ $y_s = y_e = 0$ (token CLS), nên $s_0 + e_0$ là \emph{null score}.
 
 \paragraph{Cửa sổ trượt.}
 Đoạn dài được chia thành các cửa sổ 384 token (XLM-R) hoặc 256 token (PhoBERT), chồng lấn
-128 token; câu hỏi lặp lại ở mọi cửa sổ. 5,75\% cặp vượt 384 token XLM-R và 11,13\% vượt
-256 token PhoBERT. Cửa sổ không chứa \emph{trọn} đáp án có nhãn $(0, 0)$.
+128 token, câu hỏi lặp lại ở mọi cửa sổ. Cửa sổ không chứa toàn bộ đáp án có nhãn $(0, 0)$.
 
-\paragraph{Hậu xử lý và ngưỡng null.}
-Mỗi cửa sổ xét 20 vị trí bắt đầu và 20 vị trí kết thúc có logit cao nhất, giữ cặp
-$(i, j)$ nằm trong ngữ cảnh với $i \le j$ và $j - i + 1 \le 30$, điểm $s_i + e_j$; ứng viên
-của mọi cửa sổ được gộp (n-best). Null score lấy \emph{min} qua các cửa sổ,
-$s_\mathrm{null} = \min_w (s^{(w)}_0 + e^{(w)}_0)$, vì chỉ cần một cửa sổ ``tin'' có đáp án.
-Mô hình trả rỗng khi $s_\mathrm{null} - s_\mathrm{best} > \tau$. Ngưỡng $\tau$ được chọn để
-cực đại F1 trên \textbf{val} bằng một lượt quét theo thứ tự null odds, rồi \emph{áp nguyên}
-cho test. Khi quét, nhóm dùng span tốt nhất \emph{chưa áp ngưỡng}; nếu không, câu HasAns
-đang bị trả rỗng sẽ bị tính 0 điểm và $\tau$ bị lệch.
+\paragraph{Hậu xử lý và ngưỡng từ chối.}
+Với mỗi cửa sổ, mô hình chọn 20 vị trí bắt đầu và 20 vị trí kết thúc
+có điểm cao nhất để tạo các đáp án ứng viên dài tối đa 30 token.
+Đáp án có tổng điểm bắt đầu và kết thúc cao nhất trên tất cả cửa sổ
+được chọn với điểm $s_\mathrm{best}$. Điểm không có đáp án được tính
+bằng $s_\mathrm{null} = \min_w (s^{(w)}_0 + e^{(w)}_0)$, vì chỉ cần
+một cửa sổ chứa đáp án là đủ. Mô hình từ chối trả lời khi
+$s_\mathrm{null} - s_\mathrm{best} > \tau$. Nhóm áp dụng cách quét ngưỡng trong mã
+đánh giá chính thức của SQuAD~2.0 để chọn $\tau$ đạt F1 cao nhất trên tập validation
+và giữ nguyên ngưỡng này khi đánh giá trên tập test.
 
-\paragraph{Căn chỉnh span cho PhoBERT.}
-PhoBERT cần input đã tách từ bằng RDRSegmenter \citep{vu-etal-2018-vncorenlp}
-(\emph{Hà\_Nội là thủ\_đô}), nhưng tokenizer của nó không trả về vị trí ký tự của từng token.
-Nhóm tự cài chuỗi căn chỉnh ký tự $\leftrightarrow$ từ $\leftrightarrow$ subword: tìm vị trí
-ký tự của từng từ trên chuỗi gốc, tokenize BPE từng từ và gán cho mọi subword offset của từ
-chứa nó. Phần còn lại dùng chung với XLM-R, và EM/F1 luôn tính trên văn bản gốc chưa tách
-từ. Hai xử lý cần thiết là thống nhất vị trí dấu thanh khi khớp (RDRSegmenter đổi
-``Cộng hòa'' thành ``Cộng\_hoà'') và tách dấu câu dính chữ (``dặm.Mỗi''), trừ dấu giữa hai
-chữ số. Trên 1.000 câu train lấy ngẫu nhiên, 98,95\% đáp án được khôi phục đúng nguyên văn;
-bỏ xử lý dấu thanh thì còn 96,86\%.
-
+\paragraph{Căn chỉnh vị trí đáp án cho PhoBERT.}
+PhoBERT yêu cầu văn bản được tách từ bằng RDRSegmenter
+\citep{vu-etal-2018-vncorenlp}, nhưng tokenizer không cung cấp vị trí
+ký tự của từng token trong văn bản gốc. Vì vậy, nhóm tự xác định vị trí
+của từng từ và gán vị trí đó cho các subword tương ứng. Để tránh sai lệch
+khi khớp văn bản, nhóm chuẩn hóa vị trí dấu thanh ("hoà" thành "hòa")
+và tách dấu câu liền chữ, trừ dấu nằm giữa hai chữ số.
+Các chỉ số EM và F1 được tính trên văn bản gốc chưa tách từ.
 \subsection{Truy hồi}
 \label{sec:method_retrieval}
 % Nguồn: src/viqa/retrieval/{bm25,dense,hybrid}.py, src/viqa/data/chunking.py,
 % configs/retrieval/*.yaml, results/retrieval/week2_selection.json.
 \paragraph{BM25 tự cài.}
-Văn bản được chuẩn hóa (NFC, dấu thanh, chữ thường, bỏ dấu câu) rồi token hóa; inverted
+Văn bản được chuẩn hóa (NFC, dấu thanh, chữ thường, bỏ dấu câu) rồi tokenizer; inverted
 index lưu danh sách (PID, tần suất $f(t,d)$) của mỗi term cùng $df_t$, độ dài $|d|$ và độ dài
 trung bình $\overline L$ trên $N$ đoạn. Với
-$\mathrm{idf}_t=\log\big(1+\frac{N-df_t+0.5}{df_t+0.5}\big)$ (luôn không âm),
+$\mathrm{idf}_t=\log\big(1+\frac{N-df_t+0.5}{df_t+0.5}\big)$
 \begin{equation}
 s_B(q,d)=\sum_{t\in q}\mathrm{idf}_t\,
 \frac{f(t,d)(k_1+1)}{f(t,d)+k_1(1-b+b|d|/\overline L)}.
 \end{equation}
-Nhóm so sánh token âm tiết với từ tách bằng PyVi; mặc định $k_1=1{,}5$, $b=0{,}75$. Top-10
-của bản tự cài trùng hoàn toàn với thư viện \texttt{bm25s} trên val (E2.3).
+Nhóm so sánh token âm tiết với từ tách bằng PyVi, mặc định $k_1=1{,}5$, $b=0{,}75$.
 
 \paragraph{Dense và hybrid.}
-Bi-encoder pretrained (tối đa 512 token) mã hóa câu hỏi và đoạn thành vector chuẩn hóa L2;
-FAISS \citep{johnson2019faiss} với chỉ mục phẳng (flat) tìm chính xác theo tích vô hướng, tức
-cosine. Ba encoder được so trên val: multilingual-e5-base \citep{wang2024me5} (tiền tố
-``query: ''/``passage: ''), BGE-M3 \citep{chen-etal-2024-m3} và vietnamese-bi-encoder (input
-tách từ). Hybrid kết hợp top-100 của BM25 từ và dense: RRF \citep{cormack2009rrf} cho điểm
-$\sum 1/(k_{\mathrm{rrf}}+r_d)$ với thứ hạng $r_d$ ($k_{\mathrm{rrf}}=60$); weighted dùng
-$(1-\alpha)\widehat s_B+\alpha\widehat s_D$, với $\widehat s$ chuẩn hóa min--max trong mỗi
-danh sách, bằng 0 nếu đoạn vắng mặt. Encoder và $\alpha=0{,}5$ được chọn trên val; hòa điểm
-phá theo PID. Quy chế được tách theo Chương/Điều/Khoản: Điều tối đa 300 từ là một chunk, Điều
-dài hơn tách theo Khoản (lặp lại tiêu đề Điều), cho 145 chunk từ 51 Điều.
+Bi-encoder mã hóa câu hỏi và đoạn văn (tối đa 512 token) thành vector
+chuẩn hóa L2. FAISS \citep{johnson2019faiss} tìm các đoạn có độ tương đồng
+cosine cao nhất với câu hỏi. Nhóm so sánh ba mô hình trên tập validation,
+gồm multilingual-e5-base \citep{wang2024me5} (thêm tiền tố "query: "
+và "passage: "), BGE-M3 \citep{chen-etal-2024-m3} và vietnamese-bi-encoder
+. Hybrid kết hợp 100 kết quả tốt nhất của mỗi bộ truy hồi
+BM25 và dense. RRF \citep{cormack2009rrf} tính điểm của đoạn $d$ theo công thức
+${\sum_{m\in\{B,D\}} 1/(60+r_m(d))}$, trong đó $r_m(d)$ là thứ hạng của
+$d$ trong danh sách của bộ truy hồi $m$ (số hạng bằng 0 nếu $d$ vắng mặt). Phương pháp có trọng số sử dụng
+$(1-\alpha)\widehat s_B+\alpha\widehat s_D$, với điểm được chuẩn hóa min-max
+và bằng 0 nếu đoạn văn vắng mặt. Mô hình dense và $\alpha=0{,}5$ được chọn
+trên tập validation. Kho quy chế được chia theo Điều, các Điều dài hơn 300 từ
+được tách theo Khoản và giữ lại tiêu đề Điều, thu được 145 đoạn từ 51 Điều.
 
 \subsection{Sinh câu trả lời kèm nguồn}
 \label{sec:method_rag}
 % Nguồn: src/viqa/generation/{prompts,postprocess,llm}.py, configs/rag/*.yaml,
 % results/rag/llm_smoke_test.md, docs/04 §8, results/hallucination/guideline.md.
 \paragraph{Bộ sinh.}
-Smoke test trên T4 với 20 prompt so bốn mô hình mở: Qwen2.5-7B/3B/1.5B-Instruct
-\citep{qwen2025qwen25} và SeaLLMs-v3-7B-Chat. Qwen2.5-7B-Instruct (4-bit NF4, tính toán fp16)
-đặt đúng ký hiệu nguồn 10/10 và từ chối đúng 5/5 câu, trong khi SeaLLMs chỉ đặt đúng 6/10,
-nên được chọn làm bộ sinh chính. Giải mã greedy, tối đa 128 token
-mới, batch 8.
+Nhóm thử nghiệm bốn mô hình trên GPU T4 với 20 prompt, gồm ba phiên bản
+Qwen2.5-Instruct (1.5B, 3B, 7B) \citep{qwen2025qwen25} và SeaLLMs-v3-7B-Chat.
+Qwen2.5-7B-Instruct trích dẫn đúng định dạng ở cả 10 câu yêu cầu dẫn nguồn
+và từ chối đúng cả 5 câu không có đáp án, trong khi SeaLLMs-v3-7B-Chat
+chỉ trích dẫn đúng định dạng ở 6/10 câu. Dựa trên kết quả này, nhóm chọn
+Qwen2.5-7B-Instruct làm bộ sinh chính, sử dụng lượng tử hóa 4-bit NF4
+và tính toán ở độ chính xác FP16. Mô hình sử dụng giải mã greedy với
+đồng thời 8 câu hỏi và sinh tối đa 128 token cho mỗi câu trả lời.
 
 \paragraph{Prompt.}
-Prompt v1 gồm system
-prompt bốn quy tắc: trả lời ngắn, ghi số đoạn chứng minh dạng \texttt{[i]}, không dùng kiến thức
-ngoài tài liệu, và nếu tài liệu không có thông tin thì chỉ trả lời ``Không tìm thấy thông tin
-trong tài liệu.'' Tiếp theo là hai ví dụ few-shot nhóm tự soạn (một câu có đáp án kèm
-\texttt{[1]}, một câu phải từ chối). Top-$k$ đoạn được đánh số theo thứ tự truy hồi, mỗi dòng
-dạng ``[$i$] (\emph{tiêu đề}) \emph{nội dung}'', sau đó là câu hỏi và ``Trả lời:''. Closed-book (E3.1) dùng
-v0: zero-shot, không có tài liệu, câu từ chối là ``Tôi không biết.'' Toàn văn prompt
-ở Phụ lục~\ref{sec:appendix_prompt}.
+Nhóm xây dựng hai phiên bản prompt. Phiên bản v0 dùng cho
+closed-book, không cung cấp tài liệu hay ví dụ và yêu cầu
+mô hình trả lời "Tôi không biết." khi không có đáp án.
+Phiên bản v1 dùng cho RAG, yêu cầu trả lời ngắn gọn, trích dẫn
+nguồn dạng \texttt{[i]}, chỉ sử dụng thông tin từ tài liệu và
+trả lời "Không tìm thấy thông tin trong tài liệu." khi thiếu
+căn cứ. Nhóm bổ sung hai ví dụ few-shot minh họa cách trích dẫn
+và từ chối trả lời, tiếp đến là $k$ đoạn văn được đánh số theo
+thứ tự truy hồi và câu hỏi. Chi tiết tại Phụ lục~\ref{sec:appendix_prompt}.
 
 \paragraph{Hậu xử lý.}
-Đầu ra thô được cắt ở chỗ mô hình lặp lại prompt (dòng ``Câu hỏi:'', dòng mới bắt đầu bằng
-\texttt{[i]}, hoặc dòng trống đôi), bỏ tiền tố ``Trả lời:'' và giữ dòng đầu. Biểu thức chính
-quy lấy các chỉ số \texttt{[i]}; chỉ số $1 \le i \le k$ được ánh xạ sang PID của đoạn thứ $i$,
-chỉ số ngoài khoảng bị bỏ, và ký hiệu được xóa khỏi câu trả lời. Câu trả lời được coi là từ
-chối nếu rỗng hoặc chứa một trong 14 cụm từ đã chuẩn hóa (vd.\ ``không tìm thấy thông tin'',
-``tôi không biết''); khi đó đáp án là chuỗi rỗng để chấm như câu NoAns.
+Nhóm loại bỏ phần prompt bị lặp và tách ký hiệu trích dẫn
+\texttt{[i]} để xác định đoạn văn nguồn. Câu trả lời rỗng hoặc
+chứa một trong 14 cụm từ từ chối đã định nghĩa được quy về
+chuỗi rỗng khi đánh giá.
 
-\paragraph{Giao thức đánh giá ảo giác.}
-Lấy 60 câu từ tập test1000 (40 HasAns, 20 NoAns, seed 42). Mỗi câu có đầu ra closed-book
-(E3.1) và RAG-hybrid (E3.4), tổng cộng 120 mẫu. Mẫu được xáo trộn và ẩn điều kiện sinh (gán
-nhãn mù). Mỗi mẫu nhận một trong sáu nhãn: đúng có căn cứ, đúng không căn cứ, sai bịa
-(ngoại sinh), sai mâu thuẫn ngữ cảnh (nội sinh), từ chối đúng và từ chối sai
-\citep{ji2023survey}. 50 mẫu chung được cả ba người gán để tính Fleiss' $\kappa$
-\citep{fleiss1971kappa} và Cohen's $\kappa$ theo cặp \citep{cohen1960kappa}; nhãn cuối lấy theo
-đa số (ít nhất 2/3). Tỉ lệ ảo giác là (sai bịa + sai mâu thuẫn) chia cho số câu không từ chối;
-tỉ lệ không căn cứ cộng thêm nhãn đúng không căn cứ vào tử số. Hai bộ chấm tự động (E4.2):
-NLI (mDeBERTa-v3 đa ngữ fine-tune trên dữ liệu NLI gồm XNLI, premise là từng đoạn ngữ cảnh,
-hypothesis là câu hỏi ghép câu trả lời, so xác suất entailment với ngưỡng) và LLM-judge
-(Qwen2.5-14B-Instruct 4-bit, greedy, rubric có / một phần / không căn cứ); câu từ chối và câu
-closed-book được gán bằng luật.
+\paragraph{Đánh giá ảo giác.}
+Nhóm chọn 60 câu hỏi từ test1000 (40 HasAns, 20 NoAns, seed 42),
+thu được 120 câu trả lời từ closed-book và RAG-hybrid. Các mẫu
+được xáo trộn, ẩn nguồn sinh và phân thành sáu nhãn: đúng có căn cứ,
+đúng không căn cứ, sai do bịa đặt, sai do mâu thuẫn với ngữ cảnh,
+từ chối đúng và từ chối sai \citep{ji2023survey}. Mức độ đồng thuận
+trên 50 mẫu chung được đo bằng Fleiss' $\kappa$ \citep{fleiss1971kappa}
+và Cohen's $\kappa$ \citep{cohen1960kappa}.
+
+Tỉ lệ ảo giác là tỉ lệ câu trả lời bịa đặt hoặc mâu thuẫn với
+ngữ cảnh trong số các câu không từ chối. Tỉ lệ không căn cứ
+tính thêm các câu đúng nhưng thiếu căn cứ. Nhóm cũng thử nghiệm
+hai bộ chấm tự động gồm NLI (mDeBERTa-v3) và LLM-judge
+(Qwen2.5-14B-Instruct).
 
 \subsection{QLoRA cho LLM nhỏ}
 \label{sec:method_lora}
 % Số liệu: results/lora/sft_data_v1.md (thống kê dữ liệu SFT), results/lora/E5.1_train.json,
 % configs/lora/qwen2.5-1.5b_qlora.yaml.
 \paragraph{Dữ liệu SFT.}
-Nhóm dựng 8.000 mẫu train và 500 mẫu val từ split train của ViQuAD (tách theo bài viết,
-không dùng câu hỏi hay đoạn văn của val/test). Mỗi mẫu gồm đoạn gốc của câu hỏi và 2--4 đoạn
-nhiễu lấy bằng BM25 âm tiết trên các đoạn train; đoạn nhiễu chứa đáp án bị loại, và với câu
+Nhóm dựng 8000 mẫu train và 500 mẫu val từ split train của ViQuAD (tách theo bài viết,
+không dùng câu hỏi hay đoạn văn của val/test). Mỗi mẫu gồm đoạn gốc của câu hỏi và 2-4 đoạn
+nhiễu lấy bằng BM25 âm tiết trên các đoạn train; đoạn nhiễu chứa đáp án bị loại và với câu
 không có đáp án thì loại cả đoạn cùng bài. Các đoạn được đánh số theo đúng định dạng prompt
 v1 của Hệ thống~2, vị trí đoạn gốc được xáo trộn. Câu trả lời đích là span gốc kèm số thứ tự
-nguồn, hoặc câu từ chối chuẩn với câu không có đáp án (32,15\% mẫu train).
+nguồn hoặc câu từ chối chuẩn với câu không có đáp án (32,15\% mẫu train).
 
 \paragraph{Huấn luyện.}
-Mô hình nền Qwen2.5-1.5B-Instruct \citep{qwen2025qwen25} được lượng tử hóa NF4 4-bit; adapter
-LoRA ($r = 16$, $\alpha = 32$) gắn vào mọi ma trận chiếu attention và MLP
-\citep{hu2022lora,dettmers2023qlora}. Loss là cross-entropy dự đoán token kế tiếp nhưng
-\emph{chỉ tính trên các token câu trả lời}: token của system prompt, ngữ cảnh và câu hỏi có
-nhãn $-100$, để mô hình không tốn dung lượng học lại ngữ cảnh. Độ dài tối đa là 2.048 token;
-mẫu dài hơn bị \emph{bỏ} thay vì cắt, vì cắt sẽ mất câu hỏi hoặc câu trả lời.
-
-\subsection{Phần nhóm tự cài và phần dùng thư viện}
-\label{sec:method_impl}
-% Đối chiếu với import trong src/viqa và app/ (03/12/2026). Dòng truy hồi giữ nội dung TV2.
-Bảng~\ref{tab:impl} tách phần nhóm tự viết với phần dùng thư viện. Nhóm không dùng
-\texttt{AutoModelForQuestionAnswering} hay \texttt{Trainer} cho QA; mô hình pretrained (encoder,
-LLM, embedding) đều nạp từ Hugging Face. Riêng bước quét $\tau$ được thích nghi từ script đánh
-giá chính thức của SQuAD~2.0, có ghi nguồn trong code.
-
-\begin{table}[t]
-\centering\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{@{}p{1.3cm}p{3.2cm}p{2.85cm}@{}}
-\toprule
-Phần & Nhóm tự cài & Thư viện \\
-\midrule
-Dữ liệu, văn bản & Chuẩn hóa NFC và dấu thanh; chia val theo bài; tách Điều/Khoản quy chế,
-  ánh xạ qrels & PyMuPDF (đọc PDF), PyVi, RDRSegmenter (VnCoreNLP) \\
-QA & Span head và loss~(\ref{eq:qa_loss}), cửa sổ trượt, căn chỉnh PhoBERT, n-best, chọn
-  $\tau$, vòng lặp huấn luyện & \texttt{transformers} (encoder, tokenizer), PyTorch (AdamW,
-  fp16) \\
-Truy hồi & BM25 và inverted index, RRF, weighted fusion, chunking & \texttt{sentence-}\allowbreak\texttt{transformers},
-  FAISS; \texttt{bm25s} chỉ để đối chiếu BM25 \\
-RAG & Prompt có phiên bản, pipeline truy hồi--sinh, hậu xử lý trích nguồn, pipeline reader
-  (E3.8) & \texttt{transformers}, \texttt{bitsandbytes} (4-bit) \\
-QLoRA & Dựng dữ liệu SFT, mask loss, lọc mẫu dài, so sánh base/LoRA & \texttt{peft},
-  \texttt{bitsandbytes}, \texttt{Trainer} \\
-Đánh giá & EM/F1, Recall@$k$, MRR, nDCG, metric RAG, Cohen/Fleiss $\kappa$, bootstrap & -- \\
-Ảo giác, demo & Giao thức 6 nhãn, bộ chấm tự động & mô hình NLI (\texttt{transformers}),
-  Gradio \\
-\bottomrule
-\end{tabular}
-\caption{Phần nhóm tự cài và phần dùng thư viện. Người phụ trách: dữ liệu ViQuAD, QA, QLoRA,
-pipeline reader (TV1); văn bản, quy chế, truy hồi, bootstrap (TV2); RAG, ảo giác, demo (TV3).
-Theo dõi thí nghiệm bằng W\&B.}
-\label{tab:impl}
-\end{table}
+Nhóm lượng tử hóa Qwen2.5-1.5B-Instruct \citep{qwen2025qwen25}
+về 4-bit NF4 và áp dụng LoRA ($r = 16$, $\alpha = 32$) cho
+tất cả các lớp chiếu trong attention và MLP
+\citep{hu2022lora,dettmers2023qlora}. Hàm mất mát cross-entropy
+chỉ được tính trên các token thuộc câu trả lời. Các token thuộc
+chỉ dẫn hệ thống, ngữ cảnh và câu hỏi được gán nhãn $-100$ để
+loại khỏi quá trình tính loss. Nhóm loại bỏ các mẫu dài hơn
+2048 token để tránh làm mất nội dung câu hỏi hoặc câu trả lời
+khi cắt ngắn dữ liệu.

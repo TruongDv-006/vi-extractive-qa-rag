@@ -44,7 +44,8 @@
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
 % Tiêu đề chốt 13/12/2026 (TV1 có thể đổi khi xem lại).
-\title{Hỏi đáp tiếng Việt bằng Extractive QA và RAG: từ UIT-ViQuAD 2.0 đến chatbot quy chế đào tạo}
+\title{Đánh giá hiệu quả của Extractive QA và RAG\\
+trong bài toán hỏi đáp tiếng Việt}
 
 % MSSV đã xác nhận ngày 04/12/2026. Thêm số nhóm nếu đề yêu cầu.
 \author{Đinh Văn Trường \\ 24022478 \And
@@ -54,6 +55,12 @@
 
 \begin{document}
 \maketitle
+
+% Đường dẫn mã nguồn: chú thích không đánh số ở cuối trang đầu.
+\begingroup
+\renewcommand{\thefootnote}{}
+\footnotetext{\raggedright Mã nguồn: \url{https://github.com/TruongDv-006/vi-extractive-qa-rag}}
+\endgroup
 
 \begin{abstract}
 \input{sections/00_abstract}
@@ -68,6 +75,7 @@
 
 % ---- Các mục dưới đây không tính vào giới hạn 8 trang ----
 \input{sections/07_limitations}
+\input{sections/08_contributions.tex}
 % Mục Đóng góp thành viên và Khai báo AI: TV1 quyết định bỏ khỏi báo cáo (13/12/2026).
 % File nguồn vẫn giữ ở sections/08_contributions.tex và 09_ai_declaration.tex; muốn khôi phục
 % thì thêm lại hai dòng \input tương ứng ở đây.

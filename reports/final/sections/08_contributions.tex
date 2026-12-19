@@ -10,50 +10,36 @@
 %   TruongDv-006 159, Hoan1710 33, DoDuyHung2346 25, "Truong Dinh Van" 4.
 %   "Truong Dinh Van" là tên hiển thị GitHub của TV1 (cùng email với TruongDv-006): 4 commit này
 %   là Initial commit và 3 lần merge PR #1--#3 trên giao diện web GitHub.
-%   KHÔNG dùng số commit để tính %: số commit phụ thuộc thói quen chia commit, và nhiều commit
-%   của TV1 là tài liệu, báo cáo và merge.
-%
-% Cột % (13/12/2026) là ĐỀ XUẤT của TV1, cả nhóm cần thống nhất trước khi nộp (tổng 100%).
 \section*{Đóng góp của thành viên}
 \label{sec:contributions}
 
-Bảng~\ref{tab:contrib} liệt kê phần việc chính của từng thành viên. Cả ba người cùng viết phần của
-mình trong báo cáo và cùng review chéo code và báo cáo.
-Tỉ lệ đóng góp do cả nhóm thống nhất, dựa trên khối lượng phần việc ở
-Bảng~\ref{tab:contrib} so với kế hoạch phân công; số commit chỉ dùng để tham khảo vì phụ thuộc
-cách chia commit của từng người.
-
+Bảng~\ref{tab:contrib} liệt kê phần việc chính của từng thành viên.
 \begin{table}[ht]
 \centering
 \small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\columnwidth}
-                >{\raggedright\arraybackslash}p{0.58\columnwidth}
-                >{\centering\arraybackslash}p{0.07\columnwidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.26\columnwidth}
+                >{\raggedright\arraybackslash}p{\dimexpr0.74\columnwidth-2\tabcolsep\relax}@{}}
 \toprule
-\textbf{Thành viên} & \textbf{Phần việc chính} & \textbf{\%} \\
+\textbf{Thành viên} & \textbf{Phần việc chính} \\
 \midrule
-Đinh Văn Trường (TV1, trưởng nhóm)
-  & Dữ liệu ViQuAD 2.0; fine-tune XLM-R và PhoBERT (E1.1--E1.7): cửa sổ trượt, n-best, ngưỡng
-    null, căn chỉnh span cho PhoBERT; phân tích lỗi QA; pipeline retriever + reader (E3.8);
-    dữ liệu SFT và QLoRA (E5.1); ablation PhoBERT (E1.6, E1.8); chạy RAG quy chế (E6.2-v3);
-    25 câu hỏi quy chế; trưởng nhóm, duyệt và merge; viết và biên tập các báo cáo.
-  & 40 \\
+Đinh Văn Trường
+  & Dữ liệu ViQuAD 2.0; fine-tune XLM-R và PhoBERT: cửa sổ trượt, n-best, ngưỡng
+    null, căn chỉnh span cho PhoBERT; phân tích lỗi QA; pipeline retriever + reader;
+    dữ liệu SFT và QLoRA; ablation PhoBERT; chạy RAG quy chế;
+    25 câu hỏi quy chế; viết các báo cáo. \\
 \addlinespace
-Đỗ Duy Hưng (TV2)
+Đỗ Duy Hưng
   & Hạ tầng chung (chuẩn hóa văn bản, cấu hình, CI); BM25 tự cài, dense, hybrid và các thí
-    nghiệm truy hồi (E2.x, E6.1, E6.3); kho quy chế, chia chunk, qrels; phân tích lỗi truy hồi;
-    sinh bảng và hình, khoảng tin cậy bootstrap, kiểm tra tái lập; 35 câu hỏi quy chế; gán nhãn
-    ảo giác.
-  & 30 \\
+    nghiệm truy hồi; kho quy chế, chia chunk, qrels; phân tích lỗi truy hồi;
+    tạo báo cáo bảng và hình; 35 câu hỏi quy chế; gán nhãn
+    ảo giác. \\
 \addlinespace
-Nguyễn Tiến Hoan (TV3)
-  & LLM và prompt; pipeline RAG và các thí nghiệm RAG (E3.x); metric RAG; giao thức và công cụ
-    gán nhãn ảo giác; bộ chấm tự động (E4.2) và đánh giá từ chối (E4.3); demo Gradio và giao diện
-    web; slide; 25 câu hỏi quy chế; gán nhãn ảo giác.
-  & 30 \\
+Nguyễn Tiến Hoan
+  & LLM và prompt; pipeline RAG và các thí nghiệm RAG; metric RAG; đánh giá từ chối; demo Gradio và giao diện
+    chatbot; 25 câu hỏi quy chế; gán nhãn ảo giác. \\
 \bottomrule
 \end{tabular}
-\caption{Phần việc chính và tỉ lệ đóng góp ước tính của từng thành viên.}
+\caption{Phần việc chính của từng thành viên.}
 \label{tab:contrib}
 \end{table}
 % TV2, TV3: đọc lại dòng của mình trước khi nộp, bổ sung việc còn thiếu nếu có.

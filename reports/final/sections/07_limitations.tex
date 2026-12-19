@@ -1,31 +1,31 @@
-% Nội dung TV2, 03/12/2026; TV1 biên tập chung.
 \section*{Hạn chế}
 \label{sec:limitations}
-ViQuAD chủ yếu là Wikipedia, với câu hỏi được viết khi nhìn ngữ cảnh nên mức trùng
-từ có thể cao; kết quả không đại diện cho truy vấn hội thoại hoặc văn bản chuyên ngành.
-Kho truy hồi gộp đoạn từ các split để tìm kiếm, nhưng không dùng câu hỏi test để tune.
-Qrels thường chỉ có PID gốc, chưa đánh giá hết các đoạn tương đương; đặc biệt câu NoAns
-biến đổi có thể khiến relevance của PID gốc không còn phù hợp.
 
-Bộ quy chế v3 nhỏ (85 câu), một phần soạn với AI hỗ trợ và sát từ ngữ văn bản; 25 câu
-mới dễ hơn bộ v2 theo kết quả BM25. Không so trực tiếp điểm 60 câu với 85 câu để suy ra
-cải thiện mô hình. Cả v2 và v3 đã có đủ ba hệ thống nhưng khác tập câu hỏi và mẫu số; mỗi kết quả
-phải ghi rõ phiên bản để tránh suy luận sai về mức cải thiện. R@10 đạt trần trên kho nhỏ không bảo đảm đúng câu trả lời
-cuối hoặc khả năng từ chối câu ngoài phạm vi.
+\paragraph{Dữ liệu.}
+ViQuAD chủ yếu được xây dựng từ Wikipedia, trong đó người đặt câu hỏi
+đã biết trước nội dung đoạn văn. Do đó, mức độ trùng khớp từ vựng
+giữa câu hỏi và tài liệu có thể cao hơn trong thực tế. Kết quả trên
+bộ dữ liệu này chưa phản ánh đầy đủ khả năng xử lý các câu hỏi hội
+thoại hoặc văn bản chuyên ngành. Ngoài ra, mỗi câu hỏi thường chỉ
+được gán một đoạn văn nguồn, trong khi nhiều đoạn khác có thể chứa
+thông tin tương đương.
 
-Encoder bị cắt ở 512 token; cách chia chunk và giữ tiêu đề Điều có thể ảnh hưởng mạnh
-đến điểm. Ngân sách GPU T4 giới hạn kích thước mô hình, batch và số lượt chạy; phần lớn
-cấu hình chỉ có một seed. LLM lượng tử 4-bit và LoRA nhỏ không đại diện cho các LLM lớn.
-Khoảng tin cậy bootstrap theo câu hỏi, nếu dùng, không phản ánh biến thiên giữa seed
-huấn luyện hoặc phụ thuộc giữa câu hỏi cùng bài viết. Không suy ra ý nghĩa thống kê
-chỉ từ chênh lệch điểm tổng; p-value cần điểm theo ví dụ đã căn đúng qid.
+Bộ câu hỏi quy chế còn nhỏ (85 câu) và một số câu có cách diễn đạt
+gần với văn bản gốc, thuận lợi cho phương pháp truy hồi từ khóa.
+Quy mô kho tài liệu chỉ gồm 51 Điều cũng khiến các phương pháp
+dễ đạt Recall@10 cao. Vì vậy, kết quả hiện tại chưa đủ để khẳng định
+khả năng hoạt động của hệ thống trên các kho tài liệu lớn và đa dạng hơn.
 
-EM/F1 phụ thuộc chuẩn hóa và cách token hóa, không so trực tiếp với công bố dùng bộ
-chấm khác. Citation đúng PID hay answer-contain không chứng minh entailment; đoạn nhiễu
-và đáp án ngắn gây dương tính giả. Phân tích 50 lỗi retrieval có AI hỗ trợ, còn batch
-ảo giác có annotator LLM nên phải khai rõ nguồn nhãn; sự đồng thuận đó không tương đương
-ba người độc lập. Nhãn E5.1 và phần chấm tay E6.2 trên quy chế chỉ có một annotator LLM, chưa
-có $\kappa$. Bộ chấm NLI/LLM có thiên lệch và không thay thế thẩm định chuyên gia; LLM-judge
-gán mọi mẫu phải tự chấm là có căn cứ (E4.2).
-Độ trễ phụ thuộc phần cứng, cache, warm-up và chiều dài đầu vào; số Kaggle không dự báo
-trực tiếp hiệu năng triển khai. Không dùng chatbot để đưa quyết định học vụ có tính ràng buộc.
+\paragraph{Mô hình và tài nguyên tính toán.}
+Giới hạn bộ nhớ của GPU T4 ảnh hưởng đến việc lựa chọn mô hình,
+kích thước batch và số lượng thí nghiệm. Phần lớn cấu hình chỉ được
+huấn luyện với một seed nên chưa đánh giá được tính ổn định của
+kết quả qua nhiều lần chạy. Bên cạnh đó, giới hạn độ dài đầu vào,
+cách chia đoạn văn và việc lượng tử hóa mô hình có thể ảnh hưởng
+đến chất lượng truy hồi và sinh câu trả lời.
+
+\paragraph{Phương pháp đánh giá.}
+EM và F1 phụ thuộc vào cách chuẩn hóa văn bản và chưa phản ánh
+đầy đủ mức độ tương đồng về ngữ nghĩa. Việc trích dẫn đúng đoạn văn
+hoặc chứa đáp án chuẩn cũng chưa đảm bảo toàn bộ câu trả lời phù hợp
+với tài liệu. Đánh giá ảo giác còn hạn chế về số lượng mẫu.

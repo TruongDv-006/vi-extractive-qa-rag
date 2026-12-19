@@ -9,7 +9,7 @@
 Extractive QA thường được giải bằng encoder pretrained với một lớp dự đoán vị trí bắt
 đầu và kết thúc của span \citep{devlin-etal-2019-bert}. SQuAD~2.0
 \citep{rajpurkar-etal-2018-know} bổ sung câu hỏi không có đáp án, buộc mô hình phải biết
-từ chối; cách làm phổ biến là so điểm span tốt nhất với điểm của token CLS qua một ngưỡng.
+từ chối, một cách làm phổ biến đó là so điểm span tốt nhất với điểm của token CLS qua một ngưỡng.
 Với tiếng Việt, UIT-ViQuAD \citep{nguyen-etal-2020-vietnamese} xây dựng bộ dữ liệu theo
 kiểu SQuAD trên Wikipedia, và UIT-ViQuAD~2.0 trong thử thách VLSP 2021
 \citep{nguyen2022vimrc} thêm câu hỏi không có đáp án. Hai họ encoder thường dùng là
@@ -18,31 +18,35 @@ PhoBERT \citep{nguyen-tuan-nguyen-2020-phobert}, đơn ngữ và cần input đ�
 VnCoreNLP \citep{vu-etal-2018-vncorenlp}.
 
 \paragraph{Truy hồi thưa, dày và kết hợp.}
-BM25 khai thác trùng từ với bão hòa tần suất và hiệu chỉnh độ dài đoạn
+BM25 khai thác trùng từ với tần suất và hiệu chỉnh độ dài đoạn
 \citep{robertson2009bm25}. Bi-encoder biểu diễn câu hỏi và đoạn văn trong không gian
 vector, như hướng truy hồi dày của \citet{karpukhin-etal-2020-dense}.
 Nhóm dùng encoder pretrained, không huấn luyện lại retriever: multilingual-e5
-\citep{wang2024me5} cần tiền tố ``query:''/``passage:'', còn BGE-M3 hỗ trợ nhiều
+\citep{wang2024me5} cần tiền tố "query:"/"passage:", còn BGE-M3 hỗ trợ nhiều
 ngôn ngữ và nhiều dạng biểu diễn \citep{chen-etal-2024-m3}, nhưng ở đây chỉ dùng
 biểu diễn dense. Tìm kiếm vector dùng FAISS \citep{johnson2019faiss}. RRF cộng nghịch
-đảo thứ hạng để kết hợp các hệ thống khác thang điểm \citep{cormack2009rrf}; nhóm đối
+đảo thứ hạng để kết hợp các hệ thống khác thang điểm \citep{cormack2009rrf}, nhóm đối
 chiếu với tổng có trọng số sau chuẩn hóa điểm.
 
 \paragraph{RAG và ảo giác.}
-\citet{lewis2020rag} kết hợp retriever dày với bộ sinh seq2seq và huấn luyện chung hai phần;
-tri thức được cập nhật bằng cách thay kho tài liệu thay vì huấn luyện lại. Nhóm dùng biến thể
-đơn giản hơn: không huấn luyện retriever cùng bộ sinh, chỉ đưa top-$k$ đoạn vào prompt của một
-LLM đã instruction-tune. \citet{ji2023survey} phân biệt ảo giác nội sinh (mâu thuẫn với nguồn)
-và ngoại sinh (không kiểm chứng được từ nguồn); bộ nhãn ảo giác của nhóm theo cách chia này.
-Để chấm tự động, RAGAS \citep{es-etal-2024-ragas} dùng LLM đo độ trung thực với ngữ cảnh, còn
-mô hình NLI huấn luyện trên XNLI \citep{conneau-etal-2018-xnli} có thể kiểm tra quan hệ kéo
-theo cho tiếng Việt. \citet{zheng2023judging} cho thấy LLM-as-a-judge khớp khá với người
-nhưng có thiên lệch (vị trí, độ dài, ưu ái câu trả lời của chính mình), nên bộ chấm cần được so
-với nhãn tay trước khi dùng. Bộ sinh của nhóm thuộc họ Qwen2.5 \citep{qwen2025qwen25}, gồm các
-mô hình mở từ 0,5B đến 72B tham số, hỗ trợ nhiều ngôn ngữ trong đó có tiếng Việt.
+\citet{lewis2020rag} đề xuất RAG, kết hợp và huấn luyện đồng thời mô hình truy hồi
+với mô hình sinh câu trả lời. Phương pháp này cho phép cập nhật tri thức bằng cách
+thay đổi kho tài liệu mà không cần huấn luyện lại mô hình. Trong đó, bộ truy hồi lựa chọn $k$ đoạn văn liên quan nhất được đưa vào prompt để LLM sinh câu
+trả lời. Đối với bộ sinh câu trả lời, nhóm lựa chọn Qwen2.5 \citep{qwen2025qwen25}, họ mô hình ngôn ngữ mở
+có từ 0,5B đến 72B tham số và hỗ trợ tiếng Việt.
+
+\citet{ji2023survey} phân loại ảo giác thành hai dạng, gồm ảo giác nội sinh
+(thông tin mâu thuẫn với tài liệu nguồn) và ngoại sinh (thông tin không thể
+kiểm chứng từ tài liệu nguồn). Nhóm áp dụng cách phân loại này khi gán nhãn.
+Trong đánh giá tự động, RAGAS \citep{es-etal-2024-ragas} sử dụng LLM để đo mức độ
+trung thực của câu trả lời với ngữ cảnh còn mô hình NLI huấn luyện trên XNLI
+\citep{conneau-etal-2018-xnli} có thể kiểm tra liệu câu trả lời có thể suy ra
+từ ngữ cảnh hay không. \citet{zheng2023judging} cho thấy LLM có thể đánh giá
+khá sát với con người nhưng vẫn chịu ảnh hưởng của thứ tự trình bày, độ dài và
+xu hướng ưu tiên câu trả lời của chính mình. Do đó, cần đánh giá mức độ đồng thuận giữa mô hình với con người trong việc đánh giá ảo giác.
 
 \paragraph{Tinh chỉnh hiệu quả tham số.}
-LoRA \citep{hu2022lora} đóng băng trọng số gốc và chỉ học một cập nhật hạng thấp
-$\Delta W = BA$ cho các ma trận chiếu, nên số tham số cần huấn luyện giảm nhiều bậc.
-QLoRA \citep{dettmers2023qlora} lượng tử hóa mô hình nền về 4-bit NF4 và học adapter LoRA
-trên đó, cho phép fine-tune LLM cỡ vài tỉ tham số trên một GPU 16GB như T4.
+LoRA \citep{hu2022lora} giữ nguyên trọng số gốc của mô hình và chỉ
+huấn luyện một lượng nhỏ tham số bổ sung. QLoRA \citep{dettmers2023qlora}
+kết hợp LoRA với lượng tử hóa 4-bit (NF4) để giảm bộ nhớ cần thiết,
+cho phép tinh chỉnh mô hình hàng tỉ tham số trên GPU.
